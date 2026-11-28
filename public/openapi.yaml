@@ -45,6 +45,27 @@ paths:
       responses:
         "200": { description: Connection readiness. Secret values are never returned. }
         "401": { description: OKK session required. }
+  /api/integrations/21st/mcp/approval:
+    post:
+      operationId: issueTwentyFirstMcpToolApproval
+      summary: Issue a short-lived approval token for one MCP tool
+      security:
+        - SessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [toolName]
+              properties:
+                toolName: { type: string, minLength: 1, maxLength: 100, pattern: "^[a-zA-Z0-9_.:-]+$" }
+      responses:
+        "200": { description: Two-minute approval token bound to the current user and exact tool name. }
+        "400": { description: Invalid tool name. }
+        "401": { description: OKK session required. }
+        "429": { description: Approval request rate limit exceeded. }
+        "503": { description: Signing secret is not configured. }
   /api/integrations/21st/mcp:
     get:
       operationId: openTwentyFirstMcpEventStream
@@ -113,7 +134,7 @@ paths:
       security: []
       parameters:
         - { in: query, name: source, schema: { type: string, enum: [agent-elements], default: agent-elements } }
-        - { in: query, name: component, description: Use index.json for the catalogue or a component slug such as agent-chat., schema: { type: string, pattern: "^[a-z0-9][a-z0-9-]{0,79}$" } }
+        - { in: query, name: component, description: Use index.json for the catalogue or a component slug such as agent-chat., schema: { type: string, pattern: "^(index\\.json|[a-z0-9][a-z0-9-]{0,79})$" } }
       responses:
         "200": { description: Registry index or component manifest. }
         "400": { description: Unsupported source or invalid component slug. }
