@@ -54,3 +54,34 @@ test("rejects traversal, malformed and secret-bearing paths at every depth", () 
     assert.equal(isSafeCodeAgentPath(path), false, path);
   }
 });
+
+
+test("filters repository tree entries to safe regular source files", async () => {
+  const { filterCodeAgentTree } = await import("../lib/ai/code-agent");
+  const result = filterCodeAgentTree([
+    { path: "app/page.tsx", type: "blob", size: 1200 },
+    { path: "src/node_modules/pkg/index.js", type: "blob", size: 300 },
+    { path: ".env.production", type: "blob", size: 40 },
+    { path: "docs", type: "tree", size: 0 },
+    { path: "assets/huge.bin", type: "blob", size: 90_000 },
+    { path: "lib/engine.ts", type: "blob" }
+  ]);
+  assert.deepEqual(result.files, [
+    { path: "app/page.tsx", size: 1200 },
+    { path: "lib/engine.ts", size: 0 }
+  ]);
+  assert.equal(result.truncated, false);
+});
+
+test("caps repository tree results and preserves GitHub truncation metadata", async () => {
+  const { filterCodeAgentTree } = await import("../lib/ai/code-agent");
+  const entries = Array.from({ length: 501 }, (_, index) => ({
+    path: "src/file-" + index + ".ts",
+    type: "blob",
+    size: 100
+  }));
+  const result = filterCodeAgentTree(entries);
+  assert.equal(result.files.length, 500);
+  assert.equal(result.truncated, true);
+  assert.equal(filterCodeAgentTree([], true).truncated, true);
+});
