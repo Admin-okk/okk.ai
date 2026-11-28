@@ -8,7 +8,8 @@ const explore = [
   { label: "Home", href: "/", icon: "⌂" },
   { label: "Documentation", href: "/docs", icon: "▤" },
   { label: "API Reference", href: "/docs/openapi-contract", icon: "</>" },
-  { label: "Developer Tools", href: "/tools", icon: "⌘" }
+  { label: "Developer Tools", href: "/tools", icon: "⌘" },
+  { label: "AI Control Center", href: "/ai", icon: "◎" }
 ];
 const community = [
   { label: "Community", href: "/community" },
@@ -43,6 +44,7 @@ export default function HomeNavigation() {
       <nav className="home-desktop-nav" aria-label="Main navigation">
         <Link href="/docs">Docs</Link>
         <Link href="/community">Community</Link>
+        <Link href="/ai">AI</Link>
         <Link href="/dashboard">Dashboard</Link>
         <Link href="/support">Support</Link>
         <a href="https://github.com/zskbot/okk" target="_blank" rel="noreferrer">GitHub ↗</a>
