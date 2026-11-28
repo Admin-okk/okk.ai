@@ -34,7 +34,7 @@ function FlowArt() {
 function CodeArt() {
   return <div className="rlm-code-art" aria-label="Animated code completion illustration">
     <div className="rlm-code-top"><span>● ● ●</span><span>completion.py</span><span>PY</span></div>
-    <pre><span className="rlm-code-muted">01</span> <b>def</b> <em>build_response</em>(data):{"\n"}<span className="rlm-code-muted">02</span>   response = {"{"}{"\n"}<span className="rlm-code-muted">03</span>      <i>"status"</i>: <u>"ok"</u>,{"\n"}<span className="rlm-code-muted">04</span>      <i>"items"</i>: data,{"\n"}<span className="rlm-code-muted">05</span>   {"}"}{"\n"}<span className="rlm-code-muted">06</span>   <b>return</b> response<span className="rlm-caret">▍</span></pre>
+    <pre><span className="rlm-code-muted">01</span> <b>def</b> <em>build_response</em>(data):{"\n"}<span className="rlm-code-muted">02</span>   response = {"{"}{"\n"}<span className="rlm-code-muted">03</span>      <i>&quot;status&quot;</i>: <u>&quot;ok&quot;</u>,{"\n"}<span className="rlm-code-muted">04</span>      <i>&quot;items&quot;</i>: data,{"\n"}<span className="rlm-code-muted">05</span>   {"}"}{"\n"}<span className="rlm-code-muted">06</span>   <b>return</b> response<span className="rlm-caret">▍</span></pre>
     <div className="rlm-code-complete"><span>✦ MODEL COMPLETION</span><strong>+ validation + typed response</strong><small>illustrative code · not model output</small></div>
   </div>;
 }
@@ -74,7 +74,7 @@ export default function ReplitLMPage() {
         <div className="eyebrow"><span className="rlm-pulse" /> OKK AI LAB <span className="rlm-slash">/</span> CODE COMPLETION ENGINE</div>
         <div className="rlm-badge-row"><span className="rlm-badge rlm-badge-green">OPEN MODEL</span><span className="rlm-badge">2.7B PARAMETERS</span><span className="rlm-badge">20 LANGUAGES</span><span className="rlm-badge">PYTORCH</span></div>
         <h1>Ideas in.<br/><em>Code out.</em></h1>
-        <p className="rlm-lead">Bring unfinished code to life with Replit's code-v1-3b. A 2.7B-parameter causal language model focused on code completion, connected to the OKK developer workspace.</p>
+        <p className="rlm-lead">Bring unfinished code to life with Replit&apos;s code-v1-3b. A 2.7B-parameter causal language model focused on code completion, connected to the OKK developer workspace.</p>
         <div className="actions rlm-hero-actions"><a className="button primary" href="#playground">Open playground <span>↘</span></a><a className="button" href="https://huggingface.co/spaces/replit/replit-code-v1-3b-demo" target="_blank" rel="noreferrer">Try upstream demo ↗</a></div>
         <div className="rlm-hero-meta"><span><i className="rlm-dot rlm-dot-green"/> MODEL CARD VERIFIED</span><span>REPLIT / 2023 RELEASE</span><span>OKK CONNECTOR</span></div>
       </div>

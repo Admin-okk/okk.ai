@@ -20,7 +20,7 @@ test("resource library has unique, valid routes across built-in and expanded doc
 });
 
 test("resource library covers API, framework, operations, security and contribution topics", () => {
-  const slugs = new Set(resourceDocs.map((doc) => doc.slug));
+  const slugs = new Set<string>(resourceDocs.map((doc) => doc.slug));
   for (const required of [
     "api-overview",
     "first-api-request",
