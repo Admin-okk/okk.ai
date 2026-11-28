@@ -42,6 +42,7 @@ export class AIEngine {
    if(!ready) {
     lastError=new AIProviderError(capability.reason??`Provider "${provider.id}" is not ready.`,{code:"PROVIDER_NOT_READY",providerId:provider.id,task:request.task,retryable:true});
     this.emit({type:"provider-skipped",providerId:provider.id,task:request.task,reason:capability.reason??`Capability status: ${capability.status}`});
+    if(policy.fallback===false) throw lastError;
     continue;
    }
    const started=Date.now();
