@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#050505"><link rel="icon" type="image/svg+xml" href="okk-mark.svg"><meta name="description" content="OKK developer documentation — getting started, API reference, authentication and deployment.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;450;500;550;600;650;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<title>OKK Docs — Developer Documentation</title>
+<style>
+:root{color-scheme:dark;--bg:#08090b;--surface:#0d0f13;--surface2:#11141a;--line:#252a33;--text:#e8eaf0;--muted:#929aa8;--soft:#bbc1cc;--accent:#b8d2ff;--accent2:#7daeff;--green:#8ed9ad;--yellow:#e6c98c;--mono:"Geist Mono",ui-monospace,SFMono-Regular,Consolas,monospace;--sans:"Geist",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:88px}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.75 var(--sans)}a{color:var(--accent);text-decoration:none}a:hover{color:#fff}button,input{font:inherit}button{cursor:pointer;border-radius:0}
+.top{height:62px;position:sticky;top:0;z-index:20;background:#08090bf2;border-bottom:1px solid var(--line);backdrop-filter:blur(14px)}
+.top-inner{height:100%;max-width:1440px;padding:0 28px;margin:auto;display:flex;align-items:center;gap:28px}
+.brand{display:flex;align-items:center;gap:11px;color:var(--text);font:700 15px var(--mono);white-space:nowrap}.brand-mark{width:25px;height:25px;display:grid;place-items:center;border:1px solid #58677e;color:var(--accent);font-size:12px}.brand small{font:10px var(--mono);color:var(--muted);letter-spacing:1.3px}
+.toplinks{display:flex;gap:22px;margin-left:auto}.toplinks a{font:11px var(--mono);color:var(--soft)}.search-trigger{width:245px;height:34px;border:1px solid var(--line);background:var(--surface);color:var(--muted);display:flex;align-items:center;gap:9px;padding:0 10px;text-align:left;font:11px var(--mono)}.key{margin-left:auto;border:1px solid var(--line);padding:1px 5px;color:var(--muted)}
+.shell{max-width:1440px;margin:auto;display:grid;grid-template-columns:248px minmax(0,1fr) 208px;min-height:calc(100vh - 62px)}
+.sidebar{border-right:1px solid var(--line);padding:28px 18px 50px 24px;position:sticky;top:62px;height:calc(100vh - 62px);overflow:auto}
+.nav-group{margin:0 0 25px}.nav-heading{font:10px var(--mono);letter-spacing:1.2px;text-transform:uppercase;color:#737d8d;margin:0 0 9px 10px}
+.nav-link{display:flex;align-items:center;min-height:32px;padding:5px 10px;border-left:1px solid transparent;color:#aeb5c1;font-size:12px}.nav-link:hover{color:white;background:#ffffff07}.nav-link.active{border-left:2px solid var(--accent2);background:#a9caff0c;color:#e9f1ff}
+.main{min-width:0;padding:48px clamp(24px,5vw,76px) 90px;max-width:900px;width:100%;margin:0 auto}
+.crumb{font:10px var(--mono);color:#7e8795;letter-spacing:.5px;margin-bottom:22px}.crumb span{color:#c4d8fa}
+h1{font:600 clamp(32px,4vw,44px)/1.2 var(--sans);letter-spacing:-.04em;margin:0 0 15px}h2{font:600 23px/1.3 var(--sans);letter-spacing:-.025em;margin:46px 0 14px;scroll-margin-top:90px}h3{font:600 16px/1.4 var(--sans);letter-spacing:-.015em;margin:27px 0 10px;scroll-margin-top:90px}
+.lead{font-size:16px;color:#aeb6c3;max-width:700px;margin:0 0 28px}.meta{display:flex;align-items:center;gap:12px;color:#798391;font:10px var(--mono);margin:0 0 32px}.pill{border:1px solid #344355;color:#a9c9f5;padding:2px 7px;font:9px var(--mono);letter-spacing:.5px}
+p{color:#b9c0cb;margin:12px 0}ul,ol{padding-left:23px;color:#b9c0cb}li{padding:3px 0}strong{color:#e6eaf1;font-weight:600}
+.callout{margin:20px 0;padding:14px 16px;background:#10151d;border:1px solid #283748;border-left:2px solid var(--accent2);color:#c2cad5}.callout.warn{border-left-color:var(--yellow);border-color:#403827;background:#17140f}.callout.good{border-left-color:var(--green)}
+pre{position:relative;margin:14px 0 22px;padding:18px 16px;overflow:auto;background:#0d1015;border:1px solid #262d38;color:#d4deed;font:12px/1.8 var(--mono);white-space:pre}code{font: .92em var(--mono);color:#c4d8ff;background:#151a22;padding:2px 5px}
+.code-head{display:flex;justify-content:space-between;align-items:center;margin-top:18px;padding:8px 12px;background:#141820;border:1px solid #262d38;border-bottom:0;color:#8e9aab;font:10px var(--mono)}.code-head+pre{margin-top:0}.copy{background:transparent;border:1px solid #384352;color:#bfc9d8;padding:4px 8px;font:10px var(--mono)}.copy:hover{border-color:#9bbdf1;color:white}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:22px 0}.card{border:1px solid var(--line);padding:16px;background:var(--surface);display:block;color:var(--text)}.card:hover{border-color:#53647c;background:#11151c}.card b{display:block;font:12px var(--mono);margin-bottom:6px}.card span{font-size:12px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;margin:18px 0;font-size:12px}th{text-align:left;font:10px var(--mono);color:#8793a4;text-transform:uppercase;letter-spacing:.7px}th,td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}td{color:#bbc2cd}td code{white-space:nowrap}
+.page-nav{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:56px 0 0}.page-nav a{border:1px solid var(--line);padding:13px 15px;color:var(--text)}.page-nav a:last-child{text-align:right}.page-nav small{display:block;color:var(--muted);font:9px var(--mono);margin-bottom:5px}.page-nav b{font:12px var(--mono)}
+.rightbar{border-left:1px solid var(--line);padding:42px 17px;position:sticky;top:62px;height:calc(100vh - 62px);overflow:auto}.right-title{font:10px var(--mono);letter-spacing:1px;color:#7d8796;margin-bottom:12px}.toc a{display:block;padding:5px 0 5px 10px;border-left:1px solid var(--line);font-size:11px;color:#8993a1}.toc a:hover{color:white;border-color:var(--accent2)}
+.footer{border-top:1px solid var(--line);padding:22px 0;margin-top:55px;color:#758091;font:10px var(--mono);display:flex;justify-content:space-between;gap:15px}
+.overlay{display:none;position:fixed;inset:0;background:#000a;z-index:30}.search-modal{position:fixed;z-index:31;top:14vh;left:50%;transform:translateX(-50%);width:min(620px,calc(100% - 28px));background:#0e1117;border:1px solid #394352;box-shadow:0 20px 90px #000b;display:none}.search-modal.open,.overlay.open{display:block}.search-input{width:100%;height:54px;padding:0 16px;background:transparent;border:0;border-bottom:1px solid var(--line);outline:0;color:white;font-size:14px}.results{max-height:55vh;overflow:auto;padding:8px}.result{display:block;padding:11px 12px;color:#dce4f1}.result:hover{background:#ffffff0a}.result small{display:block;color:#8490a1;font:10px var(--mono)}.mobile-menu{display:none;background:transparent;border:1px solid var(--line);color:#dbe4f3;width:34px;height:34px}
+@media(max-width:1050px){.shell{grid-template-columns:220px minmax(0,1fr)}.rightbar{display:none}.toplinks{display:none}.search-trigger{margin-left:auto;width:180px}}
+@media(max-width:700px){.top-inner{padding:0 14px;gap:12px}.mobile-menu{display:block}.brand small{display:none}.search-trigger{width:38px;justify-content:center;padding:0;font-size:0}.search-trigger .key{display:none}.shell{display:block}.sidebar{display:none;position:fixed;z-index:25;top:62px;bottom:0;left:0;width:min(300px,86vw);height:auto;background:#0b0d11;border-right:1px solid var(--line);box-shadow:15px 0 40px #0008}.sidebar.open{display:block}.main{padding:34px 20px 65px}.cards{grid-template-columns:1fr}.page-nav{grid-template-columns:1fr}.page-nav a:last-child{text-align:left}.footer{display:block}.footer span{display:block;margin-top:7px}}
+
+/* OKK monochrome black edition */
+:root{--bg:#000000;--surface:#080808;--surface2:#101010;--line:#242424;--text:#f5f5f5;--muted:#858585;--soft:#c7c7c7;--accent:#ededed;--accent2:#f2f2f2;--green:#bdbdbd;--yellow:#a8a8a8}
+body{background:#000;color:#f5f5f5}
+.top{background:rgba(0,0,0,.96);border-bottom-color:#242424}
+.sidebar,.rightbar{border-color:#222}
+.brand-mark{border-color:#777;color:#fff}
+.nav-heading,.right-title{color:#777}
+.nav-link{color:#aaa}
+.nav-link:hover{background:#ffffff0a;color:#fff}
+.nav-link.active{border-left-color:#f2f2f2;background:#ffffff0a;color:#fff}
+a{color:#e8e8e8}a:hover{color:#fff}
+.crumb span{color:#e2e2e2}
+.lead{color:#aaa}.meta{color:#777}
+.pill{border-color:#444;color:#ddd;background:#080808}
+p,ul,ol,td{color:#bdbdbd}strong{color:#f1f1f1}
+.callout{background:#090909;border-color:#292929;border-left-color:#d8d8d8;color:#c9c9c9}
+.callout.warn{background:#0c0c0c;border-color:#333;border-left-color:#999}
+.callout.good{border-left-color:#bbb}
+pre{background:#080808;border-color:#292929;color:#e0e0e0}
+code{color:#eee;background:#171717}
+.code-head{background:#111;border-color:#292929;color:#999}
+.copy{border-color:#454545;color:#ccc}.copy:hover{border-color:#ddd;color:#fff}
+.card{background:#080808;border-color:#292929}.card:hover{border-color:#777;background:#101010}
+.page-nav a{border-color:#292929}.page-nav a:hover{border-color:#888;background:#090909}
+.toc a{color:#888}.toc a:hover{color:#fff;border-color:#ddd}
+.search-trigger{background:#080808;border-color:#303030;color:#999}
+.key{border-color:#444;color:#aaa}
+.search-modal{background:#080808;border-color:#444}
+.result{color:#ddd}.result:hover{background:#ffffff0b}.result small{color:#888}
+.mobile-menu{border-color:#444;color:#eee}
+.sidebar.open{background:#050505}
+.footer{border-color:#242424;color:#777}
+::selection{background:#e5e5e5;color:#000}
+@media(prefers-reduced-motion:no-preference){a,.card,.copy,.nav-link{transition:color .15s ease,border-color .15s ease,background .15s ease}}
+
+
+/* OKK identity refresh — graphite black / precision white */
+:root{--bg:#050505;--surface:#0b0b0b;--surface2:#111;--line:#252525;--text:#f4f4f4;--muted:#858585;--soft:#c8c8c8;--accent:#f0f0f0;--accent2:#d7d7d7;--green:#bcbcbc;--yellow:#a5a5a5}
+body{background:radial-gradient(ellipse at 50% -18%,#171717 0%,#080808 38%,#050505 75%);background-attachment:fixed;color:var(--text)}
+.top{background:rgba(5,5,5,.94);border-bottom:1px solid #292929}
+.brand{gap:9px;letter-spacing:.4px}.brand-logo{display:block;object-fit:contain;flex:none}.brand-name{font-weight:800;letter-spacing:1.5px;color:#fff}.brand small{padding-left:10px;border-left:1px solid #3a3a3a;color:#858585}
+.main{max-width:940px}.lead{color:#aaa}
+.nav-link.active{border-left:2px solid #fff;background:linear-gradient(90deg,#ffffff12,transparent);color:#fff}
+.pill{border-color:#4a4a4a;color:#eee}
+.callout{background:linear-gradient(110deg,#111,#090909);border-color:#303030;border-left-color:#eee}
+pre,.code-head{background:#090909;border-color:#303030}
+.card,.page-nav a{background:linear-gradient(145deg,#0d0d0d,#080808)}
+.search-modal{background:#090909}
+::selection{background:#f0f0f0;color:#000}
+.brand-mark{display:none}
+@media(max-width:700px){.brand-logo{width:27px;height:27px}.brand small{display:none}}
+
+
+/* Brand lockup: icon-only; never duplicate the OKK wordmark beside the logo. */
+.brand{gap:12px}
+.brand-name{display:none!important}
+.brand-logo{width:34px;height:34px;object-fit:contain;display:block;flex:none}
+.brand small{display:inline-block;margin-left:2px;padding-left:12px;border-left:1px solid #303030;color:#858585;letter-spacing:1.6px}
+@media(max-width:700px){.brand-logo{width:30px;height:30px}.brand small{display:inline-block}}
+
+
+/* Native-app viewport: lock the document, scroll only the reading pane. */
+html{height:100%;overflow:hidden;overscroll-behavior:none;scroll-behavior:auto}
+body{height:100vh;height:100dvh;min-height:0;overflow:hidden;display:flex;flex-direction:column;overscroll-behavior:none;touch-action:pan-y}
+.top{position:relative;top:auto;flex:0 0 62px;height:62px;min-height:62px;z-index:30}
+.shell{height:auto;min-height:0;flex:1 1 auto;overflow:hidden;overscroll-behavior:none}
+.main{height:100%;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;scroll-behavior:smooth}
+.sidebar,.rightbar{top:0;height:100%;max-height:100%;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+@media(max-width:1050px){.shell{height:auto;min-height:0}}
+@media(max-width:700px){
+  .shell{height:auto;min-height:0;flex:1 1 auto}
+  .main{padding-bottom:max(65px,env(safe-area-inset-bottom));}
+  .sidebar{top:62px;bottom:0;height:auto;max-height:none;overscroll-behavior:contain}
+}
+/* Prevent accidental horizontal dragging while preserving vertical swipe scrolling. */
+body,.top,.shell,.main{touch-action:pan-y}
+
+
+/* Precision controls — thin bright-white borders and square geometry. */
+button,.search-trigger,.copy,.mobile-menu,.page-nav a,.card{border-radius:0!important;box-shadow:none}
+button,.search-trigger,.copy,.mobile-menu{transition:border-color .16s ease,background-color .16s ease,color .16s ease}
+button:hover,.search-trigger:hover,.copy:hover,.mobile-menu:hover,.page-nav a:hover,.card:hover{border-color:rgba(255,255,255,.9)!important}
+button:focus-visible,.search-trigger:focus-visible,.copy:focus-visible,.mobile-menu:focus-visible,.page-nav a:focus-visible,.card:focus-visible{outline:1px solid #fff;outline-offset:2px}
+.search-trigger{display:flex!important;align-items:center!important;justify-content:flex-start!important;min-width:38px;border:1px solid rgba(255,255,255,.82)!important;background:#111!important;color:#f5f5f5!important;gap:10px}
+.search-icon{position:relative!important;display:inline-block!important;visibility:visible!important;opacity:1!important;width:18px!important;height:18px!important;min-width:18px!important;flex:0 0 18px!important;border:2px solid #fff!important;border-radius:50%!important;background:transparent!important;box-sizing:border-box!important;margin:0 3px 0 0!important}.search-icon:after{content:"";position:absolute;width:8px;height:2px;background:#fff;right:-6px;bottom:-3px;transform:rotate(45deg);transform-origin:center;border-radius:0}
+.search-label{color:#d0d0d0}
+.search-trigger:hover{background:#191919!important;border-color:#fff!important}
+@media(max-width:700px){.search-trigger{width:40px;height:38px;min-width:40px;padding:0;justify-content:center}.search-icon{width:19px!important;height:19px!important;min-width:19px!important;flex-basis:19px!important}.search-label,.search-trigger .key{display:none}}
+
+
+/* Search control alignment — reserve a stable right-hand slot in every header breakpoint. */
+.top-inner{display:flex!important;align-items:center!important;width:100%;min-width:0;gap:20px}
+.brand{flex:0 0 auto;min-width:0}
+.toplinks{flex:0 1 auto;margin-left:auto!important}
+.search-trigger{position:relative!important;flex:0 0 245px!important;width:245px!important;height:38px!important;margin:0 0 0 0!important;align-self:center!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;box-sizing:border-box!important}
+.search-trigger .search-icon{position:relative!important;top:0!important;left:0!important;transform:none!important;align-self:center!important}
+@media(max-width:1050px){
+ .top-inner{gap:14px}
+ .toplinks{display:none!important}
+ .search-trigger{margin-left:auto!important;flex-basis:180px!important;width:180px!important}
+}
+@media(max-width:700px){
+ .top-inner{padding-left:14px!important;padding-right:14px!important;gap:12px!important}
+ .mobile-menu{flex:0 0 34px!important}
+ .brand{flex:0 1 auto!important;overflow:hidden}
+ .brand small{display:none!important}
+ .search-trigger{flex:0 0 40px!important;width:40px!important;height:40px!important;min-width:40px!important;margin-left:auto!important;padding:0!important;justify-content:center!important}
+ .search-trigger .search-icon{width:19px!important;height:19px!important;min-width:19px!important;flex-basis:19px!important;margin:0!important}
+}
+/* Use a true vector search glyph: fixed geometry avoids pseudo-element drift on iOS Safari. */
+.search-trigger{width:40px!important;height:40px!important;min-width:40px!important;flex:0 0 40px!important;padding:0!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:0!important;overflow:visible!important}
+.search-trigger .search-icon{display:block!important;position:static!important;inset:auto!important;transform:none!important;width:22px!important;height:22px!important;min-width:22px!important;max-width:22px!important;flex:0 0 22px!important;margin:0!important;border:0!important;border-radius:0!important;background:none!important;box-sizing:border-box!important;overflow:visible!important}
+.search-trigger .search-icon circle,.search-trigger .search-icon path{fill:none!important;stroke:#fff!important;stroke-width:2.1!important;stroke-linecap:square!important;stroke-linejoin:miter!important}
+.search-trigger .search-icon:after{content:none!important;display:none!important}
+.search-trigger .search-label,.search-trigger .key{display:none!important}
+@media(max-width:1050px){.search-trigger{margin-left:auto!important}}
+@media(max-width:700px){.search-trigger{width:40px!important;height:40px!important;min-width:40px!important;flex:0 0 40px!important;margin-left:auto!important}.search-trigger .search-icon{width:22px!important;height:22px!important;min-width:22px!important;flex:0 0 22px!important}}
+
+
+
+/* Icon-only search: keep the magnifying glass, remove the surrounding square button frame. */
+.search-trigger{
+  border:0!important;
+  outline:0;
+  background:transparent!important;
+  box-shadow:none!important;
+  border-radius:0!important;
+}
+.search-trigger:hover,
+.search-trigger:active{
+  border:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+.search-trigger:focus-visible{
+  outline:0!important;
+  box-shadow:none!important;
+}
+
+</style>
+</head>
+<body>
+<header class="top"><div class="top-inner">
+<button class="mobile-menu" id="menuBtn" aria-label="Open navigation">☰</button>
+<a class="brand" href="#/start/getting-started"><img class="brand-logo" src="okk-mark.svg" alt="" width="30" height="30"> <span class="brand-name">OKK</span> <small>DOCUMENTATION</small></a>
+<nav class="toplinks"><a href="#/start/getting-started">DOCS</a><a href="#/api/overview">API REFERENCE</a><a href="https://github.com/zskbot/okk">GITHUB ↗</a></nav>
+<button class="search-trigger" id="searchBtn" aria-label="Search documentation"><svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.7"></circle><path d="m15.8 15.8 5 5"></path></svg><span class="search-label">Search documentation...</span><span class="key">⌘ K</span></button>
+</div></header>
+<div class="overlay" id="overlay"></div>
+<div class="search-modal" id="searchModal"><input class="search-input" id="searchInput" placeholder="Search docs, endpoints, guides..." autocomplete="off"><div class="results" id="results"><div class="result"><small>SEARCH</small>Type to search documentation</div></div></div>
+<div class="shell">
+<aside class="sidebar" id="sidebar">
+<div class="nav-group"><div class="nav-heading">GET STARTED</div><a class="nav-link" data-page="start/getting-started" href="#/start/getting-started">Getting started</a><a class="nav-link" data-page="start/architecture" href="#/start/architecture">Architecture</a></div>
+<div class="nav-group"><div class="nav-heading">CORE CONCEPTS</div><a class="nav-link" data-page="guides/authentication" href="#/guides/authentication">Authentication</a><a class="nav-link" data-page="guides/api-keys" href="#/guides/api-keys">API keys</a><a class="nav-link" data-page="guides/errors" href="#/guides/errors">Errors & rate limits</a><a class="nav-link" data-page="guides/integration" href="#/guides/integration">API integration</a></div>
+<div class="nav-group"><div class="nav-heading">API REFERENCE</div><a class="nav-link" data-page="api/overview" href="#/api/overview">Overview</a><a class="nav-link" data-page="api/health" href="#/api/health">Health endpoint</a><a class="nav-link" data-page="api/echo" href="#/api/echo">Echo endpoint</a><a class="nav-link" href="openapi.yaml" target="_blank">OpenAPI specification ↗</a></div>
+<div class="nav-group"><div class="nav-heading">DEVELOPER WORKSPACE</div><a class="nav-link" data-page="workspace/account" href="#/workspace/account">Account & dashboard</a><a class="nav-link" data-page="workspace/key-lifecycle" href="#/workspace/key-lifecycle">Key lifecycle</a></div><div class="nav-group"><div class="nav-heading">PLATFORM CAPABILITIES</div><a class="nav-link" data-page="platform/docs-api" href="#/platform/docs-api">Docs API & admin</a><a class="nav-link" data-page="platform/roadmap" href="#/platform/roadmap">Webhooks, monitoring & billing</a></div><div class="nav-group"><div class="nav-heading">INTEGRATIONS & WORKSPACE</div><a class="nav-link" data-page="ops/deployments" href="#/ops/deployments">Deployments</a><a class="nav-link" data-page="ops/domains" href="#/ops/domains">Domains & DNS</a><a class="nav-link" data-page="workspace/code" href="#/workspace/code">Code workspace</a><a class="nav-link" data-page="integrations/github" href="#/integrations/github">GitHub repositories</a><a class="nav-link" data-page="platform/plugins" href="#/platform/plugins">Plugins & integrations</a></div><div class="nav-group"><div class="nav-heading">OPERATIONS</div><a class="nav-link" data-page="ops/deployment" href="#/ops/deployment">Deployment</a><a class="nav-link" data-page="ops/security" href="#/ops/security">Security</a><a class="nav-link" data-page="ops/preview-verification" href="#/ops/preview-verification">Preview verification</a><a class="nav-link" data-page="ops/release-checklist" href="#/ops/release-checklist">Release checklist</a><a class="nav-link" data-page="ops/status" href="#/ops/status">Release status</a></div>
+</aside>
+<main class="main"><div id="page"></div><footer class="footer"><span>OKK · DEVELOPER DOCUMENTATION</span><span><a href="https://github.com/zskbot/okk">GitHub</a> · <a href="https://github.com/zskbot/okk/issues">Report an issue</a></span></footer></main>
+<aside class="rightbar"><div class="right-title">ON THIS PAGE</div><nav class="toc" id="toc"></nav></aside>
+</div>
+<script>
+
+// Disable page zoom gestures (pinch, double-tap, trackpad and keyboard zoom).
+(function(){
+  const stop = e => { if (e.cancelable) e.preventDefault(); };
+  document.addEventListener('gesturestart', stop, {passive:false});
+  document.addEventListener('gesturechange', stop, {passive:false});
+  document.addEventListener('gestureend', stop, {passive:false});
+  document.addEventListener('touchmove', e => { if (e.touches && e.touches.length > 1) stop(e); }, {passive:false});
+  document.addEventListener('wheel', e => { if (e.ctrlKey || e.metaKey) stop(e); }, {passive:false});
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && ['+','=','-','_','0'].includes(e.key)) stop(e);
+  }, {passive:false});
+})();
+
+const pages={
+"start/getting-started":{title:"Getting started",group:"Get started",desc:"Set up the OKK project locally, understand the Preview boundary, and make your first authenticated API request.",sections:[
+["Before you begin",'<p>OKK is an open-source developer platform foundation. The repository contains the application and a static documentation site. This guide separates local development from hosted Preview services.</p><ul><li>Git and Node.js 22.12 or newer (see <code>package.json</code>)</li><li>npm (included with Node.js)</li><li>A Cloudflare account only if you are testing the Worker adapter</li></ul><div class="callout warn"><strong>Important:</strong> GitHub Pages serves static files only. It does not execute API routes, authenticate users, or connect to the OKK D1 database.</div>'],
+["Clone the repository",'<div class="code-head">TERMINAL <button class="copy">Copy</button></div><pre>git clone https://github.com/zskbot/okk.git\ncd okk\nnpm install</pre>'],
+["Configure local development",'<p>Start from the example environment file. Keep credentials in your local environment and never commit them.</p><div class="code-head">TERMINAL <button class="copy">Copy</button></div><pre>cp .env.example .env\nnpm run dev</pre><p>Use the scripts declared in the repository <code>package.json</code> as the source of truth for available commands.</p>'],
+["Verify the API contract",'<p>The published OpenAPI contract currently documents the health check and authenticated echo operation.</p><div class="code-head">YAML <button class="copy">Copy</button></div><pre>openapi: 3.1.0\npaths:\n  /api/health:\n    get:\n      summary: Platform health\n  /api/v1/echo:\n    post:\n      summary: Authenticated sandbox echo</pre><p><a href="openapi.yaml" target="_blank">Read the complete OpenAPI 3.1 file ↗</a></p>'],
+["Make your first request",'<p>After a Preview API origin has been deployed and verified, set it as <code>OKK_API_ORIGIN</code> and use an API key issued by that environment.</p><div class="code-head">BASH <button class="copy">Copy</button></div><pre>curl -X POST "$OKK_API_ORIGIN/api/v1/echo" \\\n  -H "Authorization: Bearer $OKK_API_KEY" \\\n  -H "Content-Type: application/json" \\\n  -d \'{"message":"Hello from OKK"}\'</pre><div class="callout">The API origin is intentionally not hard-coded here. Only use a URL after the Worker Preview deployment and smoke tests have passed.</div>'],
+["Next steps",'<div class="cards"><a class="card" href="#/guides/authentication"><b>Authentication →</b><span>Understand sessions and bearer credentials.</span></a><a class="card" href="#/api/overview"><b>API reference →</b><span>Explore the currently published API contract.</span></a></div>']]},
+"start/architecture":{title:"Architecture",group:"Get started",desc:"Understand the boundary between the static documentation site and the OKK application runtime.",sections:[
+["System boundaries",'<p>The documentation site is a static GitHub Pages artifact. The application runtime is a separate deployment target and owns API execution, authentication, persistence and usage metering.</p><table><tr><th>Component</th><th>Responsibility</th></tr><tr><td>GitHub Pages</td><td>Public docs, navigation, OpenAPI download</td></tr><tr><td>Cloudflare Worker Preview</td><td>Application API runtime (when deployed)</td></tr><tr><td>D1 Preview database</td><td>Preview-only persistence</td></tr></table>'],
+["Request lifecycle",'<ol><li>Client sends a request to the configured API origin.</li><li>Public health route checks runtime readiness.</li><li>Protected routes validate the credential.</li><li>Application logic accesses its configured Preview dependencies.</li><li>The API returns a response and applicable rate-limit metadata.</li></ol>'],
+["Environment isolation",'<div class="callout warn">Preview resources must remain isolated from Production. Do not reuse Production credentials or databases in local development or Preview.</div>']]},
+"guides/authentication":{title:"Authentication",group:"Core concepts",desc:"Choose the right credential type and send it safely with your API requests.",sections:[
+["Credential types",'<p>The application distinguishes browser sessions from API credentials. A browser session is intended for same-origin interactive use. API requests use a bearer token.</p><table><tr><th>Credential</th><th>Transport</th><th>Use</th></tr><tr><td>Session cookie</td><td>HTTP-only cookie</td><td>Dashboard and account flows</td></tr><tr><td>API key</td><td><code>Authorization: Bearer</code></td><td>Programmatic API calls</td></tr></table>'],
+["Bearer authentication",'<div class="code-head">HTTP <button class="copy">Copy</button></div><pre>Authorization: Bearer YOUR_OKK_API_KEY</pre><p>Do not send credentials in query strings, URLs, browser-visible source, screenshots or public issue reports.</p>'],
+["Session safety",'<ul><li>Use HTTPS for hosted environments.</li><li>Keep session cookies HTTP-only and apply appropriate SameSite and Secure attributes.</li><li>Clear sessions on logout.</li><li>Rotate or revoke credentials if exposure is suspected.</li></ul>']]},
+"guides/api-keys":{title:"API keys",group:"Core concepts",desc:"Use API keys for server-to-server requests and keep their lifecycle under control.",sections:[
+["Key handling",'<p>Create API keys through the authenticated developer interface when that feature is enabled in the target environment. The raw key should be shown once and stored in a secret manager.</p><div class="callout warn">Never commit a real API key to Git, paste it into public issues, or embed it in a static frontend.</div>'],
+["Send a key",'<div class="code-head">CURL <button class="copy">Copy</button></div><pre>curl "$OKK_API_ORIGIN/api/v1/echo" \\\n  -H "Authorization: Bearer $OKK_API_KEY"</pre>'],
+["Rotation and revocation",'<ol><li>Create a replacement key.</li><li>Update the secret in the consuming service.</li><li>Verify requests with the replacement.</li><li>Revoke the old key.</li></ol>']]},
+"guides/errors":{title:"Errors & rate limits",group:"Core concepts",desc:"Interpret HTTP errors and implement safe retry behavior.",sections:[
+["HTTP status codes",'<table><tr><th>Status</th><th>Meaning</th><th>Recommended action</th></tr><tr><td><code>400</code></td><td>Invalid request</td><td>Validate payload and required fields.</td></tr><tr><td><code>401</code></td><td>Missing or invalid credentials</td><td>Check the bearer key or session.</td></tr><tr><td><code>403</code></td><td>Insufficient permission</td><td>Check account role and scope.</td></tr><tr><td><code>429</code></td><td>Rate limit exceeded</td><td>Back off; respect reset metadata if returned.</td></tr><tr><td><code>503</code></td><td>Dependency unavailable</td><td>Check service health and retry with backoff.</td></tr></table>'],
+["Retry guidance",'<ul><li>Do not retry validation errors without changing the request.</li><li>Use exponential backoff with jitter for transient failures.</li><li>Do not retry non-idempotent writes blindly.</li><li>Honor <code>Retry-After</code> when the server supplies it.</li></ul>']]},
+"api/overview":{title:"API overview",group:"API reference",desc:"The published API contract is OpenAPI 3.1 and currently defines the health and authenticated echo endpoints.",sections:[
+["Base URL",'<p>Use the API origin assigned to the verified Preview deployment. The OpenAPI server value is a placeholder until a real Preview origin is verified.</p><div class="callout warn">No production API URL is published in these docs. Do not substitute the GitHub Pages hostname for the API origin.</div>'],
+["Available operations",'<table><tr><th>Method</th><th>Path</th><th>Auth</th><th>Purpose</th></tr><tr><td>GET</td><td><code>/api/health</code></td><td>Public</td><td>Runtime readiness</td></tr><tr><td>POST</td><td><code>/api/v1/echo</code></td><td>Bearer API key</td><td>Authenticated sandbox echo</td></tr><tr><td>POST</td><td><code>/api/auth/register</code></td><td>Public + same-origin</td><td>Create developer account</td></tr><tr><td>POST</td><td><code>/api/auth/login</code></td><td>Public + same-origin</td><td>Create browser session</td></tr><tr><td>POST</td><td><code>/api/auth/logout</code></td><td>Same-origin</td><td>Clear browser session</td></tr><tr><td>GET</td><td><code>/api/auth/me</code></td><td>Session</td><td>Current account</td></tr><tr><td>GET</td><td><code>/api/keys</code></td><td>Session</td><td>List own API keys</td></tr><tr><td>POST</td><td><code>/api/keys</code></td><td>Session + same-origin</td><td>Create API key</td></tr><tr><td>GET</td><td><code>/api/usage</code></td><td>Session</td><td>Usage metrics</td></tr></table>'],
+["OpenAPI contract",'<p><a href="openapi.yaml" target="_blank">Download OpenAPI 3.1 YAML ↗</a> — use it to generate clients or import the contract into an API tool.</p>']]},
+"api/health":{title:"Health endpoint",group:"API reference",desc:"Check whether the deployed application runtime and its required dependencies are ready.",sections:[
+["Request",'<div class="code-head">HTTP <button class="copy">Copy</button></div><pre>GET /api/health</pre><p>Authentication is not required by the published OpenAPI contract.</p>'],
+["Responses",'<table><tr><th>Status</th><th>Meaning</th></tr><tr><td><code>200</code></td><td>Required dependencies are ready.</td></tr><tr><td><code>503</code></td><td>A required dependency is unavailable.</td></tr></table>'],
+["Operational note",'<p>A successful response from the docs host does not validate the API. Call this endpoint on the actual Preview API origin.</p>']]},
+"api/echo":{title:"Echo endpoint",group:"API reference",desc:"Send a message to the authenticated sandbox endpoint and receive an echo response.",sections:[
+["Request",'<div class="code-head">HTTP <button class="copy">Copy</button></div><pre>POST /api/v1/echo\nAuthorization: Bearer YOUR_OKK_API_KEY\nContent-Type: application/json</pre>'],
+["Request body",'<div class="code-head">JSON <button class="copy">Copy</button></div><pre>{\n  "message": "Hello from OKK",\n  "sentAt": "2026-11-28T00:00:00Z"\n}</pre><p><code>message</code> is required and accepts 1–2000 characters. <code>sentAt</code> is optional and uses the date-time format.</p>'],
+["Responses",'<table><tr><th>Status</th><th>Meaning</th></tr><tr><td><code>200</code></td><td>Echo response and rate-limit metadata.</td></tr><tr><td><code>400</code></td><td>Invalid request body.</td></tr><tr><td><code>401</code></td><td>Missing or invalid API key.</td></tr><tr><td><code>429</code></td><td>Per-minute API limit exceeded.</td></tr></table>'],
+["Example",'<div class="code-head">BASH <button class="copy">Copy</button></div><pre>curl -X POST "$OKK_API_ORIGIN/api/v1/echo" \\\n  -H "Authorization: Bearer $OKK_API_KEY" \\\n  -H "Content-Type: application/json" \\\n  -d \'{"message":"Hello from OKK"}\'</pre>']]},
+"ops/security":{title:"Security",group:"Operations",desc:"Security requirements for credentials, environments and API operations.",sections:[
+["Credential protection",'<ul><li>Never store plaintext passwords.</li><li>Keep API secrets out of source control and static assets.</li><li>Use HTTP-only, Secure cookies for hosted sessions.</li><li>Store only keyed fingerprints for API keys where supported.</li><li>Revoke exposed credentials promptly.</li></ul>'],
+["Environment isolation",'<p>Local, Preview and Production must use separate credentials and data stores. Preview must not be allowed to mutate Production data.</p>'],
+["Security scope",'<div class="callout warn">These docs describe intended safeguards and the current API contract; they are not a security certification or independent penetration-test report.</div>']]},
+"ops/status":{title:"Release status",group:"Operations",desc:"A transparent snapshot of what these docs establish and what still requires runtime verification.",sections:[
+["Documentation",'<p><span class="pill">PUBLISHED SOURCE</span> Static docs and OpenAPI contract are committed on the <code>gh-pages</code> branch.</p>'],
+["API runtime",'<p><span class="pill">PREVIEW VERIFICATION REQUIRED</span> Do not infer API availability from the existence of the documentation site. Verify the Worker deployment and smoke tests separately.</p>'],
+["Changes in this docs release",'<ul><li>Multi-section docs navigation and mobile sidebar.</li><li>Search, page outline, copyable code samples and previous/next navigation.</li><li>Dedicated getting-started, architecture, auth, API and operations guides.</li><li>Preserved OpenAPI 3.1 download.</li></ul>']]},
+
+"workspace/account":{title:"Account & dashboard",group:"Developer workspace",desc:"Understand account registration, sign-in, sessions and the developer workspace.",sections:[
+["Account lifecycle",'<p>The current application implements email/password registration and login. New public registrations receive the <code>DEVELOPER</code> role; administrator privileges are assigned through the controlled seed/bootstrap process, not from a browser request.</p><table><tr><th>Operation</th><th>Route</th><th>Method</th></tr><tr><td>Register</td><td><code>/api/auth/register</code></td><td>POST</td></tr><tr><td>Sign in</td><td><code>/api/auth/login</code></td><td>POST</td></tr><tr><td>Sign out</td><td><code>/api/auth/logout</code></td><td>POST</td></tr><tr><td>Current account</td><td><code>/api/auth/me</code></td><td>GET</td></tr></table>'],
+["Registration payload",'<div class="code-head">JSON <button class="copy">Copy</button></div><pre>{\n  "email": "developer@example.com",\n  "password": "use-a-unique-password-12-chars-min",\n  "name": "Developer"\n}</pre><p>Email must be valid. Password length is 12–128 characters. The optional name is limited to 80 characters. Registration is same-origin protected and rate limited.</p>'],
+["Session behavior",'<p>Successful registration and login create an HTTP-only session cookie. Use the same application origin for browser account operations. Do not copy session cookies into scripts, issue reports or third-party tools.</p><div class="callout warn">OAuth providers, email verification, password reset and MFA are not enabled in the current implementation. Do not expect social sign-in or account recovery flows yet.</div>'],
+["Usage overview",'<p><code>GET /api/usage</code> returns the authenticated user’s total request count, active key count, and last-30-day request count, success rate and average latency. It requires a valid browser session.</p>'],
+["Dashboard boundaries",'<p>The developer workspace is intended for account details, API key management and usage visibility. Use the deployed application origin—not the GitHub Pages docs URL—for authenticated dashboard actions.</p>']]},
+"workspace/key-lifecycle":{title:"API key lifecycle",group:"Developer workspace",desc:"Create, store, rotate and revoke programmatic credentials without exposing secrets.",sections:[
+["Create a key",'<p>Authenticated users create a key with a descriptive name through <code>POST /api/keys</code>. The response returns the raw key once; subsequent list responses expose metadata, not the secret.</p><div class="code-head">JSON <button class="copy">Copy</button></div><pre>{ "name": "staging-integration" }</pre>'],
+["List and revoke",'<table><tr><th>Method</th><th>Route</th><th>Purpose</th></tr><tr><td>GET</td><td><code>/api/keys</code></td><td>List keys belonging to the current session user.</td></tr><tr><td>POST</td><td><code>/api/keys</code></td><td>Create a key.</td></tr><tr><td>DELETE</td><td><code>/api/keys/:id</code></td><td>Revoke an owned key.</td></tr></table>'],
+["Store the secret",'<ul><li>Copy the raw key at creation time and store it in a secret manager.</li><li>Use environment variables in server-side applications.</li><li>Never place a secret in static HTML, client-side JavaScript, Git history or URL query parameters.</li><li>Restrict access to the smallest set of services and operators.</li></ul>'],
+["Safe rotation",'<ol><li>Create a replacement key.</li><li>Update the consuming service secret.</li><li>Run a smoke test using the replacement.</li><li>Revoke the old key after successful verification.</li></ol><div class="callout">The current echo API key scope is <code>echo:write</code>. Scope expansion should be accompanied by route-level authorization tests.</div>']]},
+"platform/docs-api":{title:"Documentation API & admin",group:"Platform capabilities",desc:"The application includes public documentation read routes and role-protected content management operations.",sections:[
+["Published documentation routes",'<table><tr><th>Method</th><th>Route</th><th>Access</th></tr><tr><td>GET</td><td><code>/api/docs</code></td><td>Public published catalogue</td></tr><tr><td>GET</td><td><code>/api/docs/:slug</code></td><td>Public published page</td></tr><tr><td>POST</td><td><code>/api/docs</code></td><td>Administrator session</td></tr><tr><td>PATCH / DELETE</td><td><code>/api/docs/:slug</code></td><td>Administrator session</td></tr><tr><td>GET / POST</td><td><code>/api/admin/categories</code></td><td>Administrator session</td></tr></table>'],
+["Content safety",'<p>Documentation content is stored and rendered by the application. The static GitHub Pages portal is a separate review artifact; it does not read private database records or expose admin editing credentials.</p><ul><li>Keep authoring and publishing permissions restricted to administrators.</li><li>Validate slugs and request payloads server-side.</li><li>Review rendered Markdown and external links before publishing.</li><li>Keep an audit trail for administrative mutations.</li></ul>'],
+["Static docs vs dynamic docs",'<div class="callout warn"><strong>Important distinction:</strong> this GitHub Pages site is a static documentation bundle. Dynamic documentation APIs require the separately deployed application runtime and its configured database.</div>']]},
+"platform/roadmap":{title:"Webhooks, monitoring & billing",group:"Platform capabilities",desc:"A transparent capability map: what is available now and what remains future work.",sections:[
+["Webhooks",'<span class="pill">NOT IMPLEMENTED</span><p>Webhook subscription management, event signing, delivery retries, replay controls and delivery logs are roadmap items. No webhook endpoint or delivery guarantee is currently published.</p><p>Before release, define event schemas, HMAC signature rotation, idempotency keys, retry/backoff policy, dead-letter handling and per-endpoint delivery history.</p>'],
+["Monitoring & observability",'<span class="pill">FOUNDATION ONLY</span><p>The Cloudflare Worker configuration enables platform observability, and the application exposes <code>GET /api/health</code> for readiness checks. A complete customer-facing monitoring console, alert rules, historical SLO dashboards and incident notifications are not implemented.</p><p>Operational monitoring should separately track request volume, latency percentiles, error rates, dependency health and rate-limit rejections.</p>'],
+["Usage metering",'<span class="pill">IMPLEMENTED FOUNDATION</span><p>The application includes usage-event and developer usage-metric foundations. Confirm the deployed runtime and data retention before relying on these figures for customer reporting.</p>'],
+["Billing & subscriptions",'<span class="pill">NOT IMPLEMENTED</span><p>No payment processing, subscription lifecycle, invoices, tax calculation or paid-plan enforcement is enabled. Do not enter payment information or assume a paid quota is active.</p>'],
+["Release gates",'<ul><li>Publish versioned webhook event contracts and signature verification tests.</li><li>Define monitoring retention, alert ownership and incident runbooks.</li><li>Reconcile usage events before attaching financial charges.</li><li>Implement payment-provider webhook idempotency and refund/reconciliation flows.</li><li>Complete security and legal review before enabling paid plans.</li></ul>']]},
+"ops/deployment":{title:"Deployment",group:"Operations",desc:"Publish the static docs independently from the Cloudflare application Preview runtime.",sections:[
+["GitHub Pages",'<p>The docs bundle is published from the <code>gh-pages</code> branch under the <code>/docs</code> folder.</p><p>Expected URL: <a href="https://zskbot.github.io/okk/">https://zskbot.github.io/okk/</a></p><p>GitHub Pages serves static HTML, CSS, JavaScript and YAML only. It does not execute Next.js route handlers or access the D1 binding.</p>'],
+["Cloudflare Preview runtime",'<p>The application is Next.js 15 with the OpenNext Cloudflare adapter. The Wrangler configuration defines a Worker Preview environment and a D1 database binding named <code>DB</code>.</p><div class="code-head">PREVIEW COMMANDS <button class="copy">Copy</button></div><pre>npm run cf:build\nnpm run cf:preview\nnpm run db:migrate:preview</pre><div class="callout warn">These commands describe the repository workflow; they are not evidence that a deployment or migration has run. Keep Preview isolated and do not run Production deployment commands without an explicit release approval.</div>'],
+["Environment checks",'<ul><li>Confirm the exact commit and Worker deployment URL.</li><li>Verify required runtime secrets are configured without printing their values.</li><li>Apply only reviewed Preview migrations.</li><li>Check <code>/api/health</code>, registration, login, API key creation and echo request.</li><li>Inspect Worker logs and D1 errors before marking the Preview ready.</li></ul>']]},
+
+"guides/integration":{title:"API integration guide",group:"Core concepts",desc:"Connect a server-side client to the verified OKK Preview API while keeping credentials out of browsers and source control.",sections:[
+["Integration boundary",'<p>Use the application Worker origin for API traffic. The GitHub Pages documentation origin only serves static files and must never be used as an API base URL.</p><div class="callout warn">Do not place an API key in browser JavaScript, a mobile app bundle, a public repository, a URL, or client-side environment variables that are shipped to users.</div>'],
+["Configure server-side secrets",'<div class="code-head">ENVIRONMENT <button class="copy">Copy</button></div><pre>OKK_API_ORIGIN=https://YOUR-VERIFIED-PREVIEW-WORKER\nOKK_API_KEY=YOUR_PREVIEW_API_KEY</pre><p>Set these values in the server runtime secret manager. The origin above is a placeholder: replace it only with the Worker URL verified from the Preview deployment.</p>'],
+["Minimal Node.js example",'<div class="code-head">JAVASCRIPT · NODE 22+ <button class="copy">Copy</button></div><pre>const origin = process.env.OKK_API_ORIGIN;\nconst apiKey = process.env.OKK_API_KEY;\n\nif (!origin || !apiKey) {\n  throw new Error("Missing OKK Preview configuration");\n}\n\nconst response = await fetch(new URL("/api/v1/echo", origin), {\n  method: "POST",\n  headers: {\n    authorization: `Bearer ${apiKey}`,\n    "content-type": "application/json",\n  },\n  body: JSON.stringify({ message: "Hello from Node.js" }),\n});\n\nif (!response.ok) {\n  throw new Error(`OKK API returned HTTP ${response.status}`);\n}\n\nconst result = await response.json();\nconsole.log(result);</pre><p>Run this only in a trusted server environment. Avoid logging the Authorization header, raw key, session cookie or sensitive response payload.</p>'],
+["Request handling",'<ul><li>Set an explicit request timeout in production clients.</li><li>Validate response status and content type before parsing.</li><li>Retry transient network failures and 5xx responses with bounded exponential backoff and jitter.</li><li>Do not automatically retry a write unless the operation is idempotent or has a documented idempotency mechanism.</li><li>Handle <code>401</code> by checking key validity; do not retry unchanged credentials.</li><li>Handle <code>429</code> by respecting <code>Retry-After</code> or documented reset metadata when present.</li></ul>'],
+["Environment separation",'<table><tr><th>Environment</th><th>Credential policy</th><th>Data policy</th></tr><tr><td>Local</td><td>Local-only test secret</td><td>Local or disposable data</td></tr><tr><td>Preview</td><td>Dedicated Preview key</td><td>Preview D1 only</td></tr><tr><td>Production</td><td>Separate production secret</td><td>Production data, release approval required</td></tr></table>'],
+["Integration test sequence",'<ol><li>Confirm the Preview deployment URL and commit SHA.</li><li>Call <code>GET /api/health</code> against the Worker origin.</li><li>Create or obtain a Preview-only API key through the authenticated workspace.</li><li>Call <code>POST /api/v1/echo</code> with a short non-sensitive message.</li><li>Verify expected status, response schema and rate-limit behavior.</li><li>Revoke the test key and remove temporary secrets after the test.</li></ol>']
+]},
+"ops/preview-verification":{title:"Preview verification",group:"Operations",desc:"A repeatable, non-production test plan for the Worker runtime, authentication, API keys and documentation routes.",sections:[
+["Verification prerequisites",'<ul><li>Record the repository, branch and exact commit SHA.</li><li>Confirm the deployment is explicitly a Preview environment.</li><li>Confirm the Worker URL belongs to the expected Preview deployment.</li><li>Confirm D1 binding and secrets are configured without printing secret values.</li><li>Confirm Preview uses a separate database and credentials from Production.</li></ul><div class="callout warn">A successful GitHub Pages build proves only that static documentation was published. It does not prove the Worker API or database is healthy.</div>'],
+["Runtime smoke tests",'<div class="code-head">BASH · PREVIEW ONLY <button class="copy">Copy</button></div><pre>export OKK_API_ORIGIN="https://YOUR-VERIFIED-PREVIEW-WORKER"\n\ncurl -i "$OKK_API_ORIGIN/api/health"\n\ncurl -i -X POST "$OKK_API_ORIGIN/api/v1/echo" \\\n  -H "Authorization: Bearer $OKK_API_KEY" \\\n  -H "Content-Type: application/json" \\\n  -d \'{"message":"preview-smoke-test"}\'</pre><p>Use a Preview-only key. The URL and key are placeholders, not live credentials or a claim that a deployment exists.</p>'],
+["Account and key checks",'<ol><li>Register a disposable test account using a unique test email.</li><li>Verify <code>/api/auth/me</code> returns the expected authenticated account.</li><li>Create one API key and confirm the raw secret is returned only at creation.</li><li>List keys and verify the raw secret is not exposed again.</li><li>Send one authenticated echo request.</li><li>Revoke the test key and confirm it can no longer authorize requests.</li><li>Sign out and verify the session is cleared.</li></ol>'],
+["Failure-path checks",'<table><tr><th>Test</th><th>Expected observation</th></tr><tr><td>No bearer key</td><td>401 on protected API route</td></tr><tr><td>Invalid bearer key</td><td>401; no sensitive details</td></tr><tr><td>Malformed JSON</td><td>4xx validation response</td></tr><tr><td>Rate limit exceeded</td><td>429 and documented retry metadata, if implemented</td></tr><tr><td>Dependency unavailable</td><td>Health/readiness reports unavailable, typically 503</td></tr></table><p>Record actual responses. If observed behavior differs from the contract, treat it as a defect to investigate rather than editing the docs to hide the mismatch.</p>'],
+["Evidence to retain",'<ul><li>Commit SHA and Preview deployment identifier.</li><li>Timestamp and endpoint path for each test.</li><li>HTTP status and redacted response shape.</li><li>Relevant CI result and sanitized Worker logs.</li><li>Database migration status and test cleanup confirmation.</li></ul><div class="callout good">Never attach API keys, cookies, passwords, personal data or raw environment dumps to the test report.</div>']
+]},
+"ops/release-checklist":{title:"Release checklist",group:"Operations",desc:"A controlled release gate for documentation and application changes, with Preview verification before any Production promotion.",sections:[
+["Source review",'<ul><li>Confirm all changes are on a dedicated review branch.</li><li>Review the complete diff and verify no unrelated files changed.</li><li>Check for secrets, private URLs, personal data and accidental generated artifacts.</li><li>Verify navigation targets, OpenAPI links and code samples.</li><li>Confirm claims about implemented capabilities match repository code.</li></ul>'],
+["Automated quality gates",'<ul><li>Run the repository lint and type-check scripts when defined.</li><li>Run unit and integration tests.</li><li>Run the production-mode application build without deploying it.</li><li>Build the static docs and check internal links.</li><li>Inspect CI logs; a missing workflow result is not a passing result.</li></ul>'],
+["Preview acceptance",'<ol><li>Deploy only to the isolated Preview target.</li><li>Verify the Worker URL, health endpoint and database binding.</li><li>Run registration, login, logout, API key create/list/revoke and echo smoke tests.</li><li>Test invalid credentials, malformed input and rate limiting.</li><li>Check the docs site at desktop and mobile widths, including search and navigation.</li><li>Review sanitized logs and remove disposable test data and credentials.</li></ol>'],
+["Production approval gate",'<div class="callout warn"><strong>Manual approval required.</strong> Production deployment, database migration against Production, DNS changes, paid resources and merging a release PR are separate actions. Do not infer approval for these actions from a successful Preview test.</div><ul><li>Identify the exact commit and release artifact.</li><li>Document rollback steps and migration compatibility.</li><li>Confirm owner approval and maintenance window where needed.</li><li>Promote only the tested artifact; do not rebuild from an unreviewed moving branch.</li></ul>'],
+["Post-release checks",'<ul><li>Recheck health and critical user journeys.</li><li>Monitor error rate, latency and dependency failures.</li><li>Verify documentation links and published version metadata.</li><li>Keep rollback criteria and incident ownership visible.</li><li>Record the release commit, deployment ID and verification evidence.</li></ul>']
+]}
+
+,"ops/deployments":{title:"Deployments",group:"Operations",desc:"A controlled deployment workflow for isolated Preview environments, build evidence, rollback planning and explicit Production approval.",sections:[
+["Deployment targets",'<p>OKK has two distinct delivery surfaces: the static documentation portal and the Next.js application runtime. GitHub Pages can publish static HTML, CSS and browser JavaScript; it cannot execute server routes, sessions, database queries or background jobs.</p><table><tr><th>Target</th><th>Purpose</th><th>Runtime</th></tr><tr><td>GitHub Pages</td><td>Public documentation</td><td>Static files</td></tr><tr><td>Application Preview</td><td>Validate app changes</td><td>Node.js-compatible host or configured Worker adapter</td></tr><tr><td>Production</td><td>Public service</td><td>Explicitly approved target</td></tr></table>'],
+["Preview deployment flow",'<ol><li>Create a feature branch from the agreed base.</li><li>Run install, lint, typecheck, tests and production build.</li><li>Publish an isolated Preview from that branch.</li><li>Record commit SHA, deployment URL and build logs.</li><li>Verify <code>/api/health</code>, authentication, API keys and core user journeys.</li><li>Review security headers, secrets, logs and rollback behavior.</li></ol><div class="callout good">A successful Preview is evidence for review, not permission to promote Production.</div>'],
+["Environment configuration",'<p>Configure secrets in the hosting provider environment manager, scoped to Preview or Production as appropriate. Never place credentials in Git, static HTML, browser bundles, issue comments or documentation examples.</p><ul><li>Use separate credentials and data stores for Preview and Production.</li><li>Validate required variables before build or runtime startup.</li><li>Run database migrations as a reviewed release step.</li><li>Do not run destructive reset commands against shared environments.</li></ul>'],
+["Rollback and release evidence",'<ul><li>Keep the previous healthy deployment available for rollback.</li><li>Record migration compatibility and backup status.</li><li>Define health, error-rate and latency rollback thresholds.</li><li>Capture commit, CI run, Preview URL, approver and final deployment ID.</li></ul><div class="callout warn"><strong>Approval gate:</strong> Production deployment, paid resources, DNS changes and PR merges require separate explicit authorization.</div>']
+]},
+"ops/domains":{title:"Domains & DNS",group:"Operations",desc:"Connect custom domains safely by separating registrar nameservers, authoritative DNS records, platform domain mapping and TLS verification.",sections:[
+["Domain connection model",'<p>A domain has a registrar, authoritative nameservers, a DNS zone and an application hosting target. Records added at a provider that is not authoritative for the domain will not be published to the public internet.</p><ol><li>Identify the registrar and current authoritative nameservers.</li><li>Choose the intended DNS provider and inspect all existing records.</li><li>Prepare a complete zone migration plan before changing nameservers.</li><li>Configure the application hostname and required DNS records.</li><li>Verify public DNS and TLS before switching user traffic.</li></ol>'],
+["Record types",'<table><tr><th>Type</th><th>Use</th><th>Important detail</th></tr><tr><td>A / AAAA</td><td>Host to IPv4 / IPv6</td><td>Use only provider-supplied targets</td></tr><tr><td>CNAME</td><td>Alias a hostname</td><td>Cannot coexist with other record types at the same owner name</td></tr><tr><td>MX</td><td>Inbound mail routing</td><td>Preserve existing mail routing during migration</td></tr><tr><td>TXT</td><td>Ownership, SPF, DKIM and policy</td><td>Copy verification values exactly</td></tr><tr><td>CAA</td><td>Certificate authority policy</td><td>Ensure the selected TLS issuer is allowed</td></tr></table>'],
+["Safe verification checklist",'<ul><li>Confirm nameservers at the registrar match the selected DNS provider.</li><li>Compare the full existing zone before and after migration.</li><li>Keep mail MX, SPF, DKIM and DMARC records intact.</li><li>Use DNS-only mode for records that must resolve directly to an external service.</li><li>Check authoritative and public recursive DNS answers.</li><li>Re-run ownership verification and wait for TLS issuance.</li></ul><div class="callout warn">Do not replace nameservers or delete existing records without a confirmed zone export and explicit approval. A DNS change can interrupt websites and email.</div>'],
+["Status boundaries",'<p>This page documents the operating procedure. It does not claim that a custom domain is connected, DNS is managed by OKK, or certificates are issued. Those states must be read from the registrar, authoritative DNS provider and hosting platform.</p>']
+]},
+"platform/plugins":{title:"Plugins & integrations",group:"Platform capabilities",desc:"A safe extension model for connecting external providers, granting scoped permissions and managing plugin lifecycle.",sections:[
+["Plugin model",'<p>Plugins extend the platform through explicit provider adapters. Each integration should declare its identifier, version, capabilities, required scopes, configuration schema and lifecycle state.</p><ul><li>Discover: list available integrations and compatibility.</li><li>Connect: authorize a provider using OAuth or a provider-issued credential.</li><li>Configure: validate settings without exposing secrets to the browser.</li><li>Execute: call only declared capabilities with scoped permissions.</li><li>Disconnect: revoke credentials and remove active bindings.</li></ul>'],
+["Security requirements",'<ul><li>Store credentials server-side in encrypted secret storage.</li><li>Use least-privilege OAuth scopes and rotate/revoke tokens.</li><li>Validate webhook signatures and replay protection.</li><li>Apply per-plugin timeouts, rate limits and audit events.</li><li>Never execute untrusted plugin code in the application process.</li><li>Show users the provider, scopes and data access before connecting.</li></ul>'],
+["Lifecycle states",'<table><tr><th>State</th><th>Meaning</th></tr><tr><td>Available</td><td>Catalog entry is discoverable</td></tr><tr><td>Not connected</td><td>No provider authorization exists</td></tr><tr><td>Connected</td><td>Credentials validated and stored securely</td></tr><tr><td>Degraded</td><td>Provider or credential health check failed</td></tr><tr><td>Disconnected</td><td>Authorization revoked and integration disabled</td></tr></table>'],
+["Implementation status",'<div class="callout warn"><strong>Roadmap:</strong> A plugin catalog, OAuth connection broker, encrypted credential vault, permission UI and execution runtime are not confirmed as implemented by the current repository foundation. Do not expose mock connection controls as working integrations.</div>']
+]},
+"workspace/code":{title:"Code workspace",group:"Developer workspace",desc:"A browser-based project workspace concept for browsing files, editing code, previewing changes and synchronizing work with GitHub.",sections:[
+["Workspace capabilities",'<ul><li>Repository file tree with branch and commit context.</li><li>Monaco-style editor with syntax highlighting and diagnostics.</li><li>Diff view for changed files and staged changes.</li><li>Terminal or task runner isolated from the production runtime.</li><li>Live Preview panel for the current feature branch.</li><li>Save checkpoints and restore earlier workspace states.</li></ul>'],
+["Safe project workflow",'<ol><li>Connect a GitHub account and select an authorized repository.</li><li>Create a dedicated branch; never edit the protected default branch directly.</li><li>Load the repository tree and selected file contents.</li><li>Edit in an isolated workspace and inspect the diff.</li><li>Run repository-defined checks in a sandbox with resource limits.</li><li>Commit changes and open a pull request for review.</li></ol>'],
+["GitHub permission model",'<p>Use GitHub App installation permissions where possible. Request only repository metadata and contents access required by the selected workflow. Request Actions, deployments or pull-request permissions only when the user enables those features.</p><ul><li>Display the repository, branch and commit before writing.</li><li>Never store a personal access token in browser storage or source code.</li><li>Use short-lived installation tokens on the server.</li><li>Require explicit confirmation before pushing commits or opening a PR.</li></ul>'],
+["Implementation status",'<div class="callout warn"><strong>Roadmap:</strong> The current repository README describes a developer dashboard and API sandbox, not a full browser IDE. File editing, isolated execution, live workspace preview and repository write-back must be implemented and tested before being advertised as available.</div>']
+]},
+"integrations/github":{title:"GitHub repositories",group:"Integrations & workspace",desc:"Connect GitHub repositories for read-only browsing first, then branch-based changes and pull requests with auditable permissions.",sections:[
+["Connect a repository",'<ol><li>Start GitHub App authorization from the OKK workspace.</li><li>Select the organization or personal account and specific repositories.</li><li>Show requested permissions and data access before installation.</li><li>Store installation identifiers server-side; exchange short-lived installation tokens only when needed.</li><li>Fetch repository metadata, default branch, tree and commit SHA.</li></ol>'],
+["Repository operations",'<table><tr><th>Operation</th><th>Permission</th><th>Guardrail</th></tr><tr><td>Browse files and commits</td><td>Contents read</td><td>Read-only by default</td></tr><tr><td>Create feature branch</td><td>Contents write</td><td>Base ref shown before action</td></tr><tr><td>Commit file changes</td><td>Contents write</td><td>Diff and commit message review</td></tr><tr><td>Open pull request</td><td>Pull requests write</td><td>Never auto-merge</td></tr><tr><td>Inspect CI status</td><td>Actions read</td><td>Report actual run conclusion</td></tr></table>'],
+["Branch and pull request policy",'<ul><li>Protect the default branch and work on isolated feature branches.</li><li>Check the base branch has not advanced before applying a patch.</li><li>Use minimal diffs and preserve unrelated user changes.</li><li>Run tests and inspect CI evidence before requesting review.</li><li>Do not merge or deploy Production without a separate approval.</li></ul>'],
+["Implementation status",'<div class="callout warn"><strong>Roadmap:</strong> GitHub repository integration requires an OAuth or GitHub App backend, encrypted token handling, repository selection, API routes and audit logging. A GitHub link in the docs header is not itself a connected-repository feature.</div>']
+]}
+
+};
+const order=Object.keys(pages);let current="start/getting-started";
+function render(){const key=decodeURIComponent(location.hash.replace(/^#\//,""))||"start/getting-started";current=pages[key]?key:"start/getting-started";const p=pages[current];document.title=p.title+" — OKK Docs";document.querySelectorAll(".nav-link[data-page]").forEach(a=>a.classList.toggle("active",a.dataset.page===current));const sections=p.sections.map((s,i)=>'<section id="sec-'+i+'"><h2>'+s[0]+'</h2>'+s[1]+'</section>').join("");const idx=order.indexOf(current);const prev=idx>0?order[idx-1]:null,next=idx<order.length-1?order[idx+1]:null;document.getElementById("page").innerHTML='<div class="crumb">DOCS / '+p.group.toUpperCase()+' / <span>'+p.title.toUpperCase()+'</span></div><h1>'+p.title+'</h1><p class="lead">'+p.desc+'</p><div class="meta"><span class="pill">OKK DOCS</span><span>UPDATED NOV 2026</span></div>'+sections+'<div class="page-nav">'+(prev?'<a href="#/'+prev+'"><small>← PREVIOUS</small><b>'+pages[prev].title+'</b></a>':'<span></span>')+(next?'<a href="#/'+next+'"><small>NEXT →</small><b>'+pages[next].title+'</b></a>':'<span></span>')+'</div>';document.getElementById("toc").innerHTML=p.sections.map((s,i)=>'<a href="#sec-'+i+'">'+s[0]+'</a>').join("");document.getElementById("sidebar").classList.remove("open");document.querySelector('.main').scrollTo({top:0,behavior:'instant'})}
+function openSearch(){document.getElementById("overlay").classList.add("open");document.getElementById("searchModal").classList.add("open");document.getElementById("searchInput").focus()}
+function closeSearch(){document.getElementById("overlay").classList.remove("open");document.getElementById("searchModal").classList.remove("open")}
+function search(q){const box=document.getElementById("results");if(!q.trim()){box.innerHTML='<div class="result"><small>SEARCH</small>Type to search documentation</div>';return}const hits=order.filter(k=>(pages[k].title+" "+pages[k].group+" "+pages[k].desc+" "+pages[k].sections.map(s=>s[0]+" "+s[1].replace(/<[^>]*>/g," ")).join(" ")).toLowerCase().includes(q.toLowerCase()));box.innerHTML=hits.length?hits.map(k=>'<a class="result" href="#/'+k+'">'+pages[k].title+'<small>'+pages[k].group+'</small></a>').join(""):'<div class="result">No results found.</div>'}
+document.addEventListener("click",e=>{const b=e.target.closest(".copy");if(b){const pre=b.parentElement.nextElementSibling;navigator.clipboard?.writeText(pre.innerText).then(()=>{b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1200)});}});document.getElementById("searchBtn").onclick=openSearch;document.getElementById("overlay").onclick=closeSearch;document.getElementById("searchInput").oninput=e=>search(e.target.value);document.getElementById("menuBtn").onclick=()=>document.getElementById("sidebar").classList.toggle("open");document.addEventListener("keydown",e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"){e.preventDefault();openSearch()}if(e.key==="Escape")closeSearch()});window.addEventListener("hashchange",render);render();
+</script>
+</body></html>

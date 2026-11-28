@@ -1,0 +1,54 @@
+openapi: 3.1.0
+info:
+  title: OKK Developer API
+  version: 1.0.0
+  description: Initial authenticated sandbox contract for the OKK developer platform.
+servers:
+  - url: https://YOUR-APP-HOST
+    description: Configure this value for a verified Preview deployment.
+security:
+  - BearerApiKey: []
+paths:
+  /api/health:
+    get:
+      security: []
+      summary: Platform health
+      responses:
+        "200":
+          description: Required dependencies are ready.
+        "503":
+          description: A required dependency is unavailable.
+  /api/v1/echo:
+    post:
+      summary: Authenticated sandbox echo
+      operationId: createEcho
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [message]
+              properties:
+                message:
+                  type: string
+                  minLength: 1
+                  maxLength: 2000
+                sentAt:
+                  type: string
+                  format: date-time
+      responses:
+        "200":
+          description: Echo response and rate-limit metadata.
+        "400":
+          description: Invalid request body.
+        "401":
+          description: Missing or invalid API key.
+        "429":
+          description: Per-minute API limit exceeded.
+components:
+  securitySchemes:
+    BearerApiKey:
+      type: http
+      scheme: bearer
+      description: Create a key in the developer dashboard. The raw key is shown only once.

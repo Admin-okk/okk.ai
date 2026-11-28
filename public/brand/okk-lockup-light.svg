@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 160" role="img" aria-labelledby="title desc">
+  <title id="title">OKK — Open developer infrastructure</title>
+  <desc id="desc">OKK mark and light wordmark for dark surfaces.</desc>
+  <defs>
+    <linearGradient id="blue-violet" x1="18" y1="40" x2="142" y2="128" gradientUnits="userSpaceOnUse"><stop stop-color="#4C75FF"/><stop offset="1" stop-color="#A55CE9"/></linearGradient>
+    <linearGradient id="spark" x1="70" y1="65" x2="92" y2="105" gradientUnits="userSpaceOnUse"><stop stop-color="#B9F0C8"/><stop offset="1" stop-color="#65BB8A"/></linearGradient>
+  </defs>
+  <path d="M80 12 142 47 80 82 18 47 80 12Z" fill="url(#blue-violet)"/>
+  <path d="M18 57 70 87v53l-52-30V57Z" fill="#4C75FF"/>
+  <path d="m142 57-52 30v53l52-30V57Z" fill="#8A2BE2"/>
+  <path d="M38 67 70 86v31L38 98V67Z" fill="#2B5BFF" opacity=".92"/>
+  <path d="m122 67-32 19v31l32-19V67Z" fill="#6B20D7" opacity=".92"/>
+  <path d="m80 60 5 17 17 5-17 5-5 17-5-17-17-5 17-5 5-17Z" fill="url(#spark)"/>
+  <text x="176" y="84" fill="#FFFFFF" font-family="Manrope,Inter,Arial,sans-serif" font-size="68" font-weight="800" letter-spacing="-4">OKK</text>
+  <text x="180" y="116" fill="#B9C2D0" font-family="JetBrains Mono,Consolas,monospace" font-size="13" letter-spacing="1.8">OPEN DEVELOPER INFRASTRUCTURE</text>
+</svg>
