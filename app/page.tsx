@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Toolbox from "./tools/toolbox";
 
 const modules = [
   { number: "01", title: "Documentation", description: "Versioned guides, API references and OpenAPI contracts.", href: "/docs", tag: "LEARN" },
@@ -59,6 +60,16 @@ export default function Home() {
         <div className="home-module-top"><span>{item.number} / {item.tag}</span><i>↗</i></div>
         <h3>{item.title}</h3><p>{item.description}</p><span className="module-open">EXPLORE MODULE <b>→</b></span>
       </Link>)}</div>
+    </section>
+
+    <section className="home-section home-developer-tools" id="developer-tools">
+      <div className="section-heading-row">
+        <div><div className="eyebrow">DEVELOPER WORKSPACE / UTILITIES</div><h2>Developer tools,<br />built into OKK.</h2></div>
+        <p>Format JSON, inspect JWT claims, look up HTTP status codes and test the OKK Echo API without leaving the homepage.</p>
+      </div>
+      <div className="home-tools-meta"><span>04 UTILITIES</span><span>CLIENT-SIDE BY DEFAULT</span><span>NO PAID SERVICES</span></div>
+      <Toolbox />
+      <div className="home-tools-security"><span>SECURITY BOUNDARY</span><p>JWT decoding does not verify signatures. API keys are kept in component state and sent only to this OKK origin when you submit a request. Never paste Production credentials into a shared device.</p><Link href="/docs/api-key-security">Read API key security ↗</Link></div>
     </section>
 
     <section className="home-section home-principles">
