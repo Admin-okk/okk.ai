@@ -61,7 +61,7 @@ export default function Home() {
         <div><div className="eyebrow">THE PLATFORM</div><h2>Everything you need<br />to move forward.</h2></div>
         <p>Connected tools, clear documentation and a practical developer experience — without hiding the details.</p>
       </div>
-      <div className="home-module-grid">{modules.map(item => item.external ? <a className="home-module" href={item.href} key={item.number} target="_blank" rel="noreferrer">
+      <div className="home-module-grid">{modules.map(item => ("external" in item && item.external) ? <a className="home-module" href={item.href} key={item.number} target="_blank" rel="noreferrer">
         <div className="home-module-top"><span>{item.number} / {item.tag}</span><i>↗</i></div>
         <h3>{item.title}</h3><p>{item.description}</p><span className="module-open">EXPLORE MODULE <b>→</b></span>
       </a> : <Link className="home-module" href={item.href} key={item.number}>
