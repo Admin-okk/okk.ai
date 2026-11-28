@@ -22,9 +22,9 @@ test("builds a bounded prompt with explicit repository scope", () => {
     workflow: "Repository analysis",
     source: "export default function Page() {}"
   });
-  assert.match(prompt, /Repository: zskbot\\/okk.ai/);
-  assert.match(prompt, /Branch \\/ ref: feature\\/preview/);
-  assert.match(prompt, /app\\/ai\\/page.tsx/);
+  assert.ok(prompt.includes("Repository: zskbot/okk.ai"));
+  assert.ok(prompt.includes("Branch / ref: feature/preview"));
+  assert.ok(prompt.includes("app/ai/page.tsx"));
   assert.ok(prompt.length <= 6000);
 });
 
