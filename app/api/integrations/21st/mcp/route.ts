@@ -1,4 +1,3 @@
-import { NextResponse } from "next/server";
 import { verifyTwentyFirstApprovalToken } from "@/lib/integrations/21st-approval";
 import { getSession, sameOrigin, rateLimitRequest, audit, apiError } from "@/lib/security";
 import {
