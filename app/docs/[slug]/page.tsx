@@ -9,15 +9,10 @@ export const dynamic = "force-dynamic";
 
 export default async function DocDetail({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  let doc = null;
-  try {
-    doc = await getDb().docPage.findFirst({
-      where: { slug, status: "PUBLISHED" },
-      include: { category: true }
-    });
-  } catch {
-    // Use built-in docs when D1 is unavailable.
-  }
+  const doc = await getDb().docPage.findFirst({
+    where: { slug, status: "PUBLISHED" },
+    include: { category: true }
+  }).catch(() => null);
   const page = doc ?? builtInDocs.find((item) => item.slug === slug);
   if (!page) notFound();
   return <main className="shell">
