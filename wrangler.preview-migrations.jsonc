@@ -1,0 +1,11 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "d1_databases": [
+    {
+      "binding": "PREVIEW_DB",
+      "database_name": "okk-preview-isolated",
+      "database_id": "f9a63ad9-c3db-472f-8662-0a86250b86b0",
+      "migrations_dir": "migrations"
+    }
+  ]
+}
