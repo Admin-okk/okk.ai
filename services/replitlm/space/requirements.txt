@@ -1,0 +1,7 @@
+# Gradio 5.11.0 includes the fix for GHSA-j2jg-fq62-7c3h.
+gradio==5.11.0
+spaces>=0.30.2,<1
+transformers==4.36.2
+accelerate==0.25.0
+sentencepiece==0.1.99
+einops==0.7.0

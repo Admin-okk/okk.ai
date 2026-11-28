@@ -16,7 +16,7 @@ export default function SupportCenterPage() {
   return <main className="shell support-page">
     <header className="topbar">
       <Link className="wordmark" href="/">OKK<span> / SUPPORT</span></Link>
-      <nav><Link href="/docs">Documentation</Link><Link href="/dashboard">Dashboard</Link><Link href="/terminal">Terminal</Link></nav>
+      <nav><Link href="/docs">Documentation</Link><Link href="/community">Community</Link><Link href="/dashboard">Dashboard</Link><Link href="/terminal">Terminal</Link></nav>
     </header>
     <section className="support-hero">
       <div className="eyebrow">HELP CENTER / DEVELOPER & OPERATIONS</div>

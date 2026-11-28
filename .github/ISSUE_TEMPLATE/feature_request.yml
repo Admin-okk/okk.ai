@@ -1,0 +1,63 @@
+name: Feature request
+description: Propose an improvement or new capability for OKK.
+title: "[Feature]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Explain the user problem first. A proposed implementation is helpful but not required.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or user need
+      description: What is difficult or impossible today? Who is affected?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe the behavior or outcome you would like.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Include workarounds or other approaches, if any.
+    validations:
+      required: false
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: List observable outcomes that would make this feature complete.
+      placeholder: |
+        - [ ] ...
+        - [ ] ...
+    validations:
+      required: false
+  - type: dropdown
+    id: area
+    attributes:
+      label: Related area
+      options:
+        - Documentation
+        - Developer experience
+        - API platform
+        - Authentication and security
+        - Integrations
+        - AI / ReplitLM
+        - Accessibility
+        - Other
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched for an existing request.
+          required: true
+        - label: This request does not include secrets or private user data.
+          required: true

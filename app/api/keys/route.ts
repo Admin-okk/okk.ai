@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getDb } from "@/lib/db";
-import { apiError, audit, generateApiKey, getSession, hashApiKey, sameOrigin } from "@/lib/security";
+import { generateApiKey, hashApiKey } from "@/lib/keys";
+import { apiError, audit, getSession, sameOrigin } from "@/lib/security";
 
 export const runtime = "nodejs";
 const schema = z.object({ name: z.string().trim().min(1).max(80) });
