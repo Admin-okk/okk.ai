@@ -5,6 +5,7 @@
 ### 21st MCP Streamable HTTP proxy
 
 - `GET /api/integrations/21st/mcp/status` — authenticated connection status; never returns the secret.
+- `POST /api/integrations/21st/mcp/approval` — issue a 2-minute, user/session-bound signed approval token for one named non-read-only tool.
 - `POST /api/integrations/21st/mcp` — authenticated JSON-RPC proxy to `https://21st.dev/api/mcp`.
 - `GET /api/integrations/21st/mcp` — authenticated server-to-client SSE stream (requires `Accept: text/event-stream`).
 - `DELETE /api/integrations/21st/mcp` — authenticated MCP session termination (requires `Mcp-Session-Id`).
@@ -12,7 +13,7 @@
 - Obtain a new key at `https://21st.dev/mcp`; retired Magic MCP keys were reset.
 - Supported protocol methods: initialize, ping, tools/list, tools/call, resources/list/read, prompts/list/get, completion/complete and logging/setLevel.
 - Request limit: 64 KB; rate limit: 30 requests/minute per IP fingerprint; upstream timeout: 20 seconds.
-- OKK allows only known MCP protocol methods. Read-only tools (search, get_component, get_inspiration, search_logo, get_usage) can be called without an approval header. Generation, iteration, publishing and unknown tools require explicit `x-okk-tool-approval: confirmed`.
+- OKK allows only known MCP protocol methods. Read-only tools (search, get_component, get_inspiration, search_logo, get_usage) can be called without an approval header. Generation, iteration, publishing and unknown tools require a short-lived signed token bound to the current OKK user and exact tool name. First call the approval endpoint after user confirmation, then pass its returned token in `x-okk-tool-approval`. Tokens expire after 2 minutes and cannot be reused by another account.
 - Upstream MCP session/protocol headers are forwarded across POST, GET/SSE and DELETE; API key is injected server-side and never forwarded to the browser.
 - All calls are audited without logging prompts, tool arguments or credentials.
 
@@ -28,11 +29,16 @@ Accept: application/json, text/event-stream
 {"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}
 ```
 
-For a tool that may generate or publish content, require an explicit user confirmation before sending the same request with:
+For a tool that may generate or publish content, first request a signed approval after the user confirms:
 
 ```http
-x-okk-tool-approval: confirmed
+POST /api/integrations/21st/mcp/approval
+Content-Type: application/json
+
+{"toolName":"generate"}
 ```
+
+Then send the returned token in the `x-okk-tool-approval` header on the `tools/call` request.
 
 ### Agent Elements registry proxy
 
