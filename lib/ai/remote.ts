@@ -11,7 +11,7 @@ export type GatewayEnv = {
   OPENAI_CODEX_MODEL?: string;
   ANTHROPIC_VERSION?: string;
 };
-export type GatewayResult = { provider: GatewayProvider; model: string; output: string; fallbackFrom?: GatewayProvider };
+export type GatewayResult = { provider: GatewayProvider | "fusion"; model: string; output: string; fallbackFrom?: GatewayProvider };
 type GatewayOptions = { env?: GatewayEnv; fetcher?: typeof fetch };
 
 const DEFAULT_MODELS = { openai: "gpt-6.2-sol", claude: "claude-opus-5-5", codex: "gpt-5.3-codex" } as const;
@@ -96,10 +96,18 @@ async function callRemote(provider: GatewayProvider, prompt: string, system: str
   return { provider, model, output };
 }
 
-export async function executeUnifiedAI(input: { provider: "auto" | GatewayProvider; task: GatewayTask; prompt: string; system?: string }, options: GatewayOptions = {}): Promise<GatewayResult> {
+export async function executeUnifiedAI(input: { provider: "auto" | "fusion" | GatewayProvider; task: GatewayTask; prompt: string; system?: string }, options: GatewayOptions = {}): Promise<GatewayResult> {
   const env = options.env ?? readGatewayEnv();
   const fetcher = options.fetcher ?? fetch;
   if (env.OPCLAX_AI_ENABLED !== "true") throw new RemoteProviderError("The OPCLAX.AI remote gateway is disabled for this Preview.", input.provider === "claude" ? "claude" : "openai");
+  if (input.provider === "fusion") {
+    const fusionProviders: GatewayProvider[] = ["openai", "claude", "codex"];
+    const missing = fusionProviders.filter((provider) => provider === "claude" ? !env.ANTHROPIC_API_KEY : !env.OPENAI_API_KEY);
+    if (missing.length) throw new RemoteProviderError("Fusion needs all three model profiles configured: " + missing.join(", ") + ".", missing[0]);
+    const results = await Promise.all(fusionProviders.map((provider) => callRemote(provider, input.prompt, input.system, env, fetcher)));
+    const output = results.map((item) => "### " + item.provider.toUpperCase() + " / " + item.model + "\\n\\n" + item.output).join("\\n\\n---\\n\\n");
+    return { provider: "fusion", model: "OPCLAX-FUSION / 3-MODEL PANEL", output };
+  }
   const order: GatewayProvider[] = input.provider === "auto" ? input.task === "code" ? ["codex", "openai", "claude"] : ["openai", "claude"] : [input.provider];
   const available = order.filter((provider) => provider === "claude" ? Boolean(env.ANTHROPIC_API_KEY) : Boolean(env.OPENAI_API_KEY));
   if (!available.length) throw new RemoteProviderError("No remote provider is configured. Add the required Cloudflare Worker secrets first.", order[0]);

@@ -7,7 +7,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const schema = z.object({
-  provider: z.enum(["auto", "openai", "claude", "codex"]).default("auto"),
+  provider: z.enum(["auto", "fusion", "openai", "claude", "codex"]).default("auto"),
   task: z.enum(["chat", "code", "reasoning", "writing"]).default("chat"),
   prompt: z.string().trim().min(3).max(6000),
   system: z.string().trim().max(1200).optional()

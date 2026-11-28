@@ -48,3 +48,27 @@ test("invalid provider credentials do not trigger silent fallback", async () => 
 test("remote execution remains disabled unless explicitly enabled", async () => {
   await assert.rejects(executeUnifiedAI({ provider: "openai", task: "chat", prompt: "Hello" }, { env: { OPENAI_API_KEY: "test" }, fetcher: fetch }), /gateway is disabled/);
 });
+
+
+test("OPCLAX Fusion runs OpenAI, Claude and Codex together as one result", async () => {
+  const called: string[] = [];
+  const fetcher: typeof fetch = async (input) => {
+    const url = String(input);
+    called.push(url);
+    if (url.includes("anthropic.com")) return new Response(JSON.stringify({ content: [{ type: "text", text: "claude panel" }] }), { status: 200 });
+    return new Response(JSON.stringify({ output_text: url.includes("codex") ? "codex panel" : "openai panel" }), { status: 200 });
+  };
+  const result = await executeUnifiedAI({ provider: "fusion", task: "code", prompt: "Review this code" }, { env, fetcher });
+  assert.equal(result.provider, "fusion");
+  assert.match(result.output, /OPENAI/);
+  assert.match(result.output, /CLAUDE/);
+  assert.match(result.output, /CODEX/);
+  assert.equal(called.length, 3);
+});
+
+test("OPCLAX Fusion refuses to run if any model profile is missing", async () => {
+  await assert.rejects(
+    executeUnifiedAI({ provider: "fusion", task: "chat", prompt: "Compare three views" }, { env: { OPCLAX_AI_ENABLED: "true", OPENAI_API_KEY: "test" }, fetcher: fetch }),
+    /Fusion needs all three model profiles/
+  );
+});
