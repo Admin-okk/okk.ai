@@ -66,6 +66,12 @@ export default function AICodingStudio() {
     </form>
     {error && <div className="opclax-error" role="alert">{error}</div>}
     {result && <div className="ai-output"><div><span>CODING RESULT · {result.provider ?? "OPCLAX"} / {result.model ?? "MODEL"}</span>{result.fallbackFrom && <small>FALLBACK FROM {result.fallbackFrom}</small>}</div><pre>{result.output}</pre></div>}
+    <div className="opclax-coding-explainer">
+      <div className="opclax-coding-explainer-head"><span>HOW AI CODING ASSISTANTS WORK</span><h3>Natural language in. Reviewed code out.</h3><p>LLMs predict and generate code from learned patterns and the context supplied by the developer. NLP helps interpret intent, constraints and technical language. Output quality depends on context, model capability and the quality of its training data.</p></div>
+      <div className="opclax-coding-flow"><div><b>01 / CONTEXT</b><strong>Code + intent</strong><small>Provide source, errors, framework and expected behavior.</small></div><div><b>02 / MODEL</b><strong>LLM + NLP</strong><small>Interpret the request and generate candidate solutions.</small></div><div><b>03 / VALIDATION</b><strong>Tests + review</strong><small>Run tests, static analysis, license and security checks.</small></div><div><b>04 / DELIVERY</b><strong>Developer approval</strong><small>Only reviewed changes move toward production.</small></div></div>
+      <div className="opclax-coding-audience"><article><span>FOR BEGINNERS</span><b>Learn while building</b><p>Code completion, error explanations, inline guidance and step-by-step examples help developers learn syntax, debugging and core concepts.</p></article><article><span>FOR EXPERIENCED TEAMS</span><b>Accelerate engineering</b><p>Generate unit tests, explain unfamiliar modules, improve documentation, refactor safely and review security-sensitive code.</p></article></div>
+      <p className="ai-diagnostics-note">AI output can be inaccurate, insecure, outdated or license-sensitive. Treat suggestions as untrusted changes: verify behavior, inspect dependencies and provenance, run comprehensive tests and keep a human developer responsible for the final decision.</p>
+    </div>
     <div className="opclax-coding-principles"><b>HUMAN-IN-THE-LOOP QUALITY GATE</b><div><span>01 · Verify correctness with tests</span><span>02 · Review dependencies and licenses</span><span>03 · Run static analysis and security scans</span><span>04 · Developer approves every production change</span></div></div>
   </section>;
 }
