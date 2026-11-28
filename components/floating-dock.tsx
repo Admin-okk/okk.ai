@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef, useState, type ReactNode } from "react";
-import { AnimatePresence, motion, useMotionValue, useSpring, useTransform } from "motion/react";
+import { AnimatePresence, motion, useMotionValue, useSpring, useTransform, type MotionValue } from "motion/react";
 
 type DockItemData = {
   label: string;
@@ -38,7 +38,7 @@ const items: DockItemData[] = [
   { label: "GitHub", href: "https://github.com/zskbot/okk", icon: <Icon name="github" />, external: true }
 ];
 
-function DockItem({ item, mouseX, active }: { item: DockItemData; mouseX: ReturnType<typeof useMotionValue<number>>; active: boolean }) {
+function DockItem({ item, mouseX, active }: { item: DockItemData; mouseX: MotionValue<number>; active: boolean }) {
   const ref = useRef<HTMLAnchorElement>(null);
   const [hovered, setHovered] = useState(false);
   const targetSize = useTransform(mouseX, (latest) => {
