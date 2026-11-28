@@ -9,7 +9,10 @@ const modules = [
   { number: "06", title: "Support center", description: "Find product documentation and platform resources.", href: "/support", tag: "HELP" },
   { number: "07", title: "Platform roadmap", description: "Follow delivery milestones and implementation gates.", href: "/platform", tag: "ROADMAP" },
   { number: "08", title: "21st Labs integrations", description: "Connect MCP and discover Agent Elements resources.", href: "/integrations/21st-labs", tag: "INTEGRATIONS" },
-  { number: "09", title: "ReplitLM code model", description: "Generate code with the self-hosted Replit code-v1-3b model.", href: "/integrations/replitlm", tag: "AI MODEL" }
+  { number: "09", title: "ReplitLM code model", description: "Generate code with the self-hosted Replit code-v1-3b model.", href: "/integrations/replitlm", tag: "AI MODEL" },
+  { number: "10", title: "GitHub code space", description: "Browse the OKK source, review open issues and contribute to the platform.", href: "https://github.com/zskbot/okk", tag: "SOURCE", external: true },
+  { number: "11", title: "Floating Dock", description: "Navigate the workspace with responsive React, Tailwind and Motion interactions.", href: "/floating-dock", tag: "INTERACTIVE UI" },
+  { number: "12", title: "Motion Lab", description: "Explore 31 motion studies with live previews, multiple perspectives and implementation notes.", href: "/motion-lab", tag: "MOTION DESIGN" }
 ];
 
 const principles = [
@@ -60,7 +63,10 @@ export default function Home() {
         <div><div className="eyebrow">THE PLATFORM</div><h2>Everything you need<br />to move forward.</h2></div>
         <p>Connected tools, clear documentation and a practical developer experience — without hiding the details.</p>
       </div>
-      <div className="home-module-grid">{modules.map(item => <Link className="home-module" href={item.href} key={item.number}>
+      <div className="home-module-grid">{modules.map(item => ("external" in item && item.external) ? <a className="home-module" href={item.href} key={item.number} target="_blank" rel="noreferrer">
+        <div className="home-module-top"><span>{item.number} / {item.tag}</span><i>↗</i></div>
+        <h3>{item.title}</h3><p>{item.description}</p><span className="module-open">EXPLORE MODULE <b>→</b></span>
+      </a> : <Link className="home-module" href={item.href} key={item.number}>
         <div className="home-module-top"><span>{item.number} / {item.tag}</span><i>↗</i></div>
         <h3>{item.title}</h3><p>{item.description}</p><span className="module-open">EXPLORE MODULE <b>→</b></span>
       </Link>)}</div>

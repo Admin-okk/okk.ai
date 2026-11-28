@@ -30,7 +30,8 @@
     "react": "19.1.1",
     "react-dom": "19.1.1",
     "react-markdown": "10.1.0",
-    "zod": "3.25.76"
+    "zod": "3.25.76",
+    "motion": "^12.23.24"
   },
   "devDependencies": {
     "@eslint/eslintrc": "3.3.1",
@@ -43,6 +44,9 @@
     "prisma": "6.19.0",
     "tsx": "4.20.6",
     "typescript": "5.9.3",
-    "wrangler": "4.169.0"
+    "wrangler": "4.169.0",
+    "tailwindcss": "^4.3.5",
+    "@tailwindcss/postcss": "^4.3.5",
+    "postcss": "^8.5.6"
   }
 }
