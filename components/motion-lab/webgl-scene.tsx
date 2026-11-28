@@ -154,7 +154,6 @@ export function WebGLScene({ angle = "Front", intensity = 65 }: Props) {
         reduced.removeEventListener?.("change", onMotionChange);
         if (buffer) gl.deleteBuffer(buffer);
         if (program) gl.deleteProgram(program);
-        gl.getExtension("WEBGL_lose_context")?.loseContext();
       };
     } catch {
       if (buffer) gl.deleteBuffer(buffer);
