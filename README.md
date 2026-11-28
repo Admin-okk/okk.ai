@@ -1,4 +1,4 @@
-# OKK — Open Developer Platform
+
 
 <p align="center">
   <img src="assets/okk-banner.svg" alt="OKK — Open Developer Infrastructure" width="100%" />
