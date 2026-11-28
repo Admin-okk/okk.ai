@@ -1,8 +1,6 @@
 name: Feature request
 description: Propose an improvement or new capability for OKK.
 title: "[Feature]: "
-labels:
-  - enhancement
 body:
   - type: markdown
     attributes:
