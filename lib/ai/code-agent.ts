@@ -36,3 +36,19 @@ export function isSafeCodeAgentPath(path: string): boolean {
   const blocked = new Set(["node_modules", ".git", ".next", "dist", "build", ".npmrc", ".pypirc", "id_rsa", "id_ed25519"]);
   return !parts.some(part => blocked.has(part.toLowerCase()) || /^\.env(?:$|\.)/i.test(part));
 }
+
+
+export type CodeAgentTreeEntry = { path?: string; type?: string; size?: number };
+export type CodeAgentTreeFile = { path: string; size: number };
+
+export function filterCodeAgentTree(entries: CodeAgentTreeEntry[], apiTruncated = false): {
+  files: CodeAgentTreeFile[];
+  truncated: boolean;
+} {
+  const files = entries
+    .filter(item => item.type === "blob" && typeof item.path === "string" && isSafeCodeAgentPath(item.path))
+    .filter(item => (item.size ?? 0) <= 80_000)
+    .slice(0, 500)
+    .map(item => ({ path: item.path as string, size: item.size ?? 0 }));
+  return { files, truncated: apiTruncated || entries.length > 500 };
+}
