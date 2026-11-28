@@ -172,3 +172,11 @@ index.html            Static GitHub Pages review surface
 ## Release policy
 
 All changes remain on the feature branch and the pull request remains Draft until CI, Workers-runtime preview, D1 migrations, health, registration/login, API key lifecycle and the sample API have been verified. Production, DNS and PR merge are separate explicit release decisions.
+
+## Contributing and security
+
+- Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a Pull Request.
+- Review [SECURITY.md](SECURITY.md) for responsible vulnerability disclosure. Do not publish exploitable security details in public Issues.
+- Use the [bug report](.github/ISSUE_TEMPLATE/bug_report.yml) or [feature request](.github/ISSUE_TEMPLATE/feature_request.yml) forms for project feedback.
+- Pull Requests use the checklist in [.github/PULL_REQUEST_TEMPLATE.md](.github/PULL_REQUEST_TEMPLATE.md).
+
