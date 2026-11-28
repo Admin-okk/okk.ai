@@ -22,9 +22,9 @@ test("builds a bounded prompt with explicit repository scope", () => {
     workflow: "Repository analysis",
     source: "export default function Page() {}"
   });
-  assert.match(prompt, /Repository: zskbot\/okk.ai/);
-  assert.match(prompt, /Branch \/ ref: feature\/preview/);
-  assert.match(prompt, /app\/ai\/page.tsx/);
+  assert.match(prompt, /Repository: zskbot\\/okk.ai/);
+  assert.match(prompt, /Branch \\/ ref: feature\\/preview/);
+  assert.match(prompt, /app\\/ai\\/page.tsx/);
   assert.ok(prompt.length <= 6000);
 });
 
@@ -37,11 +37,20 @@ test("rejects context that exceeds the remote gateway prompt limit", () => {
   }), /6,000-character prompt limit/);
 });
 
-test("allows ordinary source paths and rejects traversal or secret-bearing paths", () => {
+test("allows ordinary source paths", () => {
   for (const path of ["app/page.tsx", "src/lib/engine.ts", "tests/engine.test.ts"]) {
     assert.equal(isSafeCodeAgentPath(path), true, path);
   }
-  for (const path of ["../.env", "/etc/passwd", "src/../secrets.ts", ".env", ".env.production", "node_modules/pkg/index.js", ".git/config", "keys/id_rsa"]) {
+});
+
+test("rejects traversal, malformed and secret-bearing paths at every depth", () => {
+  for (const path of [
+    "../.env", "/etc/passwd", "src/../secrets.ts", ".", "src/./file.ts",
+    ".env", ".env.production", "src/.env.local", "src/node_modules/pkg/index.js",
+    "vendor/.git/config", "cache/.next/server.js", "packages/dist/index.js",
+    "apps/build/output.js", "keys/id_rsa", "nested/id_ed25519", "config/.npmrc",
+    "config/.pypirc", "src//empty.ts", "src\\\\..\\\\secret.ts", "src/secret.ts\u0000"
+  ]) {
     assert.equal(isSafeCodeAgentPath(path), false, path);
   }
 });
