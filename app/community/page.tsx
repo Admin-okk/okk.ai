@@ -34,7 +34,7 @@ export default function CommunityPage() {
 
     <section className="community-contribute">
       <div className="community-section-heading"><div><div className="eyebrow">02 / GET INVOLVED</div><h2>There is a place<br />for your contribution.</h2></div><p>You do not need to be an expert to make a meaningful contribution. Start with one improvement and grow from there.</p></div>
-      <div className="contribution-grid">{waysToContribute.map(item => <article className="contribution-card" key={item.number}><small>{item.number} / CONTRIBUTION</small><h3>{item.title}</h3><p>{item.description}</p>{item.external ? <a href={item.href} target="_blank" rel="noreferrer">{item.action} ↗</a> : <Link href={item.href}>{item.action} →</Link>}</article>)}</div>
+      <div className="contribution-grid">{waysToContribute.map(item => <article className="contribution-card" key={item.number}><small>{item.number} / CONTRIBUTION</small><h3>{item.title}</h3><p>{item.description}</p>{item.href.startsWith("https://") ? <a href={item.href} target="_blank" rel="noreferrer">{item.action} ↗</a> : <Link href={item.href}>{item.action} →</Link>}</article>)}</div>
     </section>
 
     <section className="community-guidelines">
