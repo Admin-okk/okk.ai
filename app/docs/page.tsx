@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { getDb } from "@/lib/db";
+import { builtInDocs } from "@/lib/docs-catalog";
+import AskOkk from "./ask-okk";
 
 export const dynamic = "force-dynamic";
 
