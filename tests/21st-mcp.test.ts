@@ -28,3 +28,13 @@ test("Agent Elements registry proxy accepts only safe fixed paths",()=>{
   assert.equal(agentElementsRegistryPath("../secret"),null);
   assert.equal(agentElementsRegistryPath("a/b"),null);
 });
+
+import { createTwentyFirstApprovalToken, verifyTwentyFirstApprovalToken } from "../lib/integrations/21st-approval";
+test("signed tool approvals are short-lived and bound to the exact user and tool",async()=>{
+  const secret="test-secret-with-more-than-thirty-two-bytes-for-ci";
+  const token=await createTwentyFirstApprovalToken(secret,"user-1","generate");
+  assert.equal(await verifyTwentyFirstApprovalToken(secret,token,"user-1","generate"),true);
+  assert.equal(await verifyTwentyFirstApprovalToken(secret,token,"user-2","generate"),false);
+  assert.equal(await verifyTwentyFirstApprovalToken(secret,token,"user-1","publish"),false);
+  assert.equal(await verifyTwentyFirstApprovalToken("different-secret-with-more-than-thirty-two-bytes",token,"user-1","generate"),false);
+});
