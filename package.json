@@ -2,7 +2,7 @@
   "name": "okk-developer-platform",
   "version": "0.3.0",
   "private": true,
-  "description": "Open-source API documentation and developer platform with developer accounts, API keys, usage analytics, and an authenticated sandbox API.",
+  "description": "Open-source developer portal with versioned API documentation, developer accounts, API key lifecycle, usage metering, a protected documentation editor, and an authenticated sandbox API.",
   "license": "CC0-1.0",
   "engines": {
     "node": ">=22.12.0"
