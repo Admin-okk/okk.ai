@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { buildCodeAgentPrompt, isValidRepositorySlug } from "@/lib/ai/code-agent";
 
 type Workflow = "analyze" | "patch" | "tests" | "security" | "review";
 const WORKFLOWS: Array<{id:Workflow;title:string;description:string;instruction:string}> = [
