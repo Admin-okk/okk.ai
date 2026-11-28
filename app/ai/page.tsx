@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback,useEffect,useMemo,useState,type FormEvent } from "react";
-import { AIEngine,AIProviderRegistry,BrowserBuiltInAIProvider,AI_TASK_DEFINITIONS,type AIEngineEvent,type AICapability,type AITask } from "@/lib/ai";
+import { AIEngine,AIProviderRegistry,BrowserBuiltInAIProvider,AI_TASK_DEFINITIONS,AI_TASKS,type AIEngineEvent,type AICapability,type AITask } from "@/lib/ai";
 
 const TASKS:AITask[]=["translate","summarize","prompt","rewrite","proofread"];
 const STATUS_LABEL:Record<string,string>={available:"READY",downloadable:"DOWNLOAD REQUIRED",downloading:"DOWNLOADING",unavailable:"UNAVAILABLE",unsupported:"UNSUPPORTED",unknown:"UNKNOWN"};
@@ -26,6 +26,10 @@ export default function AIConsolePage(){
  const [elapsed,setElapsed]=useState<number|null>(null);
  const [events,setEvents]=useState<AIEngineEvent[]>([]);
  const [lastUpdated,setLastUpdated]=useState<string|null>(null);
+ const [browserChecks,setBrowserChecks]=useState<Array<{name:string;status:string;detail:string}>>([]);
+ const [adapterChecks,setAdapterChecks]=useState<Array<{name:string;status:string;detail:string}>>([]);
+ const [checksRunning,setChecksRunning]=useState(false);
+ const [checksAt,setChecksAt]=useState<string|null>(null);
 
  const refresh=useCallback(async(current:BrowserBuiltInAIProvider)=>{
   setRefreshing(true);
@@ -40,6 +44,47 @@ export default function AIConsolePage(){
   setProvider(localProvider);setEngine(localEngine);void refresh(localProvider);
   return ()=>{void localProvider.disposeSessions();};
  },[refresh]);
+
+ const runBrowserAdapterChecks=useCallback(async()=>{
+  setChecksRunning(true);
+  const browserRows:Array<{name:string;status:string;detail:string}>=[];
+  const adapterRows:Array<{name:string;status:string;detail:string}>=[];
+  try{
+   const nav=navigator as Navigator & {gpu?:unknown;userAgentData?:{brands?:Array<{brand:string;version:string}>}};
+   const ua=nav.userAgentData?.brands?.map(item=>item.brand).join(", ")||nav.userAgent;
+   const browserName=/Edg\\//.test(nav.userAgent)?"Microsoft Edge":/Chrome\\//.test(nav.userAgent)?"Chrome":/Safari\\//.test(nav.userAgent)?"Safari":/Firefox\\//.test(nav.userAgent)?"Firefox":"Unknown browser";
+   browserRows.push({name:"Browser identity",status:"PASS",detail:browserName+(ua?" · "+ua.slice(0,110):"")});
+   browserRows.push({name:"Secure context",status:globalThis.isSecureContext?"PASS":"FAIL",detail:globalThis.isSecureContext?"HTTPS or trusted localhost context":"Browser AI APIs may be blocked outside secure contexts"});
+   browserRows.push({name:"WebGPU",status:nav.gpu?"PASS":"UNSUPPORTED",detail:nav.gpu?"navigator.gpu is exposed":"WebGPU is not exposed in this browser context"});
+   browserRows.push({name:"WebAssembly",status:typeof WebAssembly!=="undefined"?"PASS":"UNSUPPORTED",detail:typeof WebAssembly!=="undefined"?"WebAssembly runtime is available":"WebAssembly is unavailable"});
+   browserRows.push({name:"Web Workers",status:typeof Worker!=="undefined"?"PASS":"UNSUPPORTED",detail:typeof Worker!=="undefined"?"Worker constructor is available":"Worker API is unavailable"});
+   browserRows.push({name:"OffscreenCanvas",status:typeof OffscreenCanvas!=="undefined"?"PASS":"UNSUPPORTED",detail:typeof OffscreenCanvas!=="undefined"?"OffscreenCanvas is available":"OffscreenCanvas is not exposed"});
+   browserRows.push({name:"IndexedDB",status:typeof indexedDB!=="undefined"?"PASS":"UNSUPPORTED",detail:typeof indexedDB!=="undefined"?"Local browser storage API is available":"IndexedDB is unavailable"});
+   const aiApis=["LanguageModel","Translator","LanguageDetector","Summarizer","Writer","Rewriter","Proofreader"];
+   const aiAvailable=aiApis.filter(name=>typeof (globalThis as Record<string,unknown>)[name]!=="undefined");
+   browserRows.push({name:"Built-in AI APIs",status:aiAvailable.length?"PASS":"UNSUPPORTED",detail:aiAvailable.length?aiAvailable.join(", "):"No Chrome Built-in AI API constructors are exposed"});
+
+   const apiByTask:Record<AITask,string>={translate:"Translator","detect-language":"LanguageDetector",summarize:"Summarizer",prompt:"LanguageModel",write:"Writer",rewrite:"Rewriter",proofread:"Proofreader"};
+   const methodByTask:Record<AITask,string>={translate:"translate","detect-language":"detect",summarize:"summarize",prompt:"prompt",write:"write",rewrite:"rewrite",proofread:"proofread"};
+   const mockRuntime:Record<string,unknown>={};
+   for(const task of AI_TASKS){const method=methodByTask[task];mockRuntime[apiByTask[task]]={availability:async()=>"available",create:async()=>({[method]:async(text:string)=>"mock-output:"+text})};}
+   const mockProvider=new BrowserBuiltInAIProvider({runtime:mockRuntime});
+   for(const task of AI_TASKS){
+    try{
+     const capability=await mockProvider.getCapability(task);
+     if(capability.status!=="available")throw new Error("Mock capability probe did not return available");
+     const result=await mockProvider.execute({task,input:"okk-adapter-contract-check"});
+     if(result.output!=="mock-output:okk-adapter-contract-check")throw new Error("Unexpected mock adapter output");
+     adapterRows.push({name:AI_TASK_DEFINITIONS[task].label,status:"PASS",detail:"Capability → create session → execute → output validated"});
+    }catch(error){adapterRows.push({name:AI_TASK_DEFINITIONS[task].label,status:"FAIL",detail:error instanceof Error?error.message:"Mock adapter check failed"});}
+   }
+   await mockProvider.disposeSessions();
+   const registered=provider?.tasks??[];
+   adapterRows.unshift({name:"Live provider registration",status:provider&&registered.length?"PASS":"FAIL",detail:provider?provider.id+" · "+registered.length+" task adapters":"Browser provider has not initialized"});
+   adapterRows.push({name:"Live capability probe",status:capabilities&&Object.keys(capabilities).length?"PASS":"SKIPPED",detail:Object.keys(capabilities).length?"Current device capability results are shown in Provider Registry":"Refresh Provider Registry first"});
+  }catch(error){browserRows.push({name:"Browser check runner",status:"FAIL",detail:error instanceof Error?error.message:"Browser checks could not complete"});}
+  setBrowserChecks(browserRows);setAdapterChecks(adapterRows);setChecksAt(new Date().toLocaleTimeString());setChecksRunning(false);
+ },[provider,capabilities]);
 
  const selectedCapability=capabilities[selected];
  const readyCount=TASKS.filter(task=>capabilities[task]?.status==="available").length;
@@ -78,7 +123,8 @@ export default function AIConsolePage(){
 
   <section className="ai-section" id="privacy-controls"><div className="ai-section-title"><div><span>05 / PRIVACY CONTROLS</span><h2>Local-first boundary</h2></div><span className="ai-pill good">REMOTE OFF</span></div><div className="ai-privacy-panel"><div><b><i/> On-device processing priority</b><p>Only the browser-native provider is registered. Input text is passed directly to that browser API and is not sent to OKK endpoints or third-party providers by this page.</p></div><ul><li>Remote providers: not registered</li><li>Automatic cloud fallback: disabled by configuration</li><li>Model download: requires explicit opt-in</li><li>Session disposal: performed when this page unmounts</li></ul></div></section>
 
-  <section className="ai-section" id="diagnostics"><div className="ai-section-title"><div><span>06 / DIAGNOSTICS</span><h2>Browser & adapter checks</h2></div><button type="button" onClick={()=>provider&&void refresh(provider)} disabled={!provider||refreshing}>RUN DIAGNOSTICS ↻</button></div><div className="ai-diagnostics">{TASKS.map(task=>{const capability=capabilities[task];const status=capability?.status??"unknown";return <div key={task}><span>{AI_TASK_DEFINITIONS[task].label}</span><b className={status==="available"?"good":status==="downloadable"?"warn":""}>{STATUS_LABEL[status]??status}</b><small>{capability?.reason??"Awaiting browser API check"}</small></div>;})}</div><p className="ai-diagnostics-note">Execution duration is measured locally with the Performance API. Adapter errors are normalized by AIProviderError; diagnostic checks do not download models or transmit input.</p></section>
+  <section className="ai-section" id="diagnostics"><div className="ai-section-title"><div><span>06 / DIAGNOSTICS</span><h2>Runtime diagnostics</h2></div><button type="button" onClick={()=>provider&&void refresh(provider)} disabled={!provider||refreshing}>RUN DIAGNOSTICS ↻</button></div><div className="ai-diagnostics">{TASKS.map(task=>{const capability=capabilities[task];const status=capability?.status??"unknown";return <div key={task}><span>{AI_TASK_DEFINITIONS[task].label}</span><b className={status==="available"?"good":status==="downloadable"?"warn":""}>{STATUS_LABEL[status]??status}</b><small>{capability?.reason??"Awaiting browser API check"}</small></div>;})}</div><p className="ai-diagnostics-note">Execution duration is measured locally with the Performance API. Adapter errors are normalized by AIProviderError; diagnostic checks do not download models or transmit input.</p></section>
+  <section className="ai-section" id="browser-adapter-checks"><div className="ai-section-title"><div><span>07 / BROWSER & ADAPTER CHECKS</span><h2>Compatibility & contract tests</h2></div><button type="button" onClick={()=>void runBrowserAdapterChecks()} disabled={checksRunning}>{checksRunning?"CHECKING…":"RUN CHECKS ↻"}</button></div><p className="ai-diagnostics-note">Browser checks inspect this tab's exposed APIs. Adapter checks use isolated mock sessions across all seven task adapters; they do not download models, invoke a real model or transmit prompts.</p><div className="ai-check-columns"><div className="ai-check-panel"><div className="ai-check-panel-head"><b>BROWSER COMPATIBILITY</b><span>{browserChecks.length} CHECKS</span></div>{browserChecks.length===0?<p>Run checks to inspect browser APIs, secure context and local execution primitives.</p>:browserChecks.map((item,index)=><div className="ai-check-row" key={item.name+index}><div><b>{item.name}</b><small>{item.detail}</small></div><strong className={item.status==="PASS"?"pass":item.status==="FAIL"?"fail":"skip"}>{item.status}</strong></div>)}</div><div className="ai-check-panel"><div className="ai-check-panel-head"><b>ADAPTER CONTRACT</b><span>{adapterChecks.length} CHECKS</span></div>{adapterChecks.length===0?<p>Run checks to validate provider registration and each mock adapter lifecycle.</p>:adapterChecks.map((item,index)=><div className="ai-check-row" key={item.name+index}><div><b>{item.name}</b><small>{item.detail}</small></div><strong className={item.status==="PASS"?"pass":item.status==="FAIL"?"fail":"skip"}>{item.status}</strong></div>)}</div></div><div className="ai-check-foot"><span>{checksAt?"LAST RUN · "+checksAt:"NOT RUN IN THIS TAB"}</span><span>MOCK-ONLY · NO NETWORK · NO MODEL DOWNLOAD</span></div></section>
   <footer className="ai-footer"><span>OKK AI ENGINE / PREVIEW ONLY</span><span>LOCAL EXECUTION · EXPLICIT DOWNLOAD CONSENT · NO REMOTE FALLBACK</span></footer>
  </main>;
 }
