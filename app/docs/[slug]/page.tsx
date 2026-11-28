@@ -10,7 +10,10 @@ export default async function DocDetail({ params }: { params: Promise<{ slug: st
   const { slug } = await params;
   const doc = await getDb().docPage.findFirst({ where: { slug, status: "PUBLISHED" }, include: { category: true } });
   if (!doc) notFound();
-  const isGettingStarted = /getting[- ]started|quickstart|quick-start/i.test(`${doc.slug} ${doc.title}`);
+  const guideIdentity = `${doc.slug} ${doc.title}`;
+  const isGettingStarted = /getting[- ]started|quickstart|quick-start/i.test(guideIdentity);
+  const isSecurity = /security|secure|authentication/i.test(guideIdentity);
+  const isPreview = /preview.*(verification|verify)|verification.*preview|preview.*deploy/i.test(guideIdentity);
 
   return <main className="shell docs-shell">
     <header className="topbar"><Link className="wordmark" href="/">OKK<span> / DOCS</span></Link><nav><Link href="/docs">All docs</Link><Link href="/docs/architecture">Architecture</Link><Link href="/community">Community</Link><Link href="/dashboard">Dashboard</Link></nav></header>
@@ -23,6 +26,22 @@ export default async function DocDetail({ params }: { params: Promise<{ slug: st
         <div><small>02 / CHECK HEALTH</small><code>curl -i http://localhost:3000/api/health</code><span>Inspect the HTTP status and JSON checks.</span></div>
       </div>
       <div className="demo-honesty"><span className="status-dot degraded"/> <strong>Real capture pending</strong><span>Video will be added after a genuine local run is recorded. This page does not present a simulated terminal as a real demo.</span></div>
+    </section>}
+    {(isSecurity || isPreview) && <section className="docs-outcome-panel">
+      <div className="eyebrow">{isSecurity ? "SECURITY / PRACTICAL WORKFLOW" : "DELIVERY / PREVIEW WORKFLOW"}</div>
+      <h2>{isSecurity ? "Protect the boundary. Verify every credential path." : "Prove the Preview before calling it ready."}</h2>
+      <p>{isSecurity ? "Work from the outside in: keep secrets server-side, authenticate each sensitive operation, and verify that failures do not disclose private data." : "Treat a successful build as the beginning of verification, not the finish line. Check the deployed route, health response and the environment bindings before accepting the Preview."}</p>
+      <div className="docs-outcome-steps">
+        {(isSecurity ? [
+          ["01 / CONFIGURE", "Store secrets in the encrypted environment; never in source or client bundles."],
+          ["02 / EXERCISE", "Test unauthenticated, invalid and authorized requests separately."],
+          ["03 / CONFIRM", "Verify status codes, audit events and that responses contain no credentials."]
+        ] : [
+          ["01 / BUILD", "Confirm the framework build and type validation complete for the exact commit."],
+          ["02 / DEPLOY", "Verify the Preview Worker and its isolated D1 binding are the intended targets."],
+          ["03 / SMOKE TEST", "Request /api/health and exercise the critical page and API paths."]
+        ]).map(([label, detail]) => <div key={label}><small>{label}</small><p>{detail}</p></div>)}
+      </div>
     </section>}
     <article className="article docs-article">
       <div className="eyebrow">{doc.category.name} / {doc.version}</div>
