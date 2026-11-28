@@ -1,9 +1,6 @@
 name: Deploy ReplitLM to Hugging Face ZeroGPU
 
 on:
-  push:
-    branches:
-      - fix/okk-replitlm-zerogpu-compatible-20261128b
   workflow_dispatch:
     inputs:
       hf_username:
