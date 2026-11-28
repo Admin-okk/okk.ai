@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef, useState, type ReactNode } from "react";
-import { AnimatePresence, motion, useMotionValue, useSpring, useTransform, type MotionValue } from "motion/react";
+import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring, useTransform, type MotionValue } from "motion/react";
 
 type DockItemData = {
   label: string;
@@ -41,7 +41,9 @@ const items: DockItemData[] = [
 function DockItem({ item, mouseX, active }: { item: DockItemData; mouseX: MotionValue<number>; active: boolean }) {
   const ref = useRef<HTMLAnchorElement>(null);
   const [hovered, setHovered] = useState(false);
+  const reduceMotion = useReducedMotion();
   const targetSize = useTransform(mouseX, (latest) => {
+    if (reduceMotion) return 44;
     const bounds = ref.current?.getBoundingClientRect();
     if (!bounds || latest < 0) return 44;
     const distance = latest - (bounds.left + bounds.width / 2);
@@ -54,7 +56,7 @@ function DockItem({ item, mouseX, active }: { item: DockItemData; mouseX: Motion
       {item.icon}
     </motion.span>
     <AnimatePresence>
-      {hovered && <motion.span className="okk-dock-tooltip" initial={{ opacity: 0, y: 8, scale: 0.94 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 5, scale: 0.96 }} transition={{ duration: 0.14 }}>
+      {hovered && <motion.span className="okk-dock-tooltip" initial={{ opacity: 0, y: 8, scale: 0.94 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 5, scale: 0.96 }} transition={{ duration: reduceMotion ? 0 : 0.14 }}>
         {item.label}
       </motion.span>}
     </AnimatePresence>
@@ -79,8 +81,9 @@ function DockItem({ item, mouseX, active }: { item: DockItemData; mouseX: Motion
 export default function FloatingDock() {
   const pathname = usePathname();
   const mouseX = useMotionValue(-1000);
+  const reduceMotion = useReducedMotion();
 
-  return <motion.div className="okk-dock-position" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25, duration: 0.45, ease: [0.22, 1, 0.36, 1] }}>
+  return <motion.div className="okk-dock-position" initial={reduceMotion ? false : { opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={reduceMotion ? { duration: 0 } : { delay: 0.25, duration: 0.45, ease: [0.22, 1, 0.36, 1] }}>
     <nav
       className="okk-floating-dock"
       aria-label="Quick navigation"
