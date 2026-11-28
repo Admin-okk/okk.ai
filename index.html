@@ -1,1 +1,146 @@
-
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080808">
+  <meta name="description" content="OKK Developer Portal — tài liệu API, kiến trúc hệ thống và hướng dẫn tích hợp.">
+  <title>OKK — Developer Documentation</title>
+  <style>
+    :root{color-scheme:dark;--bg:#080808;--panel:#101010;--panel2:#151515;--line:#292929;--muted:#999;--text:#f4f4f4;--accent:#a3e635;--blue:#8ab4ff;--mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;--sans:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:88px}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.65 var(--sans)}a{color:inherit;text-decoration:none}button,input{font:inherit}button,a,.card,.pill{border-radius:0!important}button{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+    .topbar{height:64px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 clamp(18px,5vw,72px);position:sticky;top:0;background:#080808ed;backdrop-filter:blur(16px);z-index:20}.brand{display:flex;gap:13px;align-items:center;font-family:var(--mono);font-weight:800;letter-spacing:-.06em;font-size:19px}.brand-mark{width:29px;height:29px;display:grid;place-items:center;background:var(--accent);color:#080808;font-size:15px}.brand small{font-size:11px;color:var(--muted);font-weight:400;letter-spacing:0}.nav{display:flex;gap:27px;align-items:center;font-size:13px;color:#c6c6c6}.nav a:hover{color:var(--accent)}.nav-cta{border:1px solid #555;padding:7px 12px}.menu-btn{display:none;border:1px solid var(--line);background:none;color:white;padding:7px 10px}
+    .wrap{width:min(1160px,calc(100% - 40px));margin:auto}.hero{padding:100px 0 82px;border-bottom:1px solid var(--line);background:radial-gradient(ellipse at 78% 12%,#202b143b,transparent 42%)}.eyebrow{font:11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);display:flex;gap:10px;align-items:center}.eyebrow:before{content:"";width:23px;height:1px;background:var(--accent)}h1{font-size:clamp(44px,8vw,86px);line-height:.99;letter-spacing:-.075em;max-width:850px;margin:24px 0 22px;font-weight:720}.hero p{max-width:650px;color:#aaa;font-size:17px;line-height:1.8}.hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:32px}.btn{padding:12px 17px;border:1px solid #484848;background:transparent;color:white;font-weight:600;font-size:13px}.btn.primary{background:var(--accent);border-color:var(--accent);color:#111}.btn:hover{border-color:var(--accent)}.hero-meta{display:flex;gap:24px;flex-wrap:wrap;margin-top:48px;color:#888;font:11px var(--mono);text-transform:uppercase}.hero-meta b{color:#ddd;font-weight:500}
+    .section{padding:74px 0;border-bottom:1px solid var(--line)}.section-head{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:30px}.kicker{font:11px var(--mono);color:var(--accent);letter-spacing:.12em;text-transform:uppercase}.section h2{font-size:clamp(28px,4vw,42px);letter-spacing:-.055em;line-height:1.1;margin:9px 0 0}.section-intro{color:var(--muted);max-width:480px;margin:0}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line)}.card{background:var(--bg);padding:25px;min-height:190px;transition:background .2s}.card:hover{background:#111}.card-index{font:11px var(--mono);color:#666}.card h3{font-size:18px;margin:26px 0 8px}.card p{color:#999;font-size:13px;margin:0}.card-link{display:inline-block;color:var(--accent);font:11px var(--mono);margin-top:18px}
+    .layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:45px}.sidebar{position:sticky;top:91px;align-self:start;border-left:1px solid var(--line);padding-left:17px}.sidebar a{display:block;color:#999;font-size:12px;padding:5px 0}.sidebar a:hover{color:var(--accent)}.content h3{font-size:21px;letter-spacing:-.035em;margin:28px 0 10px}.content p,.content li{color:#aaa}.content ul{padding-left:20px}.content code,.inline-code{font-family:var(--mono);font-size:.9em;color:#d5e8ad;background:#171b13;padding:2px 5px}.codebox{border:1px solid var(--line);background:#0d0d0d;margin:18px 0}.code-head{display:flex;justify-content:space-between;align-items:center;padding:10px 13px;border-bottom:1px solid var(--line);font:11px var(--mono);color:#999}.copy{border:1px solid #444;color:#ddd;background:transparent;padding:5px 9px;font:11px var(--mono)}.copy:hover{border-color:var(--accent);color:var(--accent)}pre{margin:0;padding:17px;overflow:auto;color:#d5d5d5;font:12px/1.8 var(--mono)}
+    .steps{counter-reset:step;display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.step{border:1px solid var(--line);padding:20px;min-height:130px}.step:before{counter-increment:step;content:"0" counter(step);font:11px var(--mono);color:var(--accent)}.step h3{font-size:15px;margin:12px 0 5px}.step p{color:#999;font-size:13px;margin:0}.notice{border:1px solid #554d2b;background:#17150d;padding:17px 19px;color:#d8d0a9;font-size:13px;margin:20px 0}.notice strong{color:#f1e6a6}
+    .search-wrap{display:flex;gap:8px;align-items:center;max-width:420px;width:100%}.search-wrap input{width:100%;background:#101010;border:1px solid var(--line);color:white;padding:10px 12px;font-size:12px}.search-results{font:11px var(--mono);color:var(--muted);margin-top:8px;min-height:18px}
+    .footer{padding:35px 0;color:#777;font-size:12px}.footer-inner{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}.footer a{color:#ccc}.tag{font:10px var(--mono);border:1px solid #3b3b3b;padding:4px 7px;color:#aaa;text-transform:uppercase}.tag.green{border-color:#4a642c;color:var(--accent)}
+    @media(max-width:760px){.topbar{padding:0 18px}.menu-btn{display:block}.nav{display:none;position:absolute;top:63px;left:0;right:0;padding:17px 20px 20px;background:#080808;border-bottom:1px solid var(--line);flex-direction:column;align-items:stretch;gap:13px}.nav.open{display:flex}.hero{padding:75px 0 60px}.hero-meta{gap:13px}.section{padding:55px 0}.section-head{align-items:start;flex-direction:column}.grid{grid-template-columns:1fr}.card{min-height:150px}.layout{grid-template-columns:1fr;gap:20px}.sidebar{position:static;display:grid;grid-template-columns:repeat(2,1fr);gap:0 15px}.steps{grid-template-columns:1fr}.search-wrap{max-width:none}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="OKK home"><span class="brand-mark">O</span> OKK <small>/ DEVELOPER DOCS</small></a>
+    <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="nav">MENU</button>
+    <nav class="nav" id="nav">
+      <a href="#services">Services</a><a href="#quickstart">Quickstart</a><a href="#architecture">Architecture</a><a href="#roadmap">Roadmap</a><a class="nav-cta" href="README.md">Read README ↗</a>
+    </nav>
+  </header>
+  <main id="top">
+    <section class="hero">
+      <div class="wrap">
+        <div class="eyebrow">Developer platform · Architecture preview</div>
+        <h1>Build with<br><span style="color:var(--accent)">clarity.</span></h1>
+        <p>OKK là bộ khung tài liệu API và Developer Portal hướng tới trải nghiệm tích hợp rõ ràng, an toàn và có thể mở rộng. Khám phá kiến trúc, quy ước API và lộ trình triển khai.</p>
+        <div class="hero-actions"><a class="btn primary" href="#quickstart">Get started ↗</a><a class="btn" href="README.md">Explore architecture</a></div>
+        <div class="hero-meta"><span>VERSION <b>0.1 / DRAFT</b></span><span>STATUS <b>STATIC PREVIEW</b></span><span>LICENSE <b>CC0-1.0</b></span></div>
+      </div>
+    </section>
+    <section class="section" id="services">
+      <div class="wrap">
+        <div class="section-head"><div><div class="kicker">01 / Explore</div><h2>Developer services</h2></div><p class="section-intro">Các nhóm chức năng mục tiêu của nền tảng. Nội dung bên dưới là định hướng sản phẩm, không phải endpoint production đã phát hành.</p></div>
+        <div class="grid">
+          <a class="card" href="#api-docs"><span class="card-index">01 — DOCUMENTATION</span><h3>API Documentation</h3><p>Danh mục endpoint, schema, request/response mẫu và hướng dẫn tích hợp theo version.</p><span class="card-link">EXPLORE DOCS ↗</span></a>
+          <a class="card" href="#architecture"><span class="card-index">02 — INTEGRATION</span><h3>Integration APIs</h3><p>Quy ước kết nối, webhook, xác thực và đồng bộ hệ thống từ một API contract thống nhất.</p><span class="card-link">VIEW ARCHITECTURE ↗</span></a>
+          <a class="card" href="#roadmap"><span class="card-index">03 — DEVELOPER</span><h3>Developer Platform</h3><p>Định hướng dashboard, API key lifecycle, usage, quota và quản lý tài liệu.</p><span class="card-link">VIEW ROADMAP ↗</span></a>
+        </div>
+      </div>
+    </section>
+    <section class="section" id="quickstart">
+      <div class="wrap">
+        <div class="section-head"><div><div class="kicker">02 / Quickstart</div><h2>Start in four steps</h2></div><p class="section-intro">Bắt đầu với tài liệu và bản preview tĩnh. Chưa cần cài runtime hay cung cấp credential.</p></div>
+        <div class="steps">
+          <article class="step"><h3>Explore the repository</h3><p>Đọc README để nắm kiến trúc, phạm vi và các nguyên tắc bảo mật.</p></article>
+          <article class="step"><h3>Review the static preview</h3><p>Mở index.html trực tiếp hoặc bật GitHub Pages sau khi được review.</p></article>
+          <article class="step"><h3>Define API contracts</h3><p>Chốt OpenAPI schema, version, lỗi và ví dụ trước khi viết backend.</p></article>
+          <article class="step"><h3>Build in phases</h3><p>Triển khai identity, gateway, data và billing theo roadmap có kiểm thử.</p></article>
+        </div>
+        <div class="notice"><strong>Preview boundary:</strong> Trang này chỉ là giao diện tĩnh. Không có API server, đăng nhập, API key service, database hoặc thanh toán đang hoạt động. Không nhập secret thật vào trang.</div>
+      </div>
+    </section>
+    <section class="section" id="api-docs">
+      <div class="wrap">
+        <div class="section-head"><div><div class="kicker">03 / API reference</div><h2>Contract-first documentation</h2></div><div class="search-wrap"><input id="docSearch" type="search" placeholder="Search docs: auth, rate limit, errors…" aria-label="Search documentation"><span class="tag">⌘ K</span></div></div>
+        <div class="search-results" id="searchResults" aria-live="polite">Tìm nhanh trong các mục kiến trúc bên dưới.</div>
+        <div class="layout">
+          <aside class="sidebar" aria-label="Documentation navigation">
+            <a href="#api-auth">Authentication</a><a href="#api-errors">Errors</a><a href="#api-limits">Rate limits</a><a href="#api-playground">Playground</a><a href="#architecture">System design</a><a href="#security">Security</a>
+          </aside>
+          <div class="content">
+            <article id="api-auth" data-search="authentication bearer api key oauth identity">
+              <span class="tag green">AUTH / DESIGN</span><h3>Authentication</h3>
+              <p>API client dự kiến xác thực qua bearer token. Credential chỉ được cấp bởi API Key Service và kiểm tra tại gateway. Không có token demo trong repository.</p>
+              <div class="codebox"><div class="code-head"><span>HTTP HEADER</span><button class="copy" data-copy="Authorization: Bearer &lt;YOUR_API_KEY&gt;">COPY</button></div><pre>Authorization: Bearer &lt;YOUR_API_KEY&gt;
+Accept: application/json</pre></div>
+            </article>
+            <article id="api-errors" data-search="errors status code response invalid argument unauthorized forbidden not found">
+              <span class="tag">ERROR MODEL</span><h3>Consistent error responses</h3>
+              <p>Mỗi lỗi cần có machine-readable code, message có thể hiển thị, request ID để trace và không làm lộ stack trace hoặc secret.</p>
+              <div class="codebox"><div class="code-head"><span>JSON RESPONSE</span><button class="copy" data-copy='{"error":{"code":"INVALID_ARGUMENT","message":"The request payload is invalid.","requestId":"req_abc123"}}'>COPY</button></div><pre>{
+  "error": {
+    "code": "INVALID_ARGUMENT",
+    "message": "The request payload is invalid.",
+    "requestId": "req_abc123"
+  }
+}</pre></div>
+            </article>
+            <article id="api-limits" data-search="rate limit quota 429 usage throttling">
+              <span class="tag">GATEWAY / DESIGN</span><h3>Rate limits & quota</h3>
+              <p>Gateway áp dụng giới hạn theo key, account và IP. Phản hồi 429 nên có retry guidance; counter phải atomic và quota cần gắn với subscription policy.</p>
+            </article>
+            <article id="api-playground" data-search="playground sandbox cors allowlist security test request">
+              <span class="tag">SANDBOX / PLANNED</span><h3>API Playground</h3>
+              <p>Playground tương lai chỉ được gọi endpoint sandbox trong allowlist, có timeout, giới hạn response và credential ngắn hạn. Chức năng gửi request thật đang tắt trong static preview.</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="section" id="architecture">
+      <div class="wrap">
+        <div class="section-head"><div><div class="kicker">04 / System design</div><h2>Composable by design</h2></div><p class="section-intro">Tách frontend, identity, gateway, domain services và data để mỗi lớp có ranh giới trách nhiệm rõ ràng.</p></div>
+        <div class="grid">
+          <article class="card"><span class="card-index">LAYER 01</span><h3>Presentation</h3><p>Static docs, web app, developer dashboard và admin portal.</p></article>
+          <article class="card"><span class="card-index">LAYER 02</span><h3>Identity & Gateway</h3><p>OIDC session, key verification, scope, quota, rate limiting và routing.</p></article>
+          <article class="card"><span class="card-index">LAYER 03</span><h3>Data & Observability</h3><p>PostgreSQL, audit trail, structured logs, metrics và distributed tracing.</p></article>
+        </div>
+      </div>
+    </section>
+    <section class="section" id="security">
+      <div class="wrap">
+        <div class="section-head"><div><div class="kicker">05 / Trust</div><h2>Security is a baseline.</h2></div><span class="tag green">SECURE BY DEFAULT</span></div>
+        <div class="content">
+          <ul><li>Không commit API key, OAuth secret, database URL hoặc deployment token.</li><li>Không lưu raw API key; chỉ hiển thị một lần và lưu hash ở server-side.</li><li>Không kích hoạt subscription từ dữ liệu client; xác minh webhook và idempotency.</li><li>Không tin role hoặc user ID do client tự gửi.</li><li>Không coi mock data, UI preview hay status tĩnh là bằng chứng production.</li></ul>
+        </div>
+      </div>
+    </section>
+    <section class="section" id="roadmap">
+      <div class="wrap">
+        <div class="section-head"><div><div class="kicker">06 / Delivery plan</div><h2>Ship in verified phases.</h2></div><p class="section-intro">Mỗi giai đoạn có tiêu chí nghiệm thu; ưu tiên contract và preview trước backend có trạng thái.</p></div>
+        <div class="steps">
+          <article class="step"><h3>Repository & static preview</h3><p>README, responsive index.html, GitHub Pages verification.</p></article>
+          <article class="step"><h3>API contract</h3><p>OpenAPI 3.1, schemas, examples, versioning and error model.</p></article>
+          <article class="step"><h3>Docs application</h3><p>Navigation, search, MDX pipeline, accessibility and SEO.</p></article>
+          <article class="step"><h3>Identity & API keys</h3><p>OIDC, session security, key lifecycle, scope and audit.</p></article>
+          <article class="step"><h3>Gateway & data</h3><p>Rate limits, quota, PostgreSQL migrations and observability.</p></article>
+          <article class="step"><h3>Billing & release</h3><p>Verified payment webhooks, staging, security and load tests.</p></article>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="footer"><div class="wrap footer-inner"><span>© OKK · Open-source developer documentation</span><span><a href="README.md">Architecture README</a> · <a href="https://github.com/zskbot/okk">GitHub repository ↗</a></span></div></footer>
+  <script>
+    const menuBtn=document.getElementById('menuBtn');
+    const nav=document.getElementById('nav');
+    menuBtn.addEventListener('click',()=>{const open=nav.classList.toggle('open');menuBtn.setAttribute('aria-expanded',String(open));});
+    nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');menuBtn.setAttribute('aria-expanded','false');}));
+    document.querySelectorAll('[data-copy]').forEach(button=>button.addEventListener('click',async()=>{const value=button.dataset.copy;try{await navigator.clipboard.writeText(value);button.textContent='COPIED';}catch{button.textContent='COPY BLOCKED';}setTimeout(()=>button.textContent='COPY',1400);}));
+    const search=document.getElementById('docSearch'),result=document.getElementById('searchResults');
+    function runSearch(){const q=search.value.trim().toLowerCase();let count=0;document.querySelectorAll('[data-search]').forEach(section=>{const match=!q||section.dataset.search.includes(q)||section.innerText.toLowerCase().includes(q);section.hidden=!match;if(match)count++;});result.textContent=q?(count+' matching documentation section(s)'):'Tìm nhanh trong các mục kiến trúc bên dưới.';}
+    search.addEventListener('input',runSearch);
+    document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();search.focus();}});
+  </script>
+</body>
+</html>
