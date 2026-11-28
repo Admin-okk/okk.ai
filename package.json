@@ -11,6 +11,7 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/security.test.ts",
     "db:generate": "prisma generate",
     "db:validate": "prisma validate",
     "db:migrate": "prisma migrate deploy",
@@ -23,9 +24,11 @@
     "next": "15.5.6",
     "react": "19.1.1",
     "react-dom": "19.1.1",
+    "react-markdown": "10.1.0",
     "zod": "3.25.76"
   },
   "devDependencies": {
+    "@eslint/eslintrc": "3.3.1",
     "@types/bcryptjs": "2.4.6",
     "@types/node": "22.19.1",
     "@types/react": "19.1.16",
