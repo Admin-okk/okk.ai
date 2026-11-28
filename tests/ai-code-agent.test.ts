@@ -49,6 +49,13 @@ test("rejects traversal, malformed and secret-bearing paths at every depth", () 
     ".env", ".env.production", "src/.env.local", "src/node_modules/pkg/index.js",
     "vendor/.git/config", "cache/.next/server.js", "packages/dist/index.js",
     "apps/build/output.js", "keys/id_rsa", "nested/id_ed25519", "config/.npmrc",
+    ".ssh/id_ed25519", ".aws/credentials", ".azure/profile", ".kube/config",
+    ".docker/config.json", "certs/server.pem", "keys/signing.key",
+    "certs/client.p12", "certs/client.pfx", "keys/deploy.ppk",
+    "certs/truststore.jks", "certs/app.keystore", ".netrc", ".envrc",
+    "config/credentials.json", "config/secrets.yaml",
+    "infra/terraform.tfstate", "infra/terraform.tfstate.backup",
+    "config/service-account.json", ".git-credentials",
     "config/.pypirc", "src//empty.ts", "src\\\\..\\\\secret.ts", "src/secret.ts\u0000"
   ]) {
     assert.equal(isSafeCodeAgentPath(path), false, path);
