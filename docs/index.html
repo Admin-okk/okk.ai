@@ -92,6 +92,23 @@ pre,.code-head{background:#090909;border-color:#303030}
 .brand small{display:inline-block;margin-left:2px;padding-left:12px;border-left:1px solid #303030;color:#858585;letter-spacing:1.6px}
 @media(max-width:700px){.brand-logo{width:30px;height:30px}.brand small{display:inline-block}}
 
+
+/* Native-app viewport: lock the document, scroll only the reading pane. */
+html{height:100%;overflow:hidden;overscroll-behavior:none;scroll-behavior:auto}
+body{height:100vh;height:100dvh;min-height:0;overflow:hidden;display:flex;flex-direction:column;overscroll-behavior:none;touch-action:pan-y}
+.top{position:relative;top:auto;flex:0 0 62px;height:62px;min-height:62px;z-index:30}
+.shell{height:auto;min-height:0;flex:1 1 auto;overflow:hidden;overscroll-behavior:none}
+.main{height:100%;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;scroll-behavior:smooth}
+.sidebar,.rightbar{top:0;height:100%;max-height:100%;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+@media(max-width:1050px){.shell{height:auto;min-height:0}}
+@media(max-width:700px){
+  .shell{height:auto;min-height:0;flex:1 1 auto}
+  .main{padding-bottom:max(65px,env(safe-area-inset-bottom));}
+  .sidebar{top:62px;bottom:0;height:auto;max-height:none;overscroll-behavior:contain}
+}
+/* Prevent accidental horizontal dragging while preserving vertical swipe scrolling. */
+body,.top,.shell,.main{touch-action:pan-y}
+
 </style>
 </head>
 <body>
@@ -178,7 +195,7 @@ const pages={
 ["Changes in this docs release",'<ul><li>Multi-section docs navigation and mobile sidebar.</li><li>Search, page outline, copyable code samples and previous/next navigation.</li><li>Dedicated getting-started, architecture, auth, API and operations guides.</li><li>Preserved OpenAPI 3.1 download.</li></ul>']]}
 };
 const order=Object.keys(pages);let current="start/getting-started";
-function render(){const key=decodeURIComponent(location.hash.replace(/^#\//,""))||"start/getting-started";current=pages[key]?key:"start/getting-started";const p=pages[current];document.title=p.title+" — OKK Docs";document.querySelectorAll(".nav-link[data-page]").forEach(a=>a.classList.toggle("active",a.dataset.page===current));const sections=p.sections.map((s,i)=>'<section id="sec-'+i+'"><h2>'+s[0]+'</h2>'+s[1]+'</section>').join("");const idx=order.indexOf(current);const prev=idx>0?order[idx-1]:null,next=idx<order.length-1?order[idx+1]:null;document.getElementById("page").innerHTML='<div class="crumb">DOCS / '+p.group.toUpperCase()+' / <span>'+p.title.toUpperCase()+'</span></div><h1>'+p.title+'</h1><p class="lead">'+p.desc+'</p><div class="meta"><span class="pill">OKK DOCS</span><span>UPDATED NOV 2026</span></div>'+sections+'<div class="page-nav">'+(prev?'<a href="#/'+prev+'"><small>← PREVIOUS</small><b>'+pages[prev].title+'</b></a>':'<span></span>')+(next?'<a href="#/'+next+'"><small>NEXT →</small><b>'+pages[next].title+'</b></a>':'<span></span>')+'</div>';document.getElementById("toc").innerHTML=p.sections.map((s,i)=>'<a href="#sec-'+i+'">'+s[0]+'</a>').join("");document.getElementById("sidebar").classList.remove("open");window.scrollTo(0,0)}
+function render(){const key=decodeURIComponent(location.hash.replace(/^#\//,""))||"start/getting-started";current=pages[key]?key:"start/getting-started";const p=pages[current];document.title=p.title+" — OKK Docs";document.querySelectorAll(".nav-link[data-page]").forEach(a=>a.classList.toggle("active",a.dataset.page===current));const sections=p.sections.map((s,i)=>'<section id="sec-'+i+'"><h2>'+s[0]+'</h2>'+s[1]+'</section>').join("");const idx=order.indexOf(current);const prev=idx>0?order[idx-1]:null,next=idx<order.length-1?order[idx+1]:null;document.getElementById("page").innerHTML='<div class="crumb">DOCS / '+p.group.toUpperCase()+' / <span>'+p.title.toUpperCase()+'</span></div><h1>'+p.title+'</h1><p class="lead">'+p.desc+'</p><div class="meta"><span class="pill">OKK DOCS</span><span>UPDATED NOV 2026</span></div>'+sections+'<div class="page-nav">'+(prev?'<a href="#/'+prev+'"><small>← PREVIOUS</small><b>'+pages[prev].title+'</b></a>':'<span></span>')+(next?'<a href="#/'+next+'"><small>NEXT →</small><b>'+pages[next].title+'</b></a>':'<span></span>')+'</div>';document.getElementById("toc").innerHTML=p.sections.map((s,i)=>'<a href="#sec-'+i+'">'+s[0]+'</a>').join("");document.getElementById("sidebar").classList.remove("open");document.querySelector('.main').scrollTo({top:0,behavior:'instant'})}
 function openSearch(){document.getElementById("overlay").classList.add("open");document.getElementById("searchModal").classList.add("open");document.getElementById("searchInput").focus()}
 function closeSearch(){document.getElementById("overlay").classList.remove("open");document.getElementById("searchModal").classList.remove("open")}
 function search(q){const box=document.getElementById("results");if(!q.trim()){box.innerHTML='<div class="result"><small>SEARCH</small>Type to search documentation</div>';return}const hits=order.filter(k=>(pages[k].title+" "+pages[k].group+" "+pages[k].desc+" "+pages[k].sections.map(s=>s[0]+" "+s[1].replace(/<[^>]*>/g," ")).join(" ")).toLowerCase().includes(q.toLowerCase()));box.innerHTML=hits.length?hits.map(k=>'<a class="result" href="#/'+k+'">'+pages[k].title+'<small>'+pages[k].group+'</small></a>').join(""):'<div class="result">No results found.</div>'}
