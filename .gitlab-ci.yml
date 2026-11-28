@@ -1,0 +1,34 @@
+image: node:22-bookworm
+
+stages:
+  - verify
+
+okk-feature-branch-verification:
+  stage: verify
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "feat/okk-preview-isolated-20261128"'
+  cache:
+    key:
+      files:
+        - package.json
+    paths:
+      - .npm/
+  variables:
+    npm_config_cache: "$CI_PROJECT_DIR/.npm"
+    DATABASE_URL: "file:./ci.sqlite"
+    CI: "true"
+  script:
+    - node --version
+    - npm --version
+    - npm install --no-audit --no-fund
+    - npm run typecheck
+    - npm run lint
+    - npm run test
+    - npm run db:validate
+    - npm run cf:build
+  artifacts:
+    when: always
+    expire_in: 7 days
+    paths:
+      - .open-next/
+      - .next/

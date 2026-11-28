@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { db } from "@/lib/db";
+import { getDb } from "@/lib/db";
 import { getApiKey, rateLimit, requestId } from "@/lib/security";
 
 export const runtime = "nodejs";
@@ -17,7 +17,7 @@ export async function POST(request: Request) {
   if (!limit.allowed) return NextResponse.json({ error: { code: "RATE_LIMITED", message: "Per-minute API limit exceeded", requestId: id, resetAt: limit.resetAt } }, { status: 429, headers: { "Retry-After": "60", "X-RateLimit-Remaining": "0" } });
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: { code: "INVALID_ARGUMENT", message: "message must be between 1 and 2000 characters", requestId: id } }, { status: 400 });
-  await db.apiKey.update({ where: { id: key.id }, data: { lastUsedAt: new Date() } });
-  await db.apiUsage.create({ data: { userId: key.userId, apiKeyId: key.id, requestId: id, method: "POST", path: "/api/v1/echo", statusCode: 200, latencyMs: Date.now() - started } });
+  await getDb().apiKey.update({ where: { id: key.id }, data: { lastUsedAt: new Date() } });
+  await getDb().apiUsage.create({ data: { userId: key.userId, apiKeyId: key.id, requestId: id, method: "POST", path: "/api/v1/echo", statusCode: 200, latencyMs: Date.now() - started } });
   return NextResponse.json({ data: { echo: parsed.data.message, receivedAt: new Date().toISOString() }, meta: { requestId: id, rateLimit: { limit: key.rateLimitPerMinute, remaining: limit.remaining, resetAt: limit.resetAt } } }, { headers: { "X-Request-Id": id, "X-RateLimit-Limit": String(key.rateLimitPerMinute), "X-RateLimit-Remaining": String(limit.remaining) } });
 }

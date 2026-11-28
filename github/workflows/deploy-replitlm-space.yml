@@ -1,0 +1,36 @@
+name: Sync ReplitLM Space to Hugging Face
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'services/replitlm/space/**'
+      - '.github/workflows/deploy-replitlm-space.yml'
+  workflow_dispatch:
+
+jobs:
+  sync-to-hf-space:
+    name: Push Space to Hugging Face ZeroGPU
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Push subfolder to Hugging Face Space
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_USERNAME: ${{ secrets.HF_USERNAME }}
+          HF_SPACE_NAME: ${{ secrets.HF_SPACE_NAME }}
+        run: |
+          git config --global user.email "github-actions@github.com"
+          git config --global user.name "GitHub Actions"
+          
+          # Tạo nhánh tạm chỉ chứa nội dung của services/replitlm/space
+          git subtree split --prefix=services/replitlm/space -b hf-space-deploy
+          
+          # Force push lên Hugging Face Space repo
+          git push https://${HF_USERNAME}:${HF_TOKEN}@huggingface.co/spaces/${HF_USERNAME}/${HF_SPACE_NAME} hf-space-deploy:main --force

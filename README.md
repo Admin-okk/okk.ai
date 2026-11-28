@@ -1,295 +1,233 @@
-# OKK — API Documentation & Developer Platform
+<p align="center">
+  <img src="assets/okk-banner.svg" alt="OKK — Open Developer Infrastructure" width="100%" />
+</p>
 
-> Open-source developer portal: versioned API documentation, developer accounts, API key lifecycle, usage metering, a protected documentation editor, and an authenticated sandbox API.
+<p align="center">
+  Open developer infrastructure for API documentation, developer identity, API keys, usage metering and experimental code-completion workflows.
+</p>
 
-[![CI](https://github.com/zskbot/okk/actions/workflows/ci.yml/badge.svg)](https://github.com/zskbot/okk/actions/workflows/ci.yml)
-[![License: CC0-1.0](https://img.shields.io/badge/License-CC0--1.0-lightgrey.svg)](LICENSE)
-
-- **Repository:** https://github.com/zskbot/okk
-- **Static review:** `index.html` (GitHub Pages)
-- **Application:** Next.js App Router (requires Node.js runtime)
-- **API contract:** [OpenAPI 3.1](openapi/okk.v1.yaml)
-- **Status:** Foundation implementation — configure infrastructure and complete staging verification before production use.
-
-## 1. Product scope
-
-OKK separates public documentation from authenticated developer operations.
-
-| Module | Implemented in this foundation | Notes |
-|---|---|---|
-| Public docs catalogue | Yes | Published pages read from PostgreSQL |
-| Documentation detail | Yes | Markdown rendered without raw HTML execution |
-| Admin content API/editor | Yes | Admin-only create, update, publish and archive |
-| Developer accounts | Yes | Email/password, bcrypt hash, signed HTTP-only session |
-| API key manager | Yes | Generate, list, revoke; raw key shown once |
-| API gateway example | Yes | Authenticated `POST /api/v1/echo` |
-| Rate limiting | Yes | Database-backed per-minute buckets |
-| Usage metrics | Yes | Request count, success rate and average latency |
-| Audit trail | Yes | Account, API key and documentation changes |
-| Health endpoint | Yes | Database and required secret configuration checks |
-| OpenAPI contract | Initial | One sandbox endpoint; extend as routes are added |
-| GitHub / Google OAuth | Not yet | Environment placeholders only; provider flow not enabled |
-| Billing / subscriptions | Not yet | No payment processing or paid plans implemented |
-| Email verification / recovery | Not yet | Required before broad public launch |
-| Full API gateway proxy | Not yet | Echo is a controlled vertical-slice endpoint, not a generic proxy |
-
-The static GitHub Pages entry is only a documentation/review surface. **GitHub Pages cannot run Next.js server routes, Prisma, authentication, database queries or webhooks.** Host the application on a Node.js-compatible platform and point it at PostgreSQL.
-
-## 2. Architecture
-
-```mermaid
-flowchart TB
-  VISITOR[Public visitor] --> DOCS[OKK Docs UI]
-  DEV[Developer] --> DASH[Developer Dashboard]
-  ADMIN[Administrator] --> CMS[Admin Portal]
-  DOCS --> DOCAPI[Documentation API]
-  DASH --> AUTH[Session / Identity]
-  DASH --> KEYAPI[API Key Management]
-  CMS --> ADMINAPI[Admin Documentation API]
-  KEYAPI --> DB[(PostgreSQL)]
-  AUTH --> DB
-  DOCAPI --> DB
-  ADMINAPI --> DB
-  CLIENT[API Client] --> GW[API Route / Gateway]
-  GW --> KEYVERIFY[HMAC API Key Verification]
-  KEYVERIFY --> LIMIT[Atomic per-minute bucket]
-  LIMIT --> ECHO[Sandbox Echo Service]
-  ECHO --> USAGE[Usage Events]
-  USAGE --> DB
-  AUTH --> AUDIT[Audit Events]
-  ADMINAPI --> AUDIT
-```
-
-### Runtime stack
-
-- Next.js 15 App Router + React 19 + TypeScript.
-- PostgreSQL with Prisma ORM and checked-in SQL migration.
-- Zod request validation.
-- bcryptjs password hashing.
-- jose HS256 signed sessions in HTTP-only, SameSite=Lax cookies.
-- HMAC-SHA256 API key fingerprints using a separate pepper.
-- Database-backed rate-limit counters and audit/usage records.
-- OpenAPI 3.1 YAML contract.
-- GitHub Actions validation workflow.
-- Static root `index.html` remains independent from the application runtime.
-
-## 3. Repository structure
-
-```text
-okk/
-├── app/
-│   ├── admin/                 # Protected documentation editor UI
-│   ├── dashboard/             # Developer account and API key UI
-│   ├── docs/                  # Published docs catalogue and detail
-│   ├── playground/            # Same-origin sandbox client
-│   └── api/
-│       ├── auth/               # Register, login, logout, current user
-│       ├── admin/categories/   # Admin-only category management
-│       ├── docs/               # Public read / admin write
-│       ├── health/             # Runtime readiness checks
-│       ├── keys/               # API key create/list/revoke
-│       ├── usage/              # Developer usage metrics
-│       └── v1/echo/             # Authenticated sample endpoint
-├── lib/
-│   ├── db.ts                   # Prisma singleton
-│   └── security.ts             # Sessions, key hashing, origin, rate limits
-├── prisma/
-│   ├── migrations/             # PostgreSQL migration history
-│   ├── schema.prisma
-│   └── seed.ts
-├── openapi/okk.v1.yaml
-├── public/openapi.yaml
-├── tests/security.test.ts
-├── .github/workflows/ci.yml
-├── index.html                  # GitHub Pages static preview
-└── README.md
-```
-
-## 4. Run locally
-
-### Requirements
-
-- Node.js 20.9 or newer.
-- npm.
-- PostgreSQL 14+ (local Docker or managed PostgreSQL).
-- A terminal capable of setting environment variables.
-
-### Install
-
-```bash
-git clone https://github.com/zskbot/okk.git
-cd okk
-npm install
-cp .env.example .env
-```
-
-Generate two independent secrets. Do not reuse the same value:
-
-```bash
-openssl rand -base64 48
-openssl rand -base64 48
-```
-
-Set the first output as `AUTH_SECRET`, the second as `API_KEY_PEPPER`, and set `DATABASE_URL` to your PostgreSQL connection string in `.env`.
-
-### Database and application
-
-```bash
-npm run db:validate
-npm run db:migrate
-npm run db:seed
-npm run dev
-```
-
-Open `http://localhost:3000`.
-
-### Bootstrap an administrator
-
-Set both variables before running the seed command:
-
-- `ADMIN_EMAIL`: the account email to promote.
-- `ADMIN_INITIAL_PASSWORD`: a unique password of at least 16 characters, used only if the account does not exist yet.
-
-Then run:
-
-```bash
-npm run db:seed
-```
-
-Public registration always creates the `DEVELOPER` role. The browser cannot assign itself administrator privileges. The seed operation is the explicit administrator bootstrap path.
-
-### Verify
-
-```bash
-npm run db:validate
-npm run typecheck
-npm run lint
-npm run test
-npm run build
-```
-
-The CI workflow runs the same validation sequence. CI uses a placeholder database URL for schema validation/build; it does not connect to a real database or perform a production migration.
-
-## 5. API reference
-
-The machine-readable contract is [openapi/okk.v1.yaml](openapi/okk.v1.yaml) and is also copied to [public/openapi.yaml](public/openapi.yaml).
-
-| Method | Path | Access | Purpose |
-|---|---|---|---|
-| GET | `/api/health` | Public | Runtime/database readiness |
-| POST | `/api/auth/register` | Public, rate limited | Create developer account |
-| POST | `/api/auth/login` | Public, rate limited | Start session |
-| POST | `/api/auth/logout` | Same-origin | Clear session cookie |
-| GET | `/api/auth/me` | Session | Current account |
-| GET / POST | `/api/keys` | Session | List/create API keys |
-| DELETE | `/api/keys/:id` | Owner session | Revoke own key |
-| GET | `/api/usage` | Session | Usage metrics |
-| GET | `/api/docs` | Public | Published docs catalogue |
-| POST | `/api/docs` | Admin session | Create/publish docs page |
-| GET | `/api/docs/:slug` | Public | Read published docs page |
-| PATCH / DELETE | `/api/docs/:slug` | Admin session | Update or archive docs page |
-| GET / POST | `/api/admin/categories` | Admin session | List/create categories |
-| POST | `/api/v1/echo` | API key | Authenticated sandbox example |
-
-### Example API call
-
-Create an API key in `/dashboard`. The full key is shown once and cannot be retrieved later.
-
-```bash
-curl -X POST http://localhost:3000/api/v1/echo \
-  -H "Authorization: Bearer YOUR_OKK_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{"message":"Hello from OKK"}'
-```
-
-Successful response:
-
-```json
-{
-  "data": {
-    "echo": "Hello from OKK",
-    "receivedAt": "2026-11-28T00:00:00.000Z"
-  },
-  "meta": {
-    "requestId": "req_generated_id",
-    "rateLimit": {
-      "limit": 60,
-      "remaining": 59,
-      "resetAt": "2026-11-28T00:01:00.000Z"
-    }
-  }
-}
-```
-
-The timestamp and request ID above are illustrative; real responses are generated at request time.
-
-## 6. Security model and current boundaries
-
-- Passwords are stored as bcrypt hashes; plaintext passwords are never persisted.
-- Session cookies are HTTP-only, SameSite=Lax and Secure in production.
-- Session role is reloaded from PostgreSQL for authorization decisions; role claims from an old token are not trusted.
-- API keys use 256-bit random material and HMAC-SHA256 fingerprints with a separate server-side pepper. Raw keys are returned only at creation.
-- Key revocation and expiry are checked on each authenticated API call.
-- The example route enforces the `echo:write` scope and uses database-backed per-minute counters.
-- Login and registration attempts are rate limited using a keyed IP fingerprint; raw IP values are not stored in the rate-limit bucket key.
-- Admin writes verify the current database role and record audit events.
-- Same-origin checks protect browser mutation endpoints.
-- Security headers disable framing and MIME sniffing.
-
-### Before a public production launch
-
-1. Add email verification, password reset and account/session revocation.
-2. Add MFA or an external OIDC provider for administrator accounts.
-3. Add stronger bot protection and distributed abuse controls at the edge.
-4. Define API key scopes per service and enforce every scope at each route.
-5. Add request/response redaction, retention policies and privacy disclosures.
-6. Add automated integration tests against an ephemeral PostgreSQL instance.
-7. Review migration rollback, backups, restore drills and alerting.
-8. Configure TLS, domain, environment secrets and trusted proxy behavior.
-9. Complete an independent security review and penetration test.
-10. Implement billing only after pricing, provider webhooks, idempotency and reconciliation are designed.
-
-This repository is an implementation foundation, not a claim of security certification or production readiness.
-
-## 7. Deployment topology
-
-### Static documentation review — GitHub Pages
-
-- Publish the root `index.html` from the repository root.
-- GitHub Pages serves static HTML/CSS/JS only.
-- The static preview must not contain credentials or call private database services.
-
-Expected project URL (only after the Pages deployment completes):
-
-`https://zskbot.github.io/okk/`
-
-### Full application — Node.js hosting
-
-Deploy the Next.js app to a Node.js-compatible host such as Vercel or another managed runtime. Configure:
-
-- `DATABASE_URL`
-- `AUTH_SECRET`
-- `API_KEY_PEPPER`
-- `APP_ORIGIN`
-- Optional `ADMIN_EMAIL` and `ADMIN_INITIAL_PASSWORD` for a controlled bootstrap
-
-Run `npm run db:migrate` as a reviewed release step, then `npm run db:seed` only when intentionally bootstrapping the initial category/admin. Do not run destructive schema reset commands against production.
-
-The GitHub Pages static site and the Next.js application are separate deployment targets. No production domain, DNS, billing or paid service is configured by this repository change.
-
-## 8. Development workflow
-
-1. Work on a feature branch.
-2. Keep API contract, implementation and tests in the same change.
-3. Run typecheck, lint, tests and build.
-4. Review the Preview deployment and database migration plan.
-5. Merge only after review and successful CI.
-6. Deploy production only through an explicit release decision.
-
-## 9. License
-
-The repository currently uses [CC0-1.0](LICENSE). Check third-party dependency and content licenses separately before redistribution.
+<p align="center">
+  <a href="https://github.com/zskbot/okk">GitHub repository</a> ·
+  <a href="openapi/okk.v1.yaml">OpenAPI 3.1</a> ·
+  <a href="CONTRIBUTING.md">Contributing</a> ·
+  <a href="SECURITY.md">Security</a>
+</p>
 
 ---
 
-**Next milestones:** OAuth/OIDC, email verification and recovery, API request analytics, OpenAPI-driven reference UI, webhook delivery, service health history, and full staging deployment.
+## What is OKK?
+
+OKK is an open-source developer portal and API platform. The repository contains a Next.js application, a static GitHub Pages review surface, Cloudflare Workers Preview configuration, API documentation and security-focused developer workflows.
+
+The application code includes:
+
+- A public documentation catalogue with Markdown detail pages.
+- Developer registration and login with signed HTTP-only sessions.
+- API key creation, listing and revocation; raw key material is shown only once.
+- Scope-protected API routes, rate limiting, usage metrics and audit events.
+- An administrator-protected documentation editor and category APIs.
+- A browser-only terminal simulator for safe, predefined examples.
+
+**Important:** feature presence in the repository is not the same as a verified live service. CI and runtime checks must pass before any feature is described as production-ready. The current release policy is Preview-first; no Production deployment, custom domain or DNS route is part of this work.
+
+## Architecture
+
+```mermaid
+flowchart TB
+  U[Visitors and developers] --> WEB[Next.js 15 portal]
+  ADM[Administrators] --> WEB
+  WEB --> API[Next.js route handlers]
+  API --> AUTH[Sessions and identity]
+  API --> KEY[API key lifecycle]
+  API --> DOC[Documentation engine]
+  API --> METER[Usage and rate limits]
+  AUTH --> D1[(Cloudflare D1)]
+  KEY --> D1
+  DOC --> D1
+  METER --> D1
+  API --> ECHO[Authenticated Echo API]
+  WEB --> SIM[Browser terminal simulator]
+```
+
+### Runtime and data
+
+| Layer | Current repository configuration |
+|---|---|
+| Web application | Next.js 15 App Router |
+| Edge runtime | Cloudflare Workers through OpenNext |
+| Preview database | Dedicated Cloudflare D1 database |
+| ORM / adapter | Prisma 6.19.0 with D1 adapter |
+| API contract | OpenAPI 3.1 at `openapi/okk.v1.yaml` |
+| Static review surface | Root `index.html` for GitHub Pages |
+| Production | Not configured by this Preview workflow |
+
+The Cloudflare Worker script is named `okk`. Its Workers Builds Preview for branch `feat/okk-preview-isolated-20261128` uses the dedicated D1 database `okk-preview-isolated` (APAC), bound as `DB`. The Preview binding overrides the default Wrangler D1 binding; it does not point the deployed Preview at the shared `okk-preview` database. GitHub Pages can serve the static review page; it cannot run Next.js server routes, authentication or database queries.
+
+Prisma's D1 adapter is a Preview feature, and D1 does not provide PostgreSQL-equivalent transaction guarantees. Critical write paths require additional review and integration testing before Production.
+
+## Feature map
+
+| Area | Repository implementation |
+|---|---|
+| Public API documentation | Catalogue and Markdown detail pages |
+| Developer identity | Registration, login, signed HTTP-only sessions |
+| API key management | Create, list, revoke; one-time raw-key display |
+| API security | HMAC-SHA256 fingerprints, scopes, expiry and revocation checks |
+| Usage | Per-minute rate limiting, metrics and audit events |
+| Documentation administration | Admin-only document and category APIs/editor |
+| Health | `GET /api/health` |
+| Terminal | Safe browser-side command simulator; no server shell |
+| OAuth/OIDC, email verification and recovery | Not implemented yet |
+| Billing, webhooks and generic reverse-proxy gateway | Not implemented yet |
+
+## ReplitLM and ZeroGPU experiment
+
+OKK also contains a separate, experimental Gradio Space implementation for Replit's `replit-code-v1-3b` model.
+
+- Space source: [`services/replitlm/space/`](services/replitlm/space/)
+- Model: [`replit/replit-code-v1-3b`](https://huggingface.co/replit/replit-code-v1-3b)
+- Model revision: `cc0a4f17a8d72b71d62ea53cb0e23e4dac352067`
+- Planned free compute route: Hugging Face ZeroGPU
+- Authorized budget: **USD 0**
+- Deployment / live inference: **not yet verified**
+
+ZeroGPU is shared and quota-limited; it is not a dedicated or always-on GPU. The Space must be created under an eligible personal Hugging Face account and tested before it can be called live. A Community GPU Grant is only a request until Hugging Face explicitly approves and allocates hardware.
+
+The ReplitLM Gradio Space does **not** directly implement OKK's separate private FastAPI gateway contract (`GET /health` and `POST /v1/completions`). Do not connect it to the gateway until a reviewed server-side Gradio adapter is implemented and tested. ReplitLM is a code-completion model, not an instruction-tuned support chatbot; OKK's documentation assistant remains a separate feature.
+
+Planning and grant documents:
+
+- [Zero-budget deployment plan](docs/replitlm-zero-budget.md)
+- [Community GPU Grant application pack](docs/replitlm-community-gpu-grant.md)
+
+## API routes
+
+| Method | Path | Access |
+|---|---|---|
+| GET | `/api/health` | Public |
+| POST | `/api/auth/register` | Public, rate limited |
+| POST | `/api/auth/login` | Public, rate limited |
+| POST | `/api/auth/logout` | Same-origin |
+| GET | `/api/auth/me` | Authenticated session |
+| GET / POST | `/api/keys` | Authenticated session |
+| DELETE | `/api/keys/:id` | Key owner |
+| GET | `/api/usage` | Authenticated session |
+| GET | `/api/docs` | Public |
+| POST | `/api/docs` | Admin session |
+| GET | `/api/docs/:slug` | Public |
+| PATCH / DELETE | `/api/docs/:slug` | Admin session |
+| GET / POST | `/api/admin/categories` | Admin session |
+| POST | `/api/v1/echo` | API key with `echo:write` scope |
+
+The OpenAPI contract is maintained in [`openapi/okk.v1.yaml`](openapi/okk.v1.yaml).
+
+## Local development
+
+### Requirements
+
+- Node.js 22.12 or later
+- npm
+
+### Install and run
+
+```bash
+npm install
+cp .env.example .env
+npm run db:validate
+npm run dev
+```
+
+The Next.js development server uses the OpenNext Cloudflare development context. To build and run a local Workers-compatible preview:
+
+```bash
+npm run cf:build
+npm run cf:preview
+```
+
+The local `wrangler dev` preview uses local development storage by default. It does not deploy a remote Worker or apply migrations to a remote D1 database.
+
+### Preview D1 migrations
+
+The schema is represented by the Prisma model and Wrangler migration files under `migrations/`.
+
+```bash
+npm run db:migrate:preview
+```
+
+This command explicitly targets the dedicated Preview D1 database through `wrangler.preview-migrations.jsonc`. Run migrations only against that database. Do not run PostgreSQL migrations or `prisma migrate deploy` against D1.
+
+### Remote Preview deployment
+
+Remote Preview builds are created by Cloudflare Workers Builds from the configured feature branch. The Preview build command runs `npm run build && npm run cf:build`, then the Preview deploy command runs `npx wrangler preview`. Do not use `wrangler deploy` or a CLI `--env preview` alias for this workflow; those commands are not the configured Workers Builds Preview deployment path.
+
+Required encrypted Worker Preview secrets:
+
+- `AUTH_SECRET` — independent random value of at least 32 bytes.
+- `API_KEY_PEPPER` — a different random value of at least 32 bytes.
+- `APP_ORIGIN` — configured Preview origin.
+
+Never commit secrets, `.dev.vars`, API tokens or credentials. Add secrets only through the provider's encrypted Preview secret interface.
+
+## Terminal security boundary
+
+The `/terminal` page is an educational browser-side simulator. It accepts a small allowlist of sample commands and does not forward command text to a server. It does not spawn processes, run npm scripts, access device files, read repository contents or modify GitHub.
+
+A real remote terminal is a separate security-sensitive capability. It would require authenticated isolated containers, per-session authorization, CPU/memory/disk/time quotas, outbound network controls, secret isolation and audit logging. It is not enabled here.
+
+## Security model
+
+- Passwords are stored as bcrypt hashes; raw passwords are not persisted.
+- Sessions use signed HTTP-only, SameSite=Lax cookies.
+- Authorization roles are reloaded from the database.
+- API keys are random; raw key material is displayed once.
+- Stored key fingerprints use HMAC-SHA256 and a separate pepper.
+- Key expiry and revocation are checked on API calls.
+- Mutating browser endpoints validate same-origin requests.
+- Administrative operations emit audit events.
+- Security headers disable framing and MIME sniffing.
+
+Before Production, the project still needs email verification and recovery, MFA or OIDC for administrators, stronger abuse controls, workerd integration tests, backup/restore procedures, observability alerts and an independent security review.
+
+## Repository layout
+
+```text
+assets/                    README banner and project visuals
+app/                       Next.js App Router pages and route handlers
+app/terminal/              Browser-only terminal simulator
+lib/db.ts                  Cloudflare D1 + Prisma adapter
+lib/security.ts            Sessions, API keys, rate limits and audit
+prisma/schema.prisma       SQLite-compatible Prisma data model
+migrations/                Wrangler D1 SQL migrations
+openapi/                   OpenAPI 3.1 contract
+public/                    Static API contract
+services/replitlm/space/   Experimental Gradio ReplitLM Space
+docs/                      Architecture, roadmap and deployment plans
+tests/                     Security utility tests
+wrangler.jsonc             Worker and Preview binding configuration
+wrangler.preview-migrations.jsonc
+                           Explicit isolated Preview D1 migration target
+index.html                 Static GitHub Pages review surface
+```
+
+## Platform workstreams and integrations
+
+- Six-workstream delivery tracker: `/platform` and [`docs/implementation-roadmap-1-6.md`](docs/implementation-roadmap-1-6.md).
+- 21st Labs integration directory: `/integrations/21st-labs` and [`docs/21st-labs-integration.md`](docs/21st-labs-integration.md).
+- The directory documents 1Code, 21st.dev, 21st MCP (formerly Magic MCP), the 21st Agent SDK and Agent Elements.
+- These are integration references and safety contracts, not claims that third-party credentials or hosted runtimes are connected.
+
+## Release policy
+
+Changes are developed on feature branches and reviewed through pull requests. Keep the release in Preview until CI, the Workers runtime build, D1 migrations, health checks, registration/login, API key lifecycle and the sample API have all been verified. Production deployment, DNS changes and PR merges are separate explicit release decisions.
+
+## Contributing
+
+Please read [`CONTRIBUTING.md`](CONTRIBUTING.md) before opening a pull request. Use the repository's bug report and feature request templates for project feedback.
+
+## Security reporting
+
+Read [`SECURITY.md`](SECURITY.md) for responsible vulnerability disclosure. Do not publish exploitable security details in public issues.
+
+## License
+
+This repository is licensed under [CC0-1.0](LICENSE).

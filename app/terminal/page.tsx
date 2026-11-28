@@ -93,12 +93,13 @@ export default function TerminalPage() {
       event.preventDefault();
       const index = historyIndex < 0 ? history.length - 1 : Math.max(0, historyIndex - 1);
       setHistoryIndex(index);
-      setValue(history[index] ?? "");
-    } else if (event.key === "ArrowDown") {
+      setCommand(history[index] ?? "");
+    }
+    if (event.key === "ArrowDown") {
       event.preventDefault();
       const index = Math.min(history.length, historyIndex + 1);
       setHistoryIndex(index);
-      setValue(history[index] ?? "");
+      setCommand(history[index] ?? "");
     }
   }
 
@@ -152,6 +153,35 @@ export default function TerminalPage() {
         </div>
         <p className="text-[10px] leading-5 text-[#666] mt-5">Security boundary: this preview does not invoke a server shell, spawn processes, access files on your device, or run arbitrary input. Real container execution requires a separately provisioned isolated runtime and server-side authorization.</p>
       </section>
+    <main className="shell terminal-page">
+      <section className="page-head">
+        <div className="eyebrow">DEVELOPER WORKSPACE / SAFE PREVIEW</div>
+        <h1>Interactive Terminal</h1>
+        <p>Explore documented project commands in a restricted browser environment. This page is intentionally not connected to a server shell.</p>
+      </section>
+      <section className="terminal-window" aria-label="Terminal simulator">
+        <div className="terminal-bar"><span>okk@preview:/workspace/okk</span><span>SIMULATED · READ ONLY</span></div>
+        <div className="terminal-output" aria-live="polite">
+          {entries.map((entry) => entry.type === "command" ? (
+            <div className="terminal-command" key={entry.id}><span>okk@preview</span><i>:$</i> {entry.value}</div>
+          ) : (
+            <pre className={entry.type === "error" ? "terminal-error" : "terminal-result"} key={entry.id}>{entry.value}</pre>
+          ))}
+        </div>
+        <form className="terminal-form" onSubmit={submit}>
+          <label htmlFor="okk-terminal-input"><span>okk@preview</span><i>:$</i></label>
+          <input ref={input} id="okk-terminal-input" value={command} onChange={(event) => setCommand(event.target.value)} onKeyDown={onKeyDown} placeholder="Type help and press Enter" autoComplete="off" autoCapitalize="off" spellCheck={false} />
+          <button type="submit">RUN</button>
+        </form>
+      </section>
+      <div className="terminal-shortcuts">
+        {suggestions.map((item) => <button key={item} type="button" onClick={() => { setCommand(item); input.current?.focus(); }}>{item}</button>)}
+        <button type="button" onClick={() => { setEntries([]); setCommand(""); }}>CLEAR SCREEN</button>
+      </div>
+      <aside className="terminal-notice">
+        <strong>Security boundary</strong>
+        <p>This is a client-side command simulator. It cannot execute arbitrary shell commands, spawn processes, install packages, access device files, read secrets, or modify GitHub. A real terminal requires an authenticated, isolated execution service with quotas, timeouts, network controls and audit logs.</p>
+      </aside>
     </main>
   );
 }

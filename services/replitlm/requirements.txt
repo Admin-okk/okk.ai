@@ -1,0 +1,7 @@
+accelerate==1.15.0
+einops==0.6.1
+fastapi==0.115.6
+sentencepiece==0.2.1
+# 4.36.0 is the patched release for GHSA-3863-2447-669p; pin a patched 4.36.x release.
+transformers==5.10.1
+uvicorn[standard]==0.34.0
