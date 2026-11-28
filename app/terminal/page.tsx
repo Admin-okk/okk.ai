@@ -6,8 +6,7 @@ import { useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "r
 type Entry = { id: number; type: "command" | "output" | "error"; value: string };
 
 const help = [
-  "OKK SAFE TERMINAL",
-  "",
+  "OKK SAFE TERMINAL", "",
   "Supported commands:",
   "  help                 Show this help",
   "  clear                Clear the screen",
@@ -17,8 +16,7 @@ const help = [
   "  cat package.json     Read the sample package manifest",
   "  npm run              List project scripts",
   "  git status           Show a clearly-labelled sample status",
-  "  date                 Show this browser's current time",
-  "",
+  "  date                 Show this browser's current time", "",
   "Safety: commands run in this browser only. No server shell, filesystem,",
   "GitHub write access, package installation, or arbitrary code execution."
 ].join("\n");
@@ -61,9 +59,8 @@ export default function TerminalPage() {
     const raw = command;
     const result = execute(raw);
     const next: Entry[] = [{ id: counter, type: "command", value: raw }];
-    if (raw.trim() === "clear") {
-      setEntries([]);
-    } else {
+    if (raw.trim() === "clear") setEntries([]);
+    else {
       if (result.value) next.push({ id: counter + 1, type: result.type ?? "output", value: result.value });
       setEntries((current) => [...current, ...next]);
     }
@@ -90,10 +87,6 @@ export default function TerminalPage() {
 
   return (
     <main className="shell terminal-page">
-      <header className="topbar">
-        <Link className="wordmark" href="/">OKK<span> / TERMINAL</span></Link>
-        <nav><Link href="/docs">Documentation</Link><Link href="/dashboard">Dashboard</Link><Link href="/playground">Playground</Link></nav>
-      </header>
       <section className="page-head">
         <div className="eyebrow">DEVELOPER WORKSPACE / SAFE PREVIEW</div>
         <h1>Interactive Terminal</h1>
