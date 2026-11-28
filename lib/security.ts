@@ -14,7 +14,7 @@ function authKey() {
 }
 
 export async function createSession(user: { id: string; email: string; role: string }) {
-  const token = await new SignJWT({ email: user.email, role: user.role })
+  const token = await new SignJWT({ email: user.email })
     .setProtectedHeader({ alg: "HS256" }).setSubject(user.id).setIssuedAt()
     .setExpirationTime(`${SESSION_SECONDS}s`).sign(authKey());
   (await cookies()).set(COOKIE_NAME, token, {
@@ -29,7 +29,9 @@ export async function getSession() {
   try {
     const { payload } = await jwtVerify(token, authKey());
     if (!payload.sub) return null;
-    return { id: payload.sub, email: String(payload.email ?? ""), role: String(payload.role ?? "DEVELOPER") };
+    const user = await db.user.findUnique({ where: { id: payload.sub }, select: { id: true, email: true, role: true } });
+    if (!user) return null;
+    return { id: user.id, email: user.email, role: user.role };
   } catch { return null; }
 }
 
