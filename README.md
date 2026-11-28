@@ -1,396 +1,295 @@
-# OKK — API Documentation & Developer Portal
+# OKK — API Documentation & Developer Platform
 
-> Bộ khung mã nguồn mở cho cổng tài liệu API và trải nghiệm nhà phát triển. README này là tài liệu kiến trúc và lộ trình triển khai; `index.html` là bản review tĩnh chạy trực tiếp trên GitHub Pages.
+> Open-source developer portal: versioned API documentation, developer accounts, API key lifecycle, usage metering, a protected documentation editor, and an authenticated sandbox API.
 
-[![Static HTML](https://img.shields.io/badge/preview-static%20HTML-111111?style=flat-square)](./index.html)
-[![License](https://img.shields.io/badge/license-CC0--1.0-blue?style=flat-square)](./LICENSE)
+[![CI](https://github.com/zskbot/okk/actions/workflows/ci.yml/badge.svg)](https://github.com/zskbot/okk/actions/workflows/ci.yml)
+[![License: CC0-1.0](https://img.shields.io/badge/License-CC0--1.0-lightgrey.svg)](LICENSE)
 
-**Ngôn ngữ:** Tiếng Việt · **Trạng thái:** Architecture draft / Static preview · **Repository:** [zskbot/okk](https://github.com/zskbot/okk)
+- **Repository:** https://github.com/zskbot/okk
+- **Static review:** `index.html` (GitHub Pages)
+- **Application:** Next.js App Router (requires Node.js runtime)
+- **API contract:** [OpenAPI 3.1](openapi/okk.v1.yaml)
+- **Status:** Foundation implementation — configure infrastructure and complete staging verification before production use.
 
----
+## 1. Product scope
 
-## 1. Tầm nhìn sản phẩm
+OKK separates public documentation from authenticated developer operations.
 
-OKK hướng tới một Developer Portal tập trung, nơi nhà phát triển có thể:
-
-- Khám phá API theo nhóm dịch vụ và tìm kiếm theo endpoint, method hoặc mã lỗi.
-- Đọc hướng dẫn tích hợp với request/response mẫu.
-- Sao chép ví dụ cho cURL, JavaScript, Python và PHP.
-- Thử request trong API Playground sau khi backend thật và chính sách CORS được cấu hình.
-- Quản lý API key, hạn mức sử dụng, gói dịch vụ và webhook trong khu vực tài khoản.
-- Theo dõi trạng thái dịch vụ và thông báo bảo trì.
-
-### Nguyên tắc sản phẩm
-
-1. **Docs-first:** tài liệu rõ ràng, có version, dễ review bằng Git.
-2. **Static-first:** trang preview không cần build tool, database hoặc secret.
-3. **API contract-first:** schema, lỗi và ví dụ phải khớp backend thực tế.
-4. **Secure-by-default:** không đưa secret vào trình duyệt, repository hoặc log.
-5. **Honest status:** phân biệt rõ tính năng đã triển khai, bản demo và kế hoạch.
-6. **Progressive delivery:** phát triển theo từng giai đoạn; không bật billing hay production khi chưa có kiểm thử và phê duyệt.
-
-## 2. Phạm vi bản hiện tại
-
-| Thành phần | Trạng thái | Ghi chú |
+| Module | Implemented in this foundation | Notes |
 |---|---|---|
-| `README.md` | Architecture baseline | Kiến trúc, luồng triển khai, bảo mật và roadmap |
-| `index.html` | Static preview | HTML/CSS/JS thuần, có thể mở trực tiếp hoặc publish Pages |
-| API backend | Chưa triển khai | Không giả lập endpoint production |
-| Database / Prisma | Thiết kế | Chỉ áp dụng khi chọn backend và PostgreSQL |
-| Authentication / API keys | Thiết kế | Chưa có identity provider hoặc key service |
-| Billing / payments | Chưa triển khai | Không ghi nhận thanh toán giả lập |
-| API Playground | UI concept | Không gửi request đến máy chủ OKK trong bản preview |
+| Public docs catalogue | Yes | Published pages read from PostgreSQL |
+| Documentation detail | Yes | Markdown rendered without raw HTML execution |
+| Admin content API/editor | Yes | Admin-only create, update, publish and archive |
+| Developer accounts | Yes | Email/password, bcrypt hash, signed HTTP-only session |
+| API key manager | Yes | Generate, list, revoke; raw key shown once |
+| API gateway example | Yes | Authenticated `POST /api/v1/echo` |
+| Rate limiting | Yes | Database-backed per-minute buckets |
+| Usage metrics | Yes | Request count, success rate and average latency |
+| Audit trail | Yes | Account, API key and documentation changes |
+| Health endpoint | Yes | Database and required secret configuration checks |
+| OpenAPI contract | Initial | One sandbox endpoint; extend as routes are added |
+| GitHub / Google OAuth | Not yet | Environment placeholders only; provider flow not enabled |
+| Billing / subscriptions | Not yet | No payment processing or paid plans implemented |
+| Email verification / recovery | Not yet | Required before broad public launch |
+| Full API gateway proxy | Not yet | Echo is a controlled vertical-slice endpoint, not a generic proxy |
 
-> **Quan trọng:** giao diện preview không chứng minh API, authentication, database, thanh toán hoặc dịch vụ `okk.vn` đã tồn tại. Không dùng API key thật trong bản HTML tĩnh.
+The static GitHub Pages entry is only a documentation/review surface. **GitHub Pages cannot run Next.js server routes, Prisma, authentication, database queries or webhooks.** Host the application on a Node.js-compatible platform and point it at PostgreSQL.
 
-## 3. Kiến trúc mục tiêu
-
-### 3.1 Sơ đồ hệ thống
+## 2. Architecture
 
 ```mermaid
-flowchart LR
-  DEV[Developer] --> DOCS[Static Docs / Web App]
-  DOCS --> PUBLIC[Public Docs API]
-  DOCS --> AUTH[Identity Provider]
-  AUTH --> KEY[API Key Service]
-  PUBLIC --> CORE[API Gateway]
-  KEY --> CORE
-  CORE --> APP[Domain Services]
-  CORE --> LIMIT[Rate Limiter]
-  APP --> DB[(PostgreSQL)]
-  CORE --> OBS[Logs / Metrics / Traces]
-  ADMIN[Admin Portal] --> CMS[Docs Management API]
-  CMS --> DB
-  BILL[Payment Provider] --> WEBHOOK[Verified Payment Webhook]
-  WEBHOOK --> SUB[Subscription Service]
-  SUB --> DB
+flowchart TB
+  VISITOR[Public visitor] --> DOCS[OKK Docs UI]
+  DEV[Developer] --> DASH[Developer Dashboard]
+  ADMIN[Administrator] --> CMS[Admin Portal]
+  DOCS --> DOCAPI[Documentation API]
+  DASH --> AUTH[Session / Identity]
+  DASH --> KEYAPI[API Key Management]
+  CMS --> ADMINAPI[Admin Documentation API]
+  KEYAPI --> DB[(PostgreSQL)]
+  AUTH --> DB
+  DOCAPI --> DB
+  ADMINAPI --> DB
+  CLIENT[API Client] --> GW[API Route / Gateway]
+  GW --> KEYVERIFY[HMAC API Key Verification]
+  KEYVERIFY --> LIMIT[Atomic per-minute bucket]
+  LIMIT --> ECHO[Sandbox Echo Service]
+  ECHO --> USAGE[Usage Events]
+  USAGE --> DB
+  AUTH --> AUDIT[Audit Events]
+  ADMINAPI --> AUDIT
 ```
 
-### 3.2 Các lớp
+### Runtime stack
 
-- **Presentation:** tài liệu công khai, dashboard nhà phát triển và admin portal.
-- **Identity:** đăng nhập, session, OAuth và phân quyền.
-- **API Gateway:** xác thực key, quota, rate limit, request ID và routing.
-- **Domain services:** các nhóm API nghiệp vụ độc lập.
-- **Data:** PostgreSQL cho dữ liệu quan hệ; cache/queue chỉ bổ sung khi có nhu cầu đo được.
-- **Observability:** structured logs, metrics, traces, health checks và audit trail.
-- **External integrations:** nhà cung cấp OAuth, email, thanh toán và webhook.
+- Next.js 15 App Router + React 19 + TypeScript.
+- PostgreSQL with Prisma ORM and checked-in SQL migration.
+- Zod request validation.
+- bcryptjs password hashing.
+- jose HS256 signed sessions in HTTP-only, SameSite=Lax cookies.
+- HMAC-SHA256 API key fingerprints using a separate pepper.
+- Database-backed rate-limit counters and audit/usage records.
+- OpenAPI 3.1 YAML contract.
+- GitHub Actions validation workflow.
+- Static root `index.html` remains independent from the application runtime.
 
-### 3.3 Stack khuyến nghị
-
-| Lớp | Lựa chọn ban đầu | Lý do |
-|---|---|---|
-| Static preview | HTML + CSS + Vanilla JS | Không build, dễ review trên Pages |
-| Web app khi mở rộng | Next.js App Router + TypeScript | Routing, SEO và server components |
-| UI | CSS design tokens hoặc Tailwind | Nhất quán giao diện |
-| Docs content | Markdown / MDX trong Git | Review qua pull request, versioning |
-| Backend | Next.js Route Handlers hoặc NestJS | Chọn một backend chính, tránh chạy song song hai hệ thống |
-| Database | PostgreSQL + Prisma | Quan hệ dữ liệu và migration có kiểm soát |
-| Authentication | Auth.js hoặc OIDC provider | Không tự viết password/OAuth flow nếu không cần |
-| Rate limit | Redis hoặc gateway-native limiter | Atomic counters, TTL và kiểm soát burst |
-| Hosting preview | GitHub Pages | Phục vụ HTML tĩnh |
-| Hosting API | Chọn riêng sau khi xác định tải và runtime | GitHub Pages không chạy backend |
-
-**Ranh giới quan trọng:** GitHub Pages chỉ host static assets. API, database, OAuth callback và webhook phải chạy ở dịch vụ server-side riêng.
-
-## 4. Cấu trúc repository đề xuất
-
-Bản preview hiện tại chỉ cần hai file chính. Khi bước sang ứng dụng đầy đủ, có thể mở rộng theo cấu trúc sau:
+## 3. Repository structure
 
 ```text
 okk/
-├── README.md
-├── index.html
-├── LICENSE
-├── docs/
-│   ├── architecture/
-│   │   ├── system-overview.md
-│   │   ├── security.md
-│   │   └── decisions/
-│   ├── guides/
-│   │   ├── quickstart.md
-│   │   └── authentication.md
+├── app/
+│   ├── admin/                 # Protected documentation editor UI
+│   ├── dashboard/             # Developer account and API key UI
+│   ├── docs/                  # Published docs catalogue and detail
+│   ├── playground/            # Same-origin sandbox client
 │   └── api/
-│       └── v1/
-├── app/                       # Next.js web application (phase 2+)
-│   ├── (public)/
-│   ├── dashboard/
-│   ├── admin/
-│   └── api/
-├── src/
-│   ├── modules/
-│   │   ├── identity/
-│   │   ├── api-keys/
-│   │   ├── catalog/
-│   │   ├── gateway/
-│   │   ├── billing/
-│   │   └── audit/
-│   └── shared/
+│       ├── auth/               # Register, login, logout, current user
+│       ├── admin/categories/   # Admin-only category management
+│       ├── docs/               # Public read / admin write
+│       ├── health/             # Runtime readiness checks
+│       ├── keys/               # API key create/list/revoke
+│       ├── usage/              # Developer usage metrics
+│       └── v1/echo/             # Authenticated sample endpoint
+├── lib/
+│   ├── db.ts                   # Prisma singleton
+│   └── security.ts             # Sessions, key hashing, origin, rate limits
 ├── prisma/
+│   ├── migrations/             # PostgreSQL migration history
 │   ├── schema.prisma
-│   └── migrations/
-├── tests/
-│   ├── unit/
-│   ├── integration/
-│   └── e2e/
-└── .github/
-    └── workflows/
+│   └── seed.ts
+├── openapi/okk.v1.yaml
+├── public/openapi.yaml
+├── tests/security.test.ts
+├── .github/workflows/ci.yml
+├── index.html                  # GitHub Pages static preview
+└── README.md
 ```
 
-Không tạo các thư mục backend trống hoặc khai báo tính năng là hoàn thành trước khi có implementation và test tương ứng.
+## 4. Run locally
 
-## 5. Lộ trình triển khai theo từng bước
+### Requirements
 
-### Phase 0 — Repository & preview baseline
+- Node.js 20.9 or newer.
+- npm.
+- PostgreSQL 14+ (local Docker or managed PostgreSQL).
+- A terminal capable of setting environment variables.
 
-- [x] Kiểm tra repository, branch mặc định và license hiện tại.
-- [x] Chuẩn hóa tài liệu kiến trúc trong README.
-- [x] Xây dựng `index.html` tĩnh để review giao diện.
-- [ ] Review thay đổi qua Draft Pull Request.
-- [ ] Bật GitHub Pages sau khi xác nhận nguồn deploy và branch phù hợp.
-
-**Exit criteria:** trang preview tải được trên desktop/mobile; không cần secret; không có request ghi dữ liệu.
-
-### Phase 1 — API contract & documentation
-
-- [ ] Chốt danh mục service, endpoint, method và version.
-- [ ] Viết OpenAPI 3.1 contract cho từng endpoint.
-- [ ] Chuẩn hóa request headers, query, body, response và error envelope.
-- [ ] Có ví dụ cURL/JavaScript/Python/PHP được kiểm tra với contract.
-- [ ] Thiết lập quy trình review tài liệu qua pull request.
-
-**Exit criteria:** mọi endpoint public có owner, version, schema và ví dụ hợp lệ.
-
-### Phase 2 — Documentation application
-
-- [ ] Chọn Next.js hoặc framework tương đương; không duy trì hai frontend chồng lấn.
-- [ ] Tạo docs navigation, search index và trang chi tiết API.
-- [ ] Render Markdown/MDX đã kiểm soát; sanitize nội dung không tin cậy.
-- [ ] Thêm version selector và trang changelog.
-- [ ] Tạo accessibility, responsive và SEO checks.
-
-### Phase 3 — Identity & developer accounts
-
-- [ ] Tích hợp OIDC/Auth.js hoặc nhà cung cấp identity.
-- [ ] Xác thực session ở server-side và kiểm tra quyền trên từng route.
-- [ ] Dashboard hiển thị usage lấy từ dữ liệu thực.
-- [ ] Không lưu password dạng plaintext; ưu tiên managed identity.
-- [ ] Kiểm tra CSRF, session rotation, account recovery và audit events.
-
-### Phase 4 — API key & gateway
-
-- [ ] Sinh key bằng CSPRNG với entropy đủ lớn.
-- [ ] Chỉ hiển thị raw key đúng một lần khi tạo.
-- [ ] Lưu hash có salt/pepper phù hợp; không lưu raw key.
-- [ ] Hỗ trợ revoke, rotate, expiry và scope tối thiểu.
-- [ ] Rate limit theo key/user/IP với counter atomic và response headers.
-- [ ] Ghi request ID, latency, status code; redact credential khỏi log.
-
-### Phase 5 — Database & admin content management
-
-- [ ] Tạo Prisma schema và migration sau khi chốt data ownership.
-- [ ] Thêm CRUD category/document có authorization.
-- [ ] Draft → review → publish; có version và rollback.
-- [ ] Validate JSON schema trước khi publish.
-- [ ] Audit mọi thay đổi quản trị.
-
-### Phase 6 — Billing & subscription (sau cùng)
-
-- [ ] Chốt pricing, quota, thuế và điều khoản.
-- [ ] Tạo payment intent phía server qua payment provider.
-- [ ] Chỉ kích hoạt subscription sau webhook đã xác minh chữ ký.
-- [ ] Xử lý idempotency, retry, refund, dispute và reconciliation.
-- [ ] Không nhận `userId`, `planId` hoặc trạng thái thanh toán từ client làm nguồn sự thật.
-
-### Phase 7 — Release readiness
-
-- [ ] Unit, integration, contract và end-to-end tests.
-- [ ] SAST/dependency scan, secret scan và threat model.
-- [ ] Load test gateway, rate limit và database.
-- [ ] Backup/restore drill, migration rollback và incident runbook.
-- [ ] Staging sign-off trước khi production release.
-
-## 6. Data model — bản thiết kế
-
-Đây là các thực thể logic, chưa phải schema đã migrate:
-
-| Entity | Trường cốt lõi | Quy tắc |
-|---|---|---|
-| User | id, email, displayName, role, createdAt | email unique; role kiểm tra server-side |
-| ApiKey | id, userId, name, keyHash, prefix, scopes, expiresAt, revokedAt | không lưu raw key |
-| Plan | id, code, name, quota, rateLimit, features | quota và giới hạn có version |
-| Subscription | id, userId, planId, status, periodStart, periodEnd | trạng thái chỉ đổi từ server |
-| Category | id, name, slug, sortOrder | slug unique |
-| DocPage | id, categoryId, title, slug, version, method, path, content, publishedAt | nội dung có version |
-| UsageEvent | id, keyId, requestId, route, statusCode, latencyMs, occurredAt | không lưu credential/body nhạy cảm |
-| AuditEvent | id, actorId, action, target, metadata, occurredAt | append-only, hạn chế PII |
-| PaymentEvent | id, provider, providerEventId, type, verifiedAt | providerEventId unique để chống xử lý lặp |
-
-### Quan hệ chính
-
-- User 1—N ApiKey.
-- User 1—N Subscription theo lịch sử; chỉ một subscription hiệu lực theo policy.
-- Plan 1—N Subscription.
-- Category 1—N DocPage.
-- ApiKey 1—N UsageEvent.
-- Actor 1—N AuditEvent.
-
-### Các ràng buộc dữ liệu
-
-- Dùng foreign key và unique constraints trong database.
-- Dùng transaction cho thay đổi liên quan nhiều bảng.
-- Không tin dữ liệu quyền hạn từ client.
-- Không ghi API key, password, payment secret hoặc access token vào log.
-- Dùng migration có review; không sửa schema production thủ công.
-
-## 7. API conventions
-
-### Versioning
-
-Ưu tiên prefix rõ ràng: `/v1/...`. Breaking change tạo version mới hoặc có migration policy công bố.
-
-### Request headers
-
-| Header | Ý nghĩa |
-|---|---|
-| `Authorization: Bearer <API_KEY>` | Credential của API client; chỉ gửi qua HTTPS |
-| `Content-Type: application/json` | Kiểu payload |
-| `Accept: application/json` | Kiểu response |
-| `X-Request-Id` | Correlation ID do client gửi hoặc gateway tạo |
-
-### Response envelope đề xuất
-
-```json
-{
-  "data": {
-    "id": "resource_123"
-  },
-  "meta": {
-    "requestId": "req_abc123"
-  }
-}
-```
-
-### Error envelope đề xuất
-
-```json
-{
-  "error": {
-    "code": "INVALID_ARGUMENT",
-    "message": "The request payload is invalid.",
-    "requestId": "req_abc123",
-    "details": []
-  }
-}
-```
-
-### HTTP status
-
-| Status | Sử dụng |
-|---|---|
-| 200 / 201 / 204 | Thành công |
-| 400 | Payload hoặc query không hợp lệ |
-| 401 | Thiếu hoặc sai credential |
-| 403 | Không đủ scope/quyền |
-| 404 | Không tìm thấy tài nguyên |
-| 409 | Conflict / idempotency conflict |
-| 422 | Không thể xử lý dữ liệu hợp lệ về cú pháp |
-| 429 | Vượt quota hoặc rate limit |
-| 500 / 503 | Lỗi nội bộ / dịch vụ tạm thời không khả dụng |
-
-## 8. Bảo mật và các lỗi cần tránh
-
-1. **Không dùng API key demo hoặc hard-code key trong HTML.** Người dùng nhập credential trong browser vẫn có thể bị extension, XSS hoặc thiết bị xâm nhập lấy cắp.
-2. **Không gửi secret qua GitHub Pages.** Static hosting không thể bảo vệ server secret.
-3. **Không giả lập thanh toán thành công.** Subscription chỉ được cập nhật sau webhook có chữ ký hợp lệ, kiểm tra idempotency và đối soát.
-4. **Không tin `userId` từ request body.** Lấy actor từ session đã xác minh.
-5. **Không dùng `findUnique` với điều kiện tùy ý.** Prisma unique selector phải đúng unique key; kết hợp filter bằng `findFirst` hoặc unique lookup rồi kiểm tra trạng thái.
-6. **Không khởi tạo PrismaClient cho mỗi request.** Dùng singleton phù hợp runtime/serverless connection pooling.
-7. **Không cho phép SSRF tùy ý trong Playground.** Chỉ gọi endpoint allowlist; giới hạn scheme/host/redirect/timeout và response size.
-8. **Không render MDX không tin cậy tùy tiện.** MDX có thể thực thi code; dùng pipeline an toàn và review publish.
-9. **Không đưa PII hoặc body nhạy cảm vào analytics.** Có retention policy và redaction.
-10. **Không đánh dấu service Operational nếu chưa có health check thực tế.**
-
-## 9. API Playground — yêu cầu an toàn
-
-Playground trong bản sản phẩm cần:
-
-- Chỉ bật với endpoint thuộc allowlist và môi trường sandbox.
-- Hiển thị rõ host đích, method và dữ liệu sắp gửi.
-- Không lưu API key vào localStorage, URL, analytics hoặc error logs.
-- Ưu tiên credential sandbox ngắn hạn, scope giới hạn.
-- Có timeout, giới hạn kích thước request/response và rate limit.
-- Có nút xóa credential và cảnh báo không dùng production key.
-- Hiển thị request ID, status, latency và response đã redact.
-- Tắt mặc định nếu endpoint chưa có contract hoặc chưa được đánh giá CORS.
-
-Bản `index.html` hiện chỉ là UI preview; không có chức năng gọi API thật.
-
-## 10. GitHub Pages — review tĩnh
-
-1. Mở **Settings → Pages** trong repository.
-2. Ở **Build and deployment**, chọn **Deploy from a branch**.
-3. Chọn branch đã được phê duyệt và folder `/(root)`.
-4. Save; chờ GitHub Actions/Pages build hoàn tất.
-5. Kiểm tra URL được GitHub hiển thị trong Settings → Pages.
-
-Đường dẫn dự kiến nếu Pages được bật ở root:
-
-- Project site: `https://zskbot.github.io/okk/`
-- File source: [index.html](./index.html)
-
-URL Pages chỉ hoạt động sau khi repository đã cấu hình và deployment thành công. Không coi URL dự kiến là link live đã xác minh.
-
-## 11. Local review
-
-Không cần Node.js:
+### Install
 
 ```bash
 git clone https://github.com/zskbot/okk.git
 cd okk
-python3 -m http.server 8000
+npm install
+cp .env.example .env
 ```
 
-Mở `http://localhost:8000`.
+Generate two independent secrets. Do not reuse the same value:
 
-Hoặc mở trực tiếp `index.html` trong trình duyệt. Không cần cài package và không cần secret.
+```bash
+openssl rand -base64 48
+openssl rand -base64 48
+```
 
-## 12. Quy ước đóng góp
+Set the first output as `AUTH_SECRET`, the second as `API_KEY_PEPPER`, and set `DATABASE_URL` to your PostgreSQL connection string in `.env`.
 
-1. Tạo feature branch từ `main`.
-2. Mỗi PR tập trung một mục tiêu nhỏ.
-3. Cập nhật README/API contract cùng thay đổi code liên quan.
-4. Thêm test hoặc bằng chứng kiểm thử.
-5. Không commit secret, dữ liệu production hoặc file build không cần thiết.
-6. Không merge hoặc deploy production trước khi review và CI đạt.
+### Database and application
 
-### Commit convention
+```bash
+npm run db:validate
+npm run db:migrate
+npm run db:seed
+npm run dev
+```
 
-- `docs: ...` — tài liệu
-- `feat: ...` — tính năng
-- `fix: ...` — sửa lỗi
-- `test: ...` — kiểm thử
-- `security: ...` — hardening bảo mật
-- `refactor: ...` — tái cấu trúc
+Open `http://localhost:3000`.
 
-## 13. Definition of Done
+### Bootstrap an administrator
 
-Một module chỉ được xem là hoàn thành khi:
+Set both variables before running the seed command:
 
-- [ ] Có yêu cầu và acceptance criteria.
-- [ ] Có implementation thực, không phải mock được mô tả như production.
-- [ ] Có contract/schema và tài liệu sử dụng.
-- [ ] Có test tự động phù hợp.
-- [ ] Có xử lý lỗi, logging và security review.
-- [ ] Có bằng chứng staging/preview.
-- [ ] Có rollback hoặc recovery plan nếu thay đổi dữ liệu.
+- `ADMIN_EMAIL`: the account email to promote.
+- `ADMIN_INITIAL_PASSWORD`: a unique password of at least 16 characters, used only if the account does not exist yet.
 
-## 14. License
+Then run:
 
-Repository hiện khai báo **CC0-1.0** trong GitHub metadata và có file [LICENSE](./LICENSE). Hãy đọc license trước khi tái sử dụng tài sản bên thứ ba; license của repository không tự động cấp quyền cho nội dung hoặc dependency của bên ngoài.
+```bash
+npm run db:seed
+```
+
+Public registration always creates the `DEVELOPER` role. The browser cannot assign itself administrator privileges. The seed operation is the explicit administrator bootstrap path.
+
+### Verify
+
+```bash
+npm run db:validate
+npm run typecheck
+npm run lint
+npm run test
+npm run build
+```
+
+The CI workflow runs the same validation sequence. CI uses a placeholder database URL for schema validation/build; it does not connect to a real database or perform a production migration.
+
+## 5. API reference
+
+The machine-readable contract is [openapi/okk.v1.yaml](openapi/okk.v1.yaml) and is also copied to [public/openapi.yaml](public/openapi.yaml).
+
+| Method | Path | Access | Purpose |
+|---|---|---|---|
+| GET | `/api/health` | Public | Runtime/database readiness |
+| POST | `/api/auth/register` | Public, rate limited | Create developer account |
+| POST | `/api/auth/login` | Public, rate limited | Start session |
+| POST | `/api/auth/logout` | Same-origin | Clear session cookie |
+| GET | `/api/auth/me` | Session | Current account |
+| GET / POST | `/api/keys` | Session | List/create API keys |
+| DELETE | `/api/keys/:id` | Owner session | Revoke own key |
+| GET | `/api/usage` | Session | Usage metrics |
+| GET | `/api/docs` | Public | Published docs catalogue |
+| POST | `/api/docs` | Admin session | Create/publish docs page |
+| GET | `/api/docs/:slug` | Public | Read published docs page |
+| PATCH / DELETE | `/api/docs/:slug` | Admin session | Update or archive docs page |
+| GET / POST | `/api/admin/categories` | Admin session | List/create categories |
+| POST | `/api/v1/echo` | API key | Authenticated sandbox example |
+
+### Example API call
+
+Create an API key in `/dashboard`. The full key is shown once and cannot be retrieved later.
+
+```bash
+curl -X POST http://localhost:3000/api/v1/echo \
+  -H "Authorization: Bearer YOUR_OKK_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"message":"Hello from OKK"}'
+```
+
+Successful response:
+
+```json
+{
+  "data": {
+    "echo": "Hello from OKK",
+    "receivedAt": "2026-11-28T00:00:00.000Z"
+  },
+  "meta": {
+    "requestId": "req_generated_id",
+    "rateLimit": {
+      "limit": 60,
+      "remaining": 59,
+      "resetAt": "2026-11-28T00:01:00.000Z"
+    }
+  }
+}
+```
+
+The timestamp and request ID above are illustrative; real responses are generated at request time.
+
+## 6. Security model and current boundaries
+
+- Passwords are stored as bcrypt hashes; plaintext passwords are never persisted.
+- Session cookies are HTTP-only, SameSite=Lax and Secure in production.
+- Session role is reloaded from PostgreSQL for authorization decisions; role claims from an old token are not trusted.
+- API keys use 256-bit random material and HMAC-SHA256 fingerprints with a separate server-side pepper. Raw keys are returned only at creation.
+- Key revocation and expiry are checked on each authenticated API call.
+- The example route enforces the `echo:write` scope and uses database-backed per-minute counters.
+- Login and registration attempts are rate limited using a keyed IP fingerprint; raw IP values are not stored in the rate-limit bucket key.
+- Admin writes verify the current database role and record audit events.
+- Same-origin checks protect browser mutation endpoints.
+- Security headers disable framing and MIME sniffing.
+
+### Before a public production launch
+
+1. Add email verification, password reset and account/session revocation.
+2. Add MFA or an external OIDC provider for administrator accounts.
+3. Add stronger bot protection and distributed abuse controls at the edge.
+4. Define API key scopes per service and enforce every scope at each route.
+5. Add request/response redaction, retention policies and privacy disclosures.
+6. Add automated integration tests against an ephemeral PostgreSQL instance.
+7. Review migration rollback, backups, restore drills and alerting.
+8. Configure TLS, domain, environment secrets and trusted proxy behavior.
+9. Complete an independent security review and penetration test.
+10. Implement billing only after pricing, provider webhooks, idempotency and reconciliation are designed.
+
+This repository is an implementation foundation, not a claim of security certification or production readiness.
+
+## 7. Deployment topology
+
+### Static documentation review — GitHub Pages
+
+- Publish the root `index.html` from the repository root.
+- GitHub Pages serves static HTML/CSS/JS only.
+- The static preview must not contain credentials or call private database services.
+
+Expected project URL (only after the Pages deployment completes):
+
+`https://zskbot.github.io/okk/`
+
+### Full application — Node.js hosting
+
+Deploy the Next.js app to a Node.js-compatible host such as Vercel or another managed runtime. Configure:
+
+- `DATABASE_URL`
+- `AUTH_SECRET`
+- `API_KEY_PEPPER`
+- `APP_ORIGIN`
+- Optional `ADMIN_EMAIL` and `ADMIN_INITIAL_PASSWORD` for a controlled bootstrap
+
+Run `npm run db:migrate` as a reviewed release step, then `npm run db:seed` only when intentionally bootstrapping the initial category/admin. Do not run destructive schema reset commands against production.
+
+The GitHub Pages static site and the Next.js application are separate deployment targets. No production domain, DNS, billing or paid service is configured by this repository change.
+
+## 8. Development workflow
+
+1. Work on a feature branch.
+2. Keep API contract, implementation and tests in the same change.
+3. Run typecheck, lint, tests and build.
+4. Review the Preview deployment and database migration plan.
+5. Merge only after review and successful CI.
+6. Deploy production only through an explicit release decision.
+
+## 9. License
+
+The repository currently uses [CC0-1.0](LICENSE). Check third-party dependency and content licenses separately before redistribution.
 
 ---
 
-## Next milestone
-
-**Ưu tiên kế tiếp:** hoàn tất review giao diện tĩnh và xác nhận GitHub Pages root preview. Sau đó chốt OpenAPI contract cho nhóm endpoint đầu tiên trước khi bắt đầu backend, database hoặc authentication.
+**Next milestones:** OAuth/OIDC, email verification and recovery, API request analytics, OpenAPI-driven reference UI, webhook delivery, service health history, and full staging deployment.
