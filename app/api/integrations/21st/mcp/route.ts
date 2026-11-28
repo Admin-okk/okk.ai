@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { jwtVerify } from "jose";
+import { verifyTwentyFirstApprovalToken } from "@/lib/integrations/21st-approval";
 import { getSession, sameOrigin, rateLimitRequest, audit, apiError } from "@/lib/security";
 import {
   MCP_ALLOWED_METHODS, TWENTY_FIRST_MCP_ENDPOINT,
@@ -63,19 +63,6 @@ export async function GET(request: Request) {
   }
 }
 
-async function verifyApprovalToken(token: string, userId: string, toolName: string) {
-  const secret = process.env.AUTH_SECRET;
-  if (!secret || new TextEncoder().encode(secret).byteLength < 32) return false;
-  try {
-    const { payload } = await jwtVerify(token, new TextEncoder().encode(secret), {
-      issuer: "okk", audience: "okk-21st-mcp"
-    });
-    return payload.sub === userId &&
-      payload.purpose === "21st-mcp-tool-approval" &&
-      payload.tool === toolName;
-  } catch { return false; }
-}
-
 export async function POST(request: Request) {
   const auth = await authorize(request, "integration-21st-mcp");
   if ("error" in auth) return auth.error;
@@ -93,7 +80,7 @@ export async function POST(request: Request) {
     const toolName = payload.params && typeof payload.params === "object"
       ? String((payload.params as { name?: unknown }).name || "") : "";
     const approvalToken = request.headers.get("x-okk-tool-approval") || "";
-    if (!toolName || !await verifyApprovalToken(approvalToken, auth.session.id, toolName)) {
+    if (!toolName || !await verifyTwentyFirstApprovalToken(process.env.AUTH_SECRET || "", approvalToken, auth.session.id, toolName)) {
       return apiError("This tool requires a fresh, user-approved token from POST /api/integrations/21st/mcp/approval.", 428);
     }
   }
