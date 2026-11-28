@@ -1,0 +1,13 @@
+"use client";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+
+type Category={id:string;name:string;slug:string;sortOrder:number};
+export default function AdminPage(){
+  const [allowed,setAllowed]=useState<boolean|null>(null);const [categories,setCategories]=useState<Category[]>([]);
+  const [name,setName]=useState("");const [slug,setSlug]=useState("");const [message,setMessage]=useState("Checking administrator access…");
+  async function load(){const r=await fetch("/api/admin/categories");if(!r.ok){setAllowed(false);setMessage("Administrator access required. Sign in with an account promoted by the deployment administrator.");return;}const j=await r.json();setCategories(j.categories);setAllowed(true);setMessage("");}
+  useEffect(()=>{void load();},[]);
+  async function create(e:React.FormEvent){e.preventDefault();const r=await fetch("/api/admin/categories",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name,slug,sortOrder:categories.length})});const j=await r.json();if(!r.ok){setMessage(j.error?.message??"Could not create category");return;}setCategories([...categories,j.category]);setName("");setSlug("");setMessage("Category created.");}
+  return <main className="shell"><header className="topbar"><Link className="wordmark" href="/">OKK<span> / ADMIN</span></Link><nav><Link href="/docs">Docs</Link><Link href="/dashboard">Developer</Link></nav></header><section className="page-head"><div className="eyebrow">CONTENT OPERATIONS</div><h1>Admin portal.</h1><p>Manage documentation categories and publish API reference content through protected admin endpoints.</p></section>{allowed===false?<div className="notice">{message} <Link href="/dashboard">Open dashboard ↗</Link></div>:allowed&&<section className="panel"><h2>Documentation categories</h2><form className="inline-form" onSubmit={create}><input required value={name} onChange={e=>setName(e.target.value)} placeholder="Category name"/><input required value={slug} onChange={e=>setSlug(e.target.value)} placeholder="url-slug"/><button className="button primary">Create category</button></form><div className="key-list">{categories.map(c=><div className="key-row" key={c.id}><strong>{c.name}</strong><small>{c.slug} · order {c.sortOrder}</small></div>)}</div><p className="hint">Documentation publishing is available through the protected POST /api/docs endpoint.</p></section>}<p className="hint">{message}</p></main>;
+}
