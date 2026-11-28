@@ -835,3 +835,28 @@ input,textarea,select{
 .ai-check-row>strong.skip{color:#f3c77c}
 .ai-check-foot{display:flex;justify-content:space-between;gap:12px;margin-top:12px;color:var(--muted);font:9px var(--mono)}
 @media(max-width:760px){.ai-check-columns{grid-template-columns:1fr}.ai-check-foot{flex-direction:column;font-size:8px}}
+
+/* OPCLAX.AI unified gateway */
+.opclax-provider-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;border:1px solid var(--line);background:var(--line);margin:18px 0}
+.opclax-provider{min-width:0;padding:16px;background:#0b101b}
+.opclax-provider>div{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.opclax-provider b{font-size:15px}
+.opclax-provider>div span,.opclax-provider>strong,.opclax-provider>small{font:9px var(--mono);color:var(--muted)}
+.opclax-provider>strong{display:block;margin:14px 0 7px;color:#f0bd78}
+.opclax-provider>strong.configured{color:#80ddb5}
+.opclax-provider>small{display:block;overflow-wrap:anywhere}
+.opclax-gateway-state{display:grid;gap:6px;padding:15px;border:1px solid var(--line);background:#0a111a;margin-bottom:14px}
+.opclax-gateway-state>span,.opclax-gateway-state>small{font:9px var(--mono);color:var(--muted)}
+.opclax-gateway-state>b{font:11px var(--mono);color:var(--accent)}
+.opclax-playground{display:grid;gap:15px;border:1px solid var(--line);background:#0b101b;padding:18px}
+.opclax-controls{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opclax-controls label{display:grid;gap:7px;color:var(--muted);font:9px var(--mono)}
+.opclax-controls select{min-height:40px;padding:9px;background:#070b13;border:1px solid #34425b;color:var(--text);font:10px var(--mono)}
+.opclax-form-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.opclax-form-foot>span{font:9px var(--mono);color:var(--muted)}
+.opclax-error{margin-top:12px;padding:13px;border:1px solid #70444f;background:#1a0d14;color:#ff9ba9;font-size:11px;line-height:1.7}
+.opclax-secret-note{margin-top:13px;padding:15px;border:1px solid var(--line);background:#090e16}
+.opclax-secret-note>b{font:9px var(--mono);color:var(--accent)}
+.opclax-secret-note p{font-size:10px;line-height:1.8;color:var(--muted);overflow-wrap:anywhere;margin:8px 0 0}
+.opclax-secret-note code{color:#d5e4f4;font:10px var(--mono)}
+@media(max-width:760px){.opclax-provider-grid{grid-template-columns:1fr}.opclax-controls{grid-template-columns:1fr}.opclax-form-foot{align-items:stretch;flex-direction:column}.opclax-form-foot .ai-run-button{width:100%}}
