@@ -33,6 +33,7 @@ const items: DockItemData[] = [
   { label: "Playground", href: "/playground", icon: <Icon name="code" /> },
   { label: "Tools", href: "/tools", icon: <Icon name="tools" /> },
   { label: "Floating Dock", href: "/floating-dock", icon: <Icon name="dock" /> },
+  { label: "Motion Lab", href: "/motion-lab", icon: <Icon name="dock" /> },
   { label: "Dashboard", href: "/dashboard", icon: <Icon name="dashboard" /> },
   { label: "Terminal", href: "/terminal", icon: <Icon name="terminal" /> },
   { label: "GitHub", href: "https://github.com/zskbot/okk", icon: <Icon name="github" />, external: true }
