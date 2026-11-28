@@ -4,6 +4,7 @@ import { useCallback,useEffect,useMemo,useState,type FormEvent } from "react";
 import { AIEngine,AIProviderRegistry,BrowserBuiltInAIProvider,AI_TASK_DEFINITIONS,AI_TASKS,type AIEngineEvent,type AICapability,type AITask } from "@/lib/ai";
 import UnifiedModelGateway from "@/components/ai/unified-model-gateway";
 import AICodingStudio from "@/components/ai/coding-studio";
+import OPCLAXCodeAgent from "@/components/ai/code-agent";
 
 const TASKS:AITask[]=["translate","summarize","prompt","rewrite","proofread"];
 const STATUS_LABEL:Record<string,string>={available:"READY",downloadable:"DOWNLOAD REQUIRED",downloading:"DOWNLOADING",unavailable:"UNAVAILABLE",unsupported:"UNSUPPORTED",unknown:"UNKNOWN"};
@@ -129,6 +130,7 @@ export default function AIConsolePage(){
   <section className="ai-section" id="browser-adapter-checks"><div className="ai-section-title"><div><span>07 / BROWSER & ADAPTER CHECKS</span><h2>Compatibility & contract tests</h2></div><button type="button" onClick={()=>void runBrowserAdapterChecks()} disabled={checksRunning}>{checksRunning?"CHECKING…":"RUN CHECKS ↻"}</button></div><p className="ai-diagnostics-note">Browser checks inspect this tab&apos;s exposed APIs. Adapter checks use isolated mock sessions across all seven task adapters; they do not download models, invoke a real model or transmit prompts.</p><div className="ai-check-columns"><div className="ai-check-panel"><div className="ai-check-panel-head"><b>BROWSER COMPATIBILITY</b><span>{browserChecks.length} CHECKS</span></div>{browserChecks.length===0?<p>Run checks to inspect browser APIs, secure context and local execution primitives.</p>:browserChecks.map((item,index)=><div className="ai-check-row" key={item.name+index}><div><b>{item.name}</b><small>{item.detail}</small></div><strong className={item.status==="PASS"?"pass":item.status==="FAIL"?"fail":"skip"}>{item.status}</strong></div>)}</div><div className="ai-check-panel"><div className="ai-check-panel-head"><b>ADAPTER CONTRACT</b><span>{adapterChecks.length} CHECKS</span></div>{adapterChecks.length===0?<p>Run checks to validate provider registration and each mock adapter lifecycle.</p>:adapterChecks.map((item,index)=><div className="ai-check-row" key={item.name+index}><div><b>{item.name}</b><small>{item.detail}</small></div><strong className={item.status==="PASS"?"pass":item.status==="FAIL"?"fail":"skip"}>{item.status}</strong></div>)}</div></div><div className="ai-check-foot"><span>{checksAt?"LAST RUN · "+checksAt:"NOT RUN IN THIS TAB"}</span><span>MOCK-ONLY · NO NETWORK · NO MODEL DOWNLOAD</span></div></section>
   <UnifiedModelGateway />
   <AICodingStudio />
+  <OPCLAXCodeAgent />
   <footer className="ai-footer"><span>OKK AI ENGINE / PREVIEW ONLY</span><span>LOCAL RUNTIME + EXPLICIT REMOTE GATEWAY · PREVIEW ONLY</span></footer>
  </main>;
 }
