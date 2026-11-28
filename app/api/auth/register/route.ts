@@ -2,13 +2,15 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { hash } from "bcryptjs";
 import { db } from "@/lib/db";
-import { apiError, createSession, sameOrigin, audit } from "@/lib/security";
+import { apiError, createSession, sameOrigin, audit, rateLimitRequest } from "@/lib/security";
 
 export const runtime = "nodejs";
 const schema = z.object({ email: z.string().email().max(254), password: z.string().min(12).max(128), name: z.string().trim().min(1).max(80).optional() });
 
 export async function POST(request: Request) {
   if (!await sameOrigin(request)) return apiError("Cross-origin request rejected", 403);
+  const throttle = await rateLimitRequest(request, "auth-register", 5);
+  if (!throttle.allowed) return apiError("Registration rate limit exceeded. Try again in one minute.", 429);
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return apiError("Provide a valid email, password (12–128 characters), and optional name", 400);
   const email = parsed.data.email.toLowerCase();
