@@ -28,9 +28,11 @@ export function buildCodeAgentPrompt(input: CodeAgentPromptInput): string {
 }
 
 export function isSafeCodeAgentPath(path: string): boolean {
+  if (!path || path.length > 240 || path.startsWith("/") || path.includes("\\") || /[\u0000-\u001f\u007f]/.test(path)) {
+    return false;
+  }
   const parts = path.split("/");
-  return !path.startsWith("/") && !parts.some(part => part === ".." || part === ".") &&
-    !/(^|\\/)\\.env(?:$|\\.)/i.test(path) &&
-    !/(^|\\/)(id_rsa|id_ed25519|\\.npmrc|\\.pypirc)(\\/|$)/i.test(path) &&
-    !/(^|\\/)(node_modules|\\.git|\\.next|dist|build)(\\/|$)/i.test(path);
+  if (parts.some(part => !part || part === "." || part === "..")) return false;
+  const blocked = new Set(["node_modules", ".git", ".next", "dist", "build", ".npmrc", ".pypirc", "id_rsa", "id_ed25519"]);
+  return !parts.some(part => blocked.has(part.toLowerCase()) || /^\.env(?:$|\.)/i.test(part));
 }
