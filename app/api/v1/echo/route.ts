@@ -11,6 +11,8 @@ export async function POST(request: Request) {
   const started = Date.now();
   const key = await getApiKey(request);
   if (!key) return NextResponse.json({ error: { code: "UNAUTHORIZED", message: "A valid OKK API key is required", requestId: id } }, { status: 401 });
+  const scopes = Array.isArray(key.scopes) ? key.scopes : [];
+  if (!scopes.includes("echo:write")) return NextResponse.json({ error: { code: "INSUFFICIENT_SCOPE", message: "The API key does not include echo:write", requestId: id } }, { status: 403 });
   const limit = await rateLimit(`key:${key.id}`, key.rateLimitPerMinute);
   if (!limit.allowed) return NextResponse.json({ error: { code: "RATE_LIMITED", message: "Per-minute API limit exceeded", requestId: id, resetAt: limit.resetAt } }, { status: 429, headers: { "Retry-After": "60", "X-RateLimit-Remaining": "0" } });
   const parsed = schema.safeParse(await request.json().catch(() => null));
