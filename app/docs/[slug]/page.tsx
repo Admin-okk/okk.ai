@@ -1,0 +1,13 @@
+import Link from "next/link";
+import ReactMarkdown from "react-markdown";
+import { notFound } from "next/navigation";
+import { db } from "@/lib/db";
+
+export const dynamic = "force-dynamic";
+
+export default async function DocDetail({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const doc = await db.docPage.findFirst({ where: { slug, status: "PUBLISHED" }, include: { category: true } });
+  if (!doc) notFound();
+  return <main className="shell"><header className="topbar"><Link className="wordmark" href="/">OKK<span> / DOCS</span></Link><nav><Link href="/docs">All docs</Link><Link href="/dashboard">Dashboard</Link></nav></header><article className="article"><div className="eyebrow">{doc.category.name} / {doc.version}</div><h1>{doc.title}</h1><p className="lead">{doc.summary}</p><div className="markdown"><ReactMarkdown>{doc.content}</ReactMarkdown></div></article></main>;
+}
