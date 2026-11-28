@@ -34,9 +34,9 @@ jobs:
 
       - name: Create a new public ZeroGPU Space and upload app
         env:
-          HF_TOKEN: \${{ secrets.HF_TOKEN }}
-          HF_USERNAME: \${{ inputs.hf_username }}
-          SPACE_NAME: \${{ inputs.space_name }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_USERNAME: ${{ inputs.hf_username }}
+          SPACE_NAME: ${{ inputs.space_name }}
         run: |
           python - <<'PY'
           import os
