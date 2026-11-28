@@ -25,13 +25,16 @@ export default function OPCLAXCodeAgent() {
   const [repoMessage,setRepoMessage]=useState("");
   const [error,setError]=useState("");
   const [copyMessage,setCopyMessage]=useState("");
-  const [output,setOutput]=useState<{output:string;provider?:string;model?:string;fallbackFrom?:string}|null>(null);
+  const [loadedFiles,setLoadedFiles]=useState<Array<{path:string;content:string;truncated:boolean}>>([]);
+  const [activeFile,setActiveFile]=useState("");
+  const [patchReviewed,setPatchReviewed]=useState(false);
+  const [output,setOutput]=useState<{output:string;provider?:string;model?:string;fallbackFrom?:string;workflow:Workflow}|null>(null);
 
   async function run(event:FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if(busy || source.trim().length<10 || goal.trim().length<5) return;
     if(!isValidRepositorySlug(repository)) {setError("Repository must use owner/name format.");return;}
-    setBusy(true);setError("");setOutput(null);
+    setBusy(true);setError("");setOutput(null);setCopyMessage("");setPatchReviewed(false);
     const selected=WORKFLOWS.find(item=>item.id===workflow)!;
     let prompt: string;
     try {
@@ -45,7 +48,7 @@ export default function OPCLAXCodeAgent() {
       const response=await fetch("/api/ai/gateway",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({provider:route,task:"code",prompt,system:selected.instruction})});
       const payload=await response.json() as {output?:string;provider?:string;model?:string;fallbackFrom?:string;error?:{message?:string}};
       if(!response.ok) throw new Error(payload.error?.message||"Code Agent request failed.");
-      setOutput({output:payload.output??"",provider:payload.provider,model:payload.model,fallbackFrom:payload.fallbackFrom});
+      setOutput({output:payload.output??"",provider:payload.provider,model:payload.model,fallbackFrom:payload.fallbackFrom,workflow});
     } catch(reason) {setError(reason instanceof Error?reason.message:"Code Agent request failed.");}
     finally {setBusy(false);}
   }
@@ -74,18 +77,29 @@ export default function OPCLAXCodeAgent() {
           const payload=await response.json() as {files?:Array<{path:string;content:string;truncated:boolean}>;error?:{message?:string};totalChars?:number;truncated?:boolean};
           if(!response.ok)throw new Error(payload.error?.message||"Repository files could not be loaded.");
           const joined=(payload.files??[]).map(file=>"// FILE: "+file.path+"\n"+file.content).join("\n\n");
+          const files=payload.files??[];
+          setLoadedFiles(files);
+          setActiveFile(files[0]?.path??"");
           setSource(joined.slice(0,3600));
-          setRepoMessage("Loaded "+(payload.files?.length??0)+" file(s) · "+(payload.totalChars??0)+" source characters"+(payload.truncated||joined.length>3600?" · context truncated to fit the model prompt":""));
+          setRepoMessage("Loaded "+files.length+" file(s) · "+(payload.totalChars??0)+" source characters"+(payload.truncated||joined.length>3600?" · context truncated to fit the model prompt":""));
         }catch(reason){setRepoMessage(reason instanceof Error?reason.message:"Repository load failed.");}
         finally{setLoadingRepo(false);}
       }} disabled={loadingRepo} className="opclax-agent-load-button">{loadingRepo?"LOADING REPOSITORY…":"LOAD SELECTED FILES FROM GITHUB ↗"}</button><small>Requires a signed-in Preview session. Public repositories work without a token; private repositories require the server-side GITHUB_TOKEN secret.</small></div>
       {repoMessage&&<p className="opclax-agent-repo-message" role="status">{repoMessage}</p>}
+      {loadedFiles.length>0&&<div className="opclax-workspace">
+        <div className="opclax-file-tree"><div className="opclax-workspace-head">REPOSITORY FILES <span>{loadedFiles.length} SELECTED</span></div>
+          {loadedFiles.map(file=><button type="button" key={file.path} className={activeFile===file.path?"active":""} onClick={()=>setActiveFile(file.path)}>{file.path}{file.truncated&&<i>TRUNCATED</i>}</button>)}
+        </div>
+        <div className="opclax-file-viewer"><div className="opclax-workspace-head">SOURCE VIEW <span>{activeFile||"NO FILE SELECTED"}</span></div>
+          <pre>{loadedFiles.find(file=>file.path===activeFile)?.content??"Select a file to inspect its loaded source."}</pre>
+        </div>
+      </div>}
       <label className="ai-field-label">ENGINEERING OBJECTIVE<input value={goal} onChange={event=>setGoal(event.target.value)} maxLength={900} placeholder="What should be analyzed, changed or verified?" required /></label>
       <label className="ai-field-label">SOURCE FILES / DIFF / LOGS<textarea value={source} onChange={event=>setSource(event.target.value)} rows={11} maxLength={3600} placeholder="Paste the relevant source code, proposed diff, failing tests or build logs…" required /></label>
       <div className="opclax-form-foot"><span>CONTEXT MAX 3,600 CHARS · READ / PROPOSE ONLY</span><button className="ai-run-button" type="submit" disabled={busy||source.trim().length<10||goal.trim().length<5}>{busy?"AGENT WORKING…":"RUN CODE AGENT →"}</button></div>
     </form>
     {error&&<div className="opclax-error" role="alert">{error}</div>}
-    {output&&<div className="ai-output"><div><span>AGENT OUTPUT · {output.provider??"OPCLAX"} / {output.model??"MODEL"}</span><div className="opclax-output-actions">{output.fallbackFrom&&<small>FALLBACK FROM {output.fallbackFrom}</small>}<button type="button" onClick={async()=>{try{await navigator.clipboard.writeText(output.output);setCopyMessage("Output copied.");}catch{setCopyMessage("Clipboard unavailable in this browser.");}}}>COPY OUTPUT</button></div></div><pre>{output.output}</pre>{copyMessage&&<small className="opclax-copy-status" role="status">{copyMessage}</small>}</div>}
+    {output&&<div className="ai-output"><div><span>AGENT OUTPUT · {output.provider??"OPCLAX"} / {output.model??"MODEL"}</span><div className="opclax-output-actions">{output.fallbackFrom&&<small>FALLBACK FROM {output.fallbackFrom}</small>}<button type="button" onClick={async()=>{try{await navigator.clipboard.writeText(output.output);setCopyMessage("Output copied.");}catch{setCopyMessage("Clipboard unavailable in this browser.");}}}>COPY OUTPUT</button>{output.workflow==="patch"&&<button type="button" onClick={async()=>{try{await navigator.clipboard.writeText(output.output);setPatchReviewed(true);setCopyMessage("Patch copied for manual review. No repository files were changed.");}catch{setCopyMessage("Clipboard unavailable in this browser.");}}}>COPY PATCH FOR REVIEW</button>}</div></div><pre className={output.workflow==="patch"?"opclax-diff-viewer":""}>{output.output}</pre>{output.workflow==="patch"&&<div className="opclax-approval-gate"><span>{patchReviewed?"PATCH COPIED · MANUAL REVIEW REQUIRED":"PATCH NOT APPLIED · REVIEW BEFORE USE"}</span><small>This is a review checkpoint only. It does not apply a diff, modify a file or create a commit.</small></div>}{copyMessage&&<small className="opclax-copy-status" role="status">{copyMessage}</small>}</div>}
     <div className="opclax-agent-safety"><b>SAFE CHANGE POLICY</b><p>Code Agent reads only the explicitly selected files through the authenticated server route. Private repositories require a server-side GITHUB_TOKEN. It does not execute generated code, write commits, push branches, open pull requests or deploy. Review every proposed change, run project checks and explicitly approve any future write-enabled workflow.</p></div>
   </section>;
 }
