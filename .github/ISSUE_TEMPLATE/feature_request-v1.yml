@@ -1,0 +1,30 @@
+name: Đề xuất tính năng (Feature Request)
+description: Đề xuất tính năng mới cho OKK Portal hoặc API
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: workstream
+    attributes:
+      label: Phân hệ liên quan
+      options:
+        - Auth & Developer Identity
+        - API Keys & Security / Rate Limit
+        - Documentation Engine & OpenAPI
+        - ReplitLM / AI Assistant
+        - Infrastructure & CI/CD
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Vấn đề cần giải quyết & Giải pháp đề xuất
+    validations:
+      required: true
+  - type: checkboxes
+    id: impact
+    attributes:
+      label: Ảnh hưởng kỹ thuật dự kiến
+      options:
+        - label: Cần sửa đổi schema Cloudflare D1 (thêm migration)
+        - label: Cần thêm biến môi trường / Worker Secret mới
+        - label: Thay đổi API contract trong openapi/okk.v1.yaml
