@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { apiError, rateLimitRequest, sameOrigin } from "@/lib/security";
+import { apiError, getSession, rateLimitRequest, sameOrigin } from "@/lib/security";
 import { executeUnifiedAI, gatewayStatus } from "@/lib/ai/remote";
 
 export const runtime = "nodejs";
@@ -17,6 +17,7 @@ export async function GET() { return NextResponse.json(gatewayStatus()); }
 
 export async function POST(request: Request) {
   if (!await sameOrigin(request)) return apiError("Cross-origin request rejected.", 403);
+  if (!await getSession()) return apiError("Sign in to run billable remote AI requests. Preview viewing remains public.", 401);
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return apiError("Enter a prompt between 3 and 6,000 characters.", 400);
   try {
