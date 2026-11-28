@@ -35,4 +35,23 @@ export const builtInDocs = [
     category: { name: "Support", slug: "support" },
     content: "# Ask OKK support assistant\n\nAsk OKK is available on the docs index and article pages. It searches published docs and returns relevant source links.\n\n## Grounding and safety\n- Search results use published documentation only.\n- Source links let readers verify the answer.\n- The assistant does not guess unpublished features, account state or live deployment status.\n- The endpoint enforces same-origin requests and a limit of eight questions per minute.\n\n## Model mode\nThe current Ask OKK implementation is retrieval-only: it searches published and reviewed built-in docs and returns matching summaries plus source links. Do not connect the ReplitLM code-completion endpoint as a support chatbot. ReplitLM is code-completion oriented, not an instruction-tuned support model. Enable generated support answers only after selecting and evaluating an instruction-tuned model.\n\nA 503 usually means the D1 binding or rate-limit configuration is not ready. A no-results response means no published article matched."
   }
+  ,
+  {
+    id: "builtin-replitlm",
+    title: "ReplitLM inference integration",
+    slug: "replitlm-inference",
+    summary: "Connect ReplitLM through a private server-side completion endpoint and pin the model revision.",
+    version: "v1",
+    category: { name: "AI integrations", slug: "ai-integrations" },
+    content: "# ReplitLM inference integration\n\nOKK uses a private server-side inference endpoint for code completion. The gateway contract expects GET /health and POST /v1/completions with bearer authentication.\n\n## Server-side configuration\n- REPLITLM_INFERENCE_URL\n- REPLITLM_INFERENCE_TOKEN\n- INFERENCE_API_TOKEN on the inference service\n\nNever place these values in browser bundles or source control. Pin the model to an immutable revision and review custom model code before enabling trust_remote_code.\n\n## Model scope\nReplitLM replit-code-v1-3b is a 2.7B code-completion model. It is not the Ask OKK support-chat model. Keep code completion separate from user-support answers.\n\n## Zero-budget hosting\nHugging Face ZeroGPU is shared and quota-limited, not a dedicated always-on GPU. Dedicated GPU at USD 0 requires existing project hardware or an approved Community GPU Grant. Do not buy credits or upgrade hardware under the current budget cap."
+  },
+  {
+    id: "builtin-preview",
+    title: "Preview deployment and verification",
+    slug: "preview-deployment",
+    summary: "Build and verify the Cloudflare OpenNext Preview without changing Production.",
+    version: "v1",
+    category: { name: "Deployment", slug: "deployment" },
+    content: "# Preview deployment and verification\n\nOKK is a Next.js application using the OpenNext Cloudflare adapter. It includes server routes and a D1 binding, so it is not a static GitHub Pages export.\n\n## Build and local Preview\n- npm run cf:build\n- npm run cf:preview\n\nFor a remote Preview, verify the Cloudflare account, Worker name and D1 binding before deploying. Check the documentation index, article routes, Ask OKK sources, /api/health and Worker logs.\n\nDo not run a Production deployment, change DNS or apply database migrations without explicit authorization."
+  }
 ] as const;
