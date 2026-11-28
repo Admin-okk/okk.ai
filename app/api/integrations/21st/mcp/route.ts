@@ -9,30 +9,62 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 const MAX_BODY_BYTES = 64 * 1024;
 
-export async function GET() {
+async function authorize(request: Request, scope: string) {
+  if (!await sameOrigin(request)) return { error: apiError("Cross-origin request rejected", 403) } as const;
   const session = await getSession();
-  if (!session) return apiError("Authentication required", 401);
-  const configured = Boolean(process.env.TWENTY_FIRST_API_KEY);
-  return NextResponse.json({
-    provider: "21st-mcp",
-    endpoint: TWENTY_FIRST_MCP_ENDPOINT,
-    configured,
-    authenticated: true,
-    transport: "streamable-http",
-    supportedMethods: [...MCP_ALLOWED_METHODS],
-    approvalRequiredForToolCalls: true,
-    status: configured ? "ready-to-connect" : "awaiting-server-secret"
-  });
+  if (!session) return { error: apiError("Authentication required", 401) } as const;
+  const throttle = await rateLimitRequest(request, scope, 30);
+  if (!throttle.allowed) return { error: apiError("21st MCP rate limit exceeded", 429) } as const;
+  const apiKey = process.env.TWENTY_FIRST_API_KEY;
+  if (!apiKey) return { error: apiError("21st MCP is not configured. Add TWENTY_FIRST_API_KEY as an encrypted server-side secret.", 503) } as const;
+  return { session, apiKey } as const;
+}
+
+function upstreamHeaders(request: Request, apiKey: string, accept = "application/json, text/event-stream") {
+  const headers = new Headers({ accept, "x-api-key": apiKey });
+  const contentType = request.headers.get("content-type");
+  if (contentType) headers.set("content-type", contentType);
+  for (const name of ["mcp-protocol-version", "mcp-session-id", "last-event-id"]) {
+    const value = request.headers.get(name);
+    if (value) headers.set(name, value);
+  }
+  return headers;
+}
+
+function relay(upstream: Response) {
+  const headers = new Headers();
+  for (const name of ["content-type", "mcp-session-id", "mcp-protocol-version", "www-authenticate"]) {
+    const value = upstream.headers.get(name);
+    if (value) headers.set(name, value);
+  }
+  headers.set("cache-control", "no-store");
+  headers.set("x-content-type-options", "nosniff");
+  return new Response(upstream.body, { status: upstream.status, headers });
+}
+
+export async function GET(request: Request) {
+  const auth = await authorize(request, "integration-21st-mcp-stream");
+  if ("error" in auth) return auth.error;
+  if (!request.headers.get("accept")?.includes("text/event-stream")) {
+    return apiError("MCP GET transport requires Accept: text/event-stream", 406);
+  }
+  try {
+    const upstream = await fetch(TWENTY_FIRST_MCP_ENDPOINT, {
+      method: "GET",
+      headers: upstreamHeaders(request, auth.apiKey, "text/event-stream"),
+      signal: AbortSignal.timeout(20_000)
+    });
+    await audit(auth.session.id, "integration.21st_mcp.stream", "integration", "21st-mcp", { upstreamStatus: upstream.status });
+    return relay(upstream);
+  } catch {
+    await audit(auth.session.id, "integration.21st_mcp.unavailable", "integration", "21st-mcp", { transport: "GET" });
+    return apiError("21st MCP event stream is unavailable or timed out", 502);
+  }
 }
 
 export async function POST(request: Request) {
-  if (!await sameOrigin(request)) return apiError("Cross-origin request rejected", 403);
-  const session = await getSession();
-  if (!session) return apiError("Authentication required", 401);
-  const throttle = await rateLimitRequest(request, "integration-21st-mcp", 30);
-  if (!throttle.allowed) return apiError("21st MCP rate limit exceeded", 429);
-  const apiKey = process.env.TWENTY_FIRST_API_KEY;
-  if (!apiKey) return apiError("21st MCP is not configured. Add TWENTY_FIRST_API_KEY as an encrypted server-side secret.", 503);
+  const auth = await authorize(request, "integration-21st-mcp");
+  if ("error" in auth) return auth.error;
 
   const declaredLength = Number(request.headers.get("content-length") || 0);
   if (declaredLength > MAX_BODY_BYTES) return apiError("MCP request exceeds the 64 KB limit", 413);
@@ -48,40 +80,42 @@ export async function POST(request: Request) {
     return apiError("This tool may generate, modify or publish content. Retry only after explicit user approval with x-okk-tool-approval: confirmed.", 428);
   }
 
-  const headers = new Headers({
-    "content-type": "application/json",
-    "accept": request.headers.get("accept")?.includes("text/event-stream")
-      ? "application/json, text/event-stream" : "application/json, text/event-stream",
-    "x-api-key": apiKey
-  });
-  for (const name of ["mcp-protocol-version", "mcp-session-id", "last-event-id"]) {
-    const value = request.headers.get(name);
-    if (value) headers.set(name, value);
-  }
-
   let upstream: Response;
   try {
     upstream = await fetch(TWENTY_FIRST_MCP_ENDPOINT, {
-      method: "POST", headers, body: raw, signal: AbortSignal.timeout(20_000)
+      method: "POST",
+      headers: upstreamHeaders(request, auth.apiKey),
+      body: raw,
+      signal: AbortSignal.timeout(20_000)
     });
   } catch {
-    await audit(session.id, "integration.21st_mcp.unavailable", "integration", "21st-mcp", { method: payload.method });
+    await audit(auth.session.id, "integration.21st_mcp.unavailable", "integration", "21st-mcp", { method: payload.method });
     return apiError("21st MCP upstream is unavailable or timed out", 502);
   }
 
-  await audit(session.id, "integration.21st_mcp.request", "integration", "21st-mcp", {
+  await audit(auth.session.id, "integration.21st_mcp.request", "integration", "21st-mcp", {
     method: payload.method,
     tool: payload.method === "tools/call" && payload.params && typeof payload.params === "object"
       ? String((payload.params as { name?: unknown }).name || "unknown").slice(0, 80) : undefined,
     upstreamStatus: upstream.status
   });
+  return relay(upstream);
+}
 
-  const responseHeaders = new Headers();
-  for (const name of ["content-type", "cache-control", "mcp-session-id", "mcp-protocol-version", "www-authenticate"]) {
-    const value = upstream.headers.get(name);
-    if (value) responseHeaders.set(name, value);
+export async function DELETE(request: Request) {
+  const auth = await authorize(request, "integration-21st-mcp-session");
+  if ("error" in auth) return auth.error;
+  const sessionId = request.headers.get("mcp-session-id");
+  if (!sessionId) return apiError("MCP-Session-Id header is required to terminate a session", 400);
+  try {
+    const upstream = await fetch(TWENTY_FIRST_MCP_ENDPOINT, {
+      method: "DELETE",
+      headers: upstreamHeaders(request, auth.apiKey, "application/json"),
+      signal: AbortSignal.timeout(20_000)
+    });
+    await audit(auth.session.id, "integration.21st_mcp.session_terminated", "integration", "21st-mcp", { upstreamStatus: upstream.status });
+    return relay(upstream);
+  } catch {
+    return apiError("21st MCP session termination failed", 502);
   }
-  responseHeaders.set("cache-control", "no-store");
-  responseHeaders.set("x-content-type-options", "nosniff");
-  return new Response(upstream.body, { status: upstream.status, headers: responseHeaders });
 }
