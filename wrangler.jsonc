@@ -1,0 +1,38 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "okk-preview",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-11-28",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "workers_dev": true,
+  "preview_urls": true,
+  "observability": { "enabled": true },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "okk-preview",
+      "database_id": "17793b30-12c9-4cea-b61c-1840536205be",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "env": {
+    "preview": {
+      "name": "okk-preview-preview",
+      "workers_dev": true,
+      "preview_urls": true,
+      "observability": { "enabled": true },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "okk-preview",
+          "database_id": "17793b30-12c9-4cea-b61c-1840536205be",
+          "migrations_dir": "migrations"
+        }
+      ]
+    }
+  }
+}

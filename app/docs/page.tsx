@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { db } from "@/lib/db";
+import { getDb } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
@@ -7,7 +7,7 @@ export default async function DocsPage() {
   let docs: { id: string; title: string; slug: string; summary: string; version: string; category: { name: string } }[] = [];
   let unavailable = false;
   try {
-    docs = await db.docPage.findMany({
+    docs = await getDb().docPage.findMany({
       where: { status: "PUBLISHED" },
       select: { id: true, title: true, slug: true, summary: true, version: true, category: { select: { name: true } } },
       orderBy: [{ category: { sortOrder: "asc" } }, { title: "asc" }]
