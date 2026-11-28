@@ -21,6 +21,7 @@
   ],
   "previews": {
     "observability": { "enabled": true },
+    "vars": { "APP_ORIGIN": "https://feat-okk-preview-isolated-20261128-okk.huynhthuongg2505-f9b.workers.dev" },
     "d1_databases": [
       {
         "binding": "DB",
