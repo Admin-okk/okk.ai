@@ -45,11 +45,14 @@ const angles = ["Front","Orbit","Side"];
 const snippets = (item: MotionItem) => `/* OKK Motion Lab / ${item.title} */\n${item.code}\n\n/* Respect reduced motion */\n@media (prefers-reduced-motion: reduce) {\n  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }\n}`;
 
 function DemoVisual({kind, angle="Front", intensity=65}:{kind:string;angle?:string;intensity?:number}) {
+  const isWebGL = kind === "Real-time 3D rendering";
   return <div className={`ml-visual ml-${kind.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")} ml-angle-${angle.toLowerCase()}`} style={{"--power":intensity/100} as CSSProperties} aria-hidden="true">
-    <div className="ml-grid" /><div className="ml-orbit ml-orbit-a" /><div className="ml-orbit ml-orbit-b" />
-    <div className="ml-object"><i /><b /><span /><em /></div>
-    <div className="ml-scan" /><div className="ml-spark ml-spark-a" /><div className="ml-spark ml-spark-b" />
-    <div className="ml-visual-label">{kind === "Real-time 3D rendering" ? "WEBGL / GPU SCENE" : `LIVE MOTION / ${kind.toUpperCase()}` }</div>
+    {isWebGL ? <WebGLScene angle={angle} intensity={intensity}/> : <>
+      <div className="ml-grid" /><div className="ml-orbit ml-orbit-a" /><div className="ml-orbit ml-orbit-b" />
+      <div className="ml-object"><i /><b /><span /><em /></div>
+      <div className="ml-scan" /><div className="ml-spark ml-spark-a" /><div className="ml-spark ml-spark-b" />
+    </>}
+    <div className="ml-visual-label">{isWebGL ? "WEBGL / GPU SCENE" : `LIVE MOTION / ${kind.toUpperCase()}`}</div>
   </div>;
 }
 
