@@ -1,0 +1,127 @@
+import { AIProviderError } from "./types";
+
+export type GatewayProvider = "openai" | "claude" | "codex";
+export type GatewayTask = "chat" | "code" | "reasoning" | "writing";
+export type GatewayEnv = {
+  OPCLAX_AI_ENABLED?: string;
+  OPENAI_API_KEY?: string;
+  ANTHROPIC_API_KEY?: string;
+  OPENAI_MODEL?: string;
+  ANTHROPIC_MODEL?: string;
+  OPENAI_CODEX_MODEL?: string;
+  ANTHROPIC_VERSION?: string;
+};
+export type GatewayResult = { provider: GatewayProvider | "fusion"; model: string; output: string; fallbackFrom?: GatewayProvider };
+type GatewayOptions = { env?: GatewayEnv; fetcher?: typeof fetch };
+
+const DEFAULT_MODELS = { openai: "gpt-6.2-sol", claude: "claude-opus-5-5", codex: "gpt-5.3-codex" } as const;
+
+function readGatewayEnv(): GatewayEnv {
+  return {
+    OPCLAX_AI_ENABLED: process.env.OPCLAX_AI_ENABLED,
+    OPENAI_API_KEY: process.env.OPENAI_API_KEY,
+    ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY,
+    OPENAI_MODEL: process.env.OPENAI_MODEL,
+    ANTHROPIC_MODEL: process.env.ANTHROPIC_MODEL,
+    OPENAI_CODEX_MODEL: process.env.OPENAI_CODEX_MODEL,
+    ANTHROPIC_VERSION: process.env.ANTHROPIC_VERSION
+  };
+}
+
+export function gatewayStatus(config?: GatewayEnv) {
+  const env = config ?? readGatewayEnv();
+  const openaiConfigured = Boolean(env.OPENAI_API_KEY);
+  const claudeConfigured = Boolean(env.ANTHROPIC_API_KEY);
+  return {
+    enabled: env.OPCLAX_AI_ENABLED === "true",
+    providers: [
+      { id: "openai", name: "OpenAI", configured: openaiConfigured, model: env.OPENAI_MODEL || DEFAULT_MODELS.openai },
+      { id: "claude", name: "Claude", configured: claudeConfigured, model: env.ANTHROPIC_MODEL || DEFAULT_MODELS.claude },
+      { id: "codex", name: "Codex", configured: openaiConfigured, model: env.OPENAI_CODEX_MODEL || DEFAULT_MODELS.codex, sharedCredential: "OPENAI_API_KEY" }
+    ]
+  };
+}
+
+class RemoteProviderError extends AIProviderError {
+  readonly httpStatus?: number;
+  constructor(message: string, providerId: GatewayProvider, httpStatus?: number) {
+    super(message, { code: "REMOTE_PROVIDER_ERROR", providerId, retryable: httpStatus === undefined || httpStatus === 408 || httpStatus === 429 || httpStatus >= 500 });
+    this.httpStatus = httpStatus;
+  }
+}
+
+function extractOpenAIText(payload: unknown): string {
+  if (!payload || typeof payload !== "object") return "";
+  const value = payload as { output_text?: unknown; output?: Array<{ content?: Array<{ type?: string; text?: string }> }> };
+  if (typeof value.output_text === "string") return value.output_text.trim();
+  return (value.output ?? []).flatMap((item) => item.content ?? [])
+    .filter((part) => part.type === "output_text" && typeof part.text === "string")
+    .map((part) => part.text).join("\n").trim();
+}
+
+async function callRemote(provider: GatewayProvider, prompt: string, system: string | undefined, env: GatewayEnv, fetcher: typeof fetch): Promise<GatewayResult> {
+  const isClaude = provider === "claude";
+  const apiKey = isClaude ? env.ANTHROPIC_API_KEY : env.OPENAI_API_KEY;
+  if (!apiKey) throw new RemoteProviderError(provider + " is not configured on this Preview.", provider);
+  const model = provider === "claude" ? env.ANTHROPIC_MODEL || DEFAULT_MODELS.claude
+    : provider === "codex" ? env.OPENAI_CODEX_MODEL || DEFAULT_MODELS.codex
+      : env.OPENAI_MODEL || DEFAULT_MODELS.openai;
+
+  let response: Response;
+  try {
+    response = await fetcher(isClaude ? "https://api.anthropic.com/v1/messages" : "https://api.openai.com/v1/responses",
+      isClaude ? {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-api-key": apiKey, "anthropic-version": env.ANTHROPIC_VERSION || "2026-10-21" },
+        body: JSON.stringify({ model, max_tokens: 1536, ...(system ? { system } : {}), messages: [{ role: "user", content: prompt }] })
+      } : {
+        method: "POST",
+        headers: { "content-type": "application/json", authorization: "Bearer " + apiKey },
+        body: JSON.stringify({ model, input: system ? [{ role: "system", content: system }, { role: "user", content: prompt }] : prompt, max_output_tokens: 1536, store: false })
+      });
+  } catch {
+    throw new RemoteProviderError(provider + " could not be reached.", provider);
+  }
+
+  if (!response.ok) {
+    const retryableStatus = response.status === 408 || response.status === 429 || response.status >= 500;
+    throw new RemoteProviderError(provider + " request failed (" + response.status + ")" + (retryableStatus ? "; controlled fallback may continue" : "") + ".", provider, response.status);
+  }
+
+  const payload = await response.json().catch(() => null) as { content?: Array<{ type?: string; text?: string }> } | null;
+  const output = isClaude
+    ? (payload?.content ?? []).filter((part) => part.type === "text").map((part) => part.text ?? "").join("\n").trim()
+    : extractOpenAIText(payload);
+  if (!output) throw new RemoteProviderError(provider + " returned an empty text response.", provider);
+  return { provider, model, output };
+}
+
+export async function executeUnifiedAI(input: { provider: "auto" | "fusion" | GatewayProvider; task: GatewayTask; prompt: string; system?: string }, options: GatewayOptions = {}): Promise<GatewayResult> {
+  const env = options.env ?? readGatewayEnv();
+  const fetcher = options.fetcher ?? fetch;
+  if (env.OPCLAX_AI_ENABLED !== "true") throw new RemoteProviderError("The OPCLAX.AI remote gateway is disabled for this Preview.", input.provider === "claude" ? "claude" : "openai");
+  if (input.provider === "fusion") {
+    const fusionProviders: GatewayProvider[] = ["openai", "claude", "codex"];
+    const missing = fusionProviders.filter((provider) => provider === "claude" ? !env.ANTHROPIC_API_KEY : !env.OPENAI_API_KEY);
+    if (missing.length) throw new RemoteProviderError("Fusion needs all three model profiles configured: " + missing.join(", ") + ".", missing[0]);
+    const results = await Promise.all(fusionProviders.map((provider) => callRemote(provider, input.prompt, input.system, env, fetcher)));
+    const output = results.map((item) => "### " + item.provider.toUpperCase() + " / " + item.model + "\\n\\n" + item.output).join("\\n\\n---\\n\\n");
+    return { provider: "fusion", model: "OPCLAX-FUSION / 3-MODEL PANEL", output };
+  }
+  const order: GatewayProvider[] = input.provider === "auto" ? input.task === "code" ? ["codex", "openai", "claude"] : ["openai", "claude"] : [input.provider];
+  const available = order.filter((provider) => provider === "claude" ? Boolean(env.ANTHROPIC_API_KEY) : Boolean(env.OPENAI_API_KEY));
+  if (!available.length) throw new RemoteProviderError("No remote provider is configured. Add the required Cloudflare Worker secrets first.", order[0]);
+  let lastError: unknown, fallbackFrom: GatewayProvider | undefined;
+  for (const provider of available) {
+    try {
+      const result = await callRemote(provider, input.prompt, input.system, env, fetcher);
+      return { ...result, ...(fallbackFrom ? { fallbackFrom } : {}) };
+    } catch (error) {
+      lastError = error;
+      const retryable = error instanceof AIProviderError && error.retryable;
+      if (!retryable || provider === available[available.length - 1]) throw error;
+      fallbackFrom = provider;
+    }
+  }
+  throw lastError instanceof Error ? lastError : new Error("No remote AI provider completed the request.");
+}
