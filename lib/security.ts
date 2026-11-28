@@ -1,5 +1,5 @@
-import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
-import { cookies, headers } from "next/headers";
+import { createHmac, randomBytes } from "node:crypto";
+import { cookies } from "next/headers";
 import { SignJWT, jwtVerify } from "jose";
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
@@ -15,18 +15,11 @@ function authKey() {
 
 export async function createSession(user: { id: string; email: string; role: string }) {
   const token = await new SignJWT({ email: user.email, role: user.role })
-    .setProtectedHeader({ alg: "HS256" })
-    .setSubject(user.id)
-    .setIssuedAt()
-    .setExpirationTime(`${SESSION_SECONDS}s`)
-    .sign(authKey());
-  const store = await cookies();
-  store.set(COOKIE_NAME, token, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    path: "/",
-    maxAge: SESSION_SECONDS
+    .setProtectedHeader({ alg: "HS256" }).setSubject(user.id).setIssuedAt()
+    .setExpirationTime(`${SESSION_SECONDS}s`).sign(authKey());
+  (await cookies()).set(COOKIE_NAME, token, {
+    httpOnly: true, secure: process.env.NODE_ENV === "production",
+    sameSite: "lax", path: "/", maxAge: SESSION_SECONDS
   });
 }
 
@@ -37,9 +30,7 @@ export async function getSession() {
     const { payload } = await jwtVerify(token, authKey());
     if (!payload.sub) return null;
     return { id: payload.sub, email: String(payload.email ?? ""), role: String(payload.role ?? "DEVELOPER") };
-  } catch {
-    return null;
-  }
+  } catch { return null; }
 }
 
 export async function requireUser() {
@@ -52,8 +43,7 @@ export async function sameOrigin(request: Request) {
   const origin = request.headers.get("origin");
   if (!origin) return true;
   const configured = process.env.APP_ORIGIN;
-  const requestUrl = new URL(request.url);
-  const expected = configured ? new URL(configured).origin : requestUrl.origin;
+  const expected = configured ? new URL(configured).origin : new URL(request.url).origin;
   return origin === expected;
 }
 
@@ -72,18 +62,11 @@ export function hashApiKey(raw: string) {
   return createHmac("sha256", pepper).update(raw).digest("hex");
 }
 
-export function safeEqual(a: string, b: string) {
-  const left = Buffer.from(a, "hex");
-  const right = Buffer.from(b, "hex");
-  return left.length === right.length && timingSafeEqual(left, right);
-}
-
 export async function getApiKey(request: Request) {
   const auth = request.headers.get("authorization") ?? "";
   const match = /^Bearer (okk_live_[A-Za-z0-9_-]{32,})$/.exec(auth);
   if (!match) return null;
-  const keyHash = hashApiKey(match[1]);
-  const key = await db.apiKey.findUnique({ where: { keyHash } });
+  const key = await db.apiKey.findUnique({ where: { keyHash: hashApiKey(match[1]) } });
   if (!key || key.revokedAt || (key.expiresAt && key.expiresAt <= new Date())) return null;
   return key;
 }
@@ -98,6 +81,13 @@ export async function rateLimit(bucketKey: string, limit: number) {
   return { allowed: bucket.count <= limit, remaining: Math.max(0, limit - bucket.count), resetAt: new Date(windowStart.getTime() + 60_000) };
 }
 
+export async function rateLimitRequest(request: Request, scope: string, limit: number) {
+  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    request.headers.get("x-real-ip") || "unknown";
+  const fingerprint = createHmac("sha256", authKey()).update(ip).digest("hex").slice(0, 32);
+  return rateLimit(`${scope}:${fingerprint}`, limit);
+}
+
 export async function audit(actorId: string | null, action: string, targetType: string, targetId?: string, metadata: Record<string, unknown> = {}) {
   await db.auditEvent.create({
     data: { actorId, action, targetType, targetId, metadata: JSON.parse(JSON.stringify(metadata)) }
@@ -105,8 +95,7 @@ export async function audit(actorId: string | null, action: string, targetType: 
 }
 
 export async function requestId() {
-  const h = await headers();
-  return h.get("x-request-id") ?? `req_${randomBytes(12).toString("hex")}`;
+  return `req_${randomBytes(12).toString("hex")}`;
 }
 
 export async function clearSession() {
