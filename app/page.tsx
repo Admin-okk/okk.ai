@@ -22,6 +22,12 @@ const boundaries = [
   ["RELEASE", "Preview-first policy", "The repository keeps production claims behind CI, runtime, migration and security review."]
 ];
 
+const principles = [
+  ["01", "Open by design", "Build in the open, document decisions and make the platform easier to inspect."],
+  ["02", "Useful documentation", "Turn complex APIs and workflows into clear, searchable developer knowledge."],
+  ["03", "Community-powered", "Welcome contributors, educators and builders across languages and experience levels."]
+];
+
 export default function Home() {
   return (
     <main className="shell home-shell landing-page">
