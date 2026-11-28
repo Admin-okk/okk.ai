@@ -1,0 +1,6 @@
+accelerate==0.20.3
+einops==0.6.1
+fastapi==0.115.6
+sentencepiece==0.1.99
+transformers==4.28.1
+uvicorn[standard]==0.34.0
