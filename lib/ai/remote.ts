@@ -16,7 +16,20 @@ type GatewayOptions = { env?: GatewayEnv; fetcher?: typeof fetch };
 
 const DEFAULT_MODELS = { openai: "gpt-6.2-sol", claude: "claude-opus-5-5", codex: "gpt-5.3-codex" } as const;
 
-export function gatewayStatus(env: GatewayEnv = process.env) {
+function readGatewayEnv(): GatewayEnv {
+  return {
+    OPCLAX_AI_ENABLED: process.env.OPCLAX_AI_ENABLED,
+    OPENAI_API_KEY: process.env.OPENAI_API_KEY,
+    ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY,
+    OPENAI_MODEL: process.env.OPENAI_MODEL,
+    ANTHROPIC_MODEL: process.env.ANTHROPIC_MODEL,
+    OPENAI_CODEX_MODEL: process.env.OPENAI_CODEX_MODEL,
+    ANTHROPIC_VERSION: process.env.ANTHROPIC_VERSION
+  };
+}
+
+export function gatewayStatus(config?: GatewayEnv) {
+  const env = config ?? readGatewayEnv();
   const openaiConfigured = Boolean(env.OPENAI_API_KEY);
   const claudeConfigured = Boolean(env.ANTHROPIC_API_KEY);
   return {
@@ -84,7 +97,7 @@ async function callRemote(provider: GatewayProvider, prompt: string, system: str
 }
 
 export async function executeUnifiedAI(input: { provider: "auto" | GatewayProvider; task: GatewayTask; prompt: string; system?: string }, options: GatewayOptions = {}): Promise<GatewayResult> {
-  const env = options.env ?? process.env;
+  const env = options.env ?? readGatewayEnv();
   const fetcher = options.fetcher ?? fetch;
   if (env.OPCLAX_AI_ENABLED !== "true") throw new RemoteProviderError("The OPCLAX.AI remote gateway is disabled for this Preview.", input.provider === "claude" ? "claude" : "openai");
   const order: GatewayProvider[] = input.provider === "auto" ? input.task === "code" ? ["codex", "openai", "claude"] : ["openai", "claude"] : [input.provider];
