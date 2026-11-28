@@ -67,7 +67,6 @@ export default function ReplitLMPage() {
   }
 
   return <main className="shell rlm-page">
-    <header className="topbar"><Link className="wordmark" href="/">OKK<span> / AI LAB / REPLITLM</span></Link><nav><Link href="/docs">Docs</Link><Link href="/integrations/21st-labs">21st Labs</Link><Link href="/community">Community</Link><Link href="/">Home</Link></nav></header>
 
     <section className="rlm-hero">
       <div className="rlm-hero-copy">

@@ -54,3 +54,10 @@
 .ml-claymorphic-motion .ml-object{background:#9cbd80;border:0;border-radius:28px;box-shadow:inset 8px 8px 18px #ffffff55,10px 15px 24px #0009}
 .ml-stop-motion .ml-object{animation:ml-float .9s steps(5,end) infinite}
 @media(prefers-reduced-motion:reduce){.ml-animated-web-background,.ml-dynamic-gradients,.ml-ambient-background-motion,.ml-loading-indicators .ml-object{animation:none!important}}
+
+/* Real-time WebGL scene: GPU geometry, camera angles and reduced-motion support */
+.ml-webgl-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;touch-action:pan-y}
+.ml-real-time-3d-rendering .ml-scan{z-index:2;pointer-events:none;opacity:.45}
+.ml-real-time-3d-rendering .ml-spark{z-index:3;pointer-events:none;opacity:.7}
+.ml-real-time-3d-rendering .ml-visual-label{z-index:4}
+@media(prefers-reduced-motion:reduce){.ml-webgl-canvas{animation:none!important}}

@@ -23,17 +23,6 @@ const principles = [
 
 export default function Home() {
   return <main className="shell home-shell">
-    <header className="topbar home-topbar">
-      <Link className="wordmark" href="/" aria-label="OKK home">OKK<span> / DEVELOPER PLATFORM</span></Link>
-      <nav aria-label="Main navigation">
-        <Link href="/docs">Docs</Link>
-        <Link href="/community">Community</Link>
-        <Link href="/dashboard">Dashboard</Link>
-        <Link href="/support">Support</Link>
-        <a href="https://github.com/zskbot/okk" target="_blank" rel="noreferrer">GitHub ↗</a>
-      </nav>
-      <Link className="topbar-cta" href="/dashboard">Open console <span>↗</span></Link>
-    </header>
 
     <section className="home-hero">
       <div className="home-hero-copy">

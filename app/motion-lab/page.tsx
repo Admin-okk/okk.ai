@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { useMemo, useState, type CSSProperties } from "react";
 import "./motion-lab.css";
+import { WebGLScene } from "../../components/motion-lab/webgl-scene";
 
 type MotionItem = { id: string; title: string; group: string; description: string; tech: string; angle: string; code: string };
 const effects: MotionItem[] = [
-  {id:"01",title:"Real-time 3D rendering",group:"3D & spatial",description:"A layered object with depth, lighting and pointer-responsive perspective. The lightweight showcase uses CSS 3D transforms; a WebGL scene can be mounted when a real model is available.",tech:"CSS 3D · WebGL-ready",angle:"Depth, parallax and spatial product views",code:"transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));"},
+  {id:"01",title:"Real-time 3D rendering",group:"3D & spatial",description:"A GPU-rendered torus scene with real 3D geometry, depth testing, animated rotation and selectable camera perspectives.",tech:"WebGL · GPU geometry · GLSL",angle:"Real-time orbit, front and side camera views",code:"gl.drawArrays(gl.LINES, 0, geometryVertexCount);\n// Animate with requestAnimationFrame and respect reduced motion."},
   {id:"02",title:"Scrollytelling",group:"Scroll & story",description:"A narrative sequence reveals content as the reader moves through a carefully paced story.",tech:"Scroll timeline · Motion",angle:"Pinned chapters and progressive reveals",code:"whileInView={{ opacity: 1, y: 0 }}"},
   {id:"03",title:"AR / VR motion graphics",group:"3D & spatial",description:"Spatial markers, orbiting annotations and scene cues designed for immersive interfaces.",tech:"WebXR-ready · SVG",angle:"Spatial cues and guided attention",code:"<g className=\"spatial-marker\">...</g>"},
   {id:"04",title:"Expressive kinetic typography",group:"Type & identity",description:"Oversized type, staggered entrances and variable emphasis turn headlines into a visual voice.",tech:"CSS · Variable fonts",angle:"Editorial hierarchy and rhythm",code:"animation: type-reveal 700ms cubic-bezier(.2,.8,.2,1);"},
@@ -44,11 +45,14 @@ const angles = ["Front","Orbit","Side"];
 const snippets = (item: MotionItem) => `/* OKK Motion Lab / ${item.title} */\n${item.code}\n\n/* Respect reduced motion */\n@media (prefers-reduced-motion: reduce) {\n  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }\n}`;
 
 function DemoVisual({kind, angle="Front", intensity=65}:{kind:string;angle?:string;intensity?:number}) {
+  const isWebGL = kind === "Real-time 3D rendering";
   return <div className={`ml-visual ml-${kind.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")} ml-angle-${angle.toLowerCase()}`} style={{"--power":intensity/100} as CSSProperties} aria-hidden="true">
-    <div className="ml-grid" /><div className="ml-orbit ml-orbit-a" /><div className="ml-orbit ml-orbit-b" />
-    <div className="ml-object"><i /><b /><span /><em /></div>
-    <div className="ml-scan" /><div className="ml-spark ml-spark-a" /><div className="ml-spark ml-spark-b" />
-    <div className="ml-visual-label">LIVE MOTION / {kind.toUpperCase()}</div>
+    {isWebGL ? <WebGLScene angle={angle} intensity={intensity}/> : <>
+      <div className="ml-grid" /><div className="ml-orbit ml-orbit-a" /><div className="ml-orbit ml-orbit-b" />
+      <div className="ml-object"><i /><b /><span /><em /></div>
+      <div className="ml-scan" /><div className="ml-spark ml-spark-a" /><div className="ml-spark ml-spark-b" />
+    </>}
+    <div className="ml-visual-label">{isWebGL ? "WEBGL / GPU SCENE" : `LIVE MOTION / ${kind.toUpperCase()}`}</div>
   </div>;
 }
 

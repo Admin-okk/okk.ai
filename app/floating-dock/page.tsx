@@ -13,10 +13,6 @@ const capabilities = [
 
 export default function FloatingDockPage() {
   return <main className="shell okk-dock-page">
-    <header className="topbar">
-      <Link className="wordmark" href="/">OKK<span> / INTERACTIVE COMPONENTS</span></Link>
-      <nav aria-label="Component navigation"><Link href="/docs">Docs</Link><Link href="/tools">Tools</Link><Link href="/dashboard">Dashboard</Link></nav>
-    </header>
 
     <section className="page-head">
       <div className="eyebrow">NAVIGATION / MOTION INTERACTION</div>
