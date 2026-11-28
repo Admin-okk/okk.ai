@@ -21,6 +21,8 @@ export default function OPCLAXCodeAgent() {
   const [source,setSource]=useState("");
   const [route,setRoute]=useState("auto");
   const [busy,setBusy]=useState(false);
+  const [loadingRepo,setLoadingRepo]=useState(false);
+  const [repoMessage,setRepoMessage]=useState("");
   const [error,setError]=useState("");
   const [output,setOutput]=useState<{output:string;provider?:string;model?:string;fallbackFrom?:string}|null>(null);
 
@@ -61,12 +63,28 @@ export default function OPCLAXCodeAgent() {
         <label>RELEVANT FILE PATHS<input value={paths} onChange={event=>setPaths(event.target.value)} maxLength={700} placeholder="app/page.tsx, lib/engine.ts" /></label>
         <label>MODEL ROUTE<select value={route} onChange={event=>setRoute(event.target.value)}><option value="auto">AUTO · controlled fallback</option><option value="openai">OPENAI</option><option value="claude">CLAUDE</option><option value="codex">CODEX · coding profile</option><option value="fusion">OPCLAX FUSION</option></select></label>
       </div>
+      <div className="opclax-agent-load-row"><button type="button" onClick={async()=>{
+        if(loadingRepo||!isValidRepositorySlug(repository)||!branch.trim()||!paths.trim()){setRepoMessage("Enter a valid repository, branch and comma-separated file paths first.");return;}
+        const selectedPaths=paths.split(",").map(value=>value.trim()).filter(Boolean);
+        if(selectedPaths.length>8){setRepoMessage("Load up to 8 files at a time.");return;}
+        setLoadingRepo(true);setRepoMessage("");
+        try{
+          const response=await fetch("/api/ai/code-agent/repository",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({repository,ref:branch,paths:selectedPaths})});
+          const payload=await response.json() as {files?:Array<{path:string;content:string;truncated:boolean}>;error?:{message?:string};totalChars?:number;truncated?:boolean};
+          if(!response.ok)throw new Error(payload.error?.message||"Repository files could not be loaded.");
+          const joined=(payload.files??[]).map(file=>"// FILE: "+file.path+"\\n"+file.content).join("\\n\\n");
+          setSource(joined.slice(0,3600));
+          setRepoMessage("Loaded "+(payload.files?.length??0)+" file(s) · "+(payload.totalChars??0)+" source characters"+(payload.truncated||joined.length>3600?" · context truncated to fit the model prompt":""));
+        }catch(reason){setRepoMessage(reason instanceof Error?reason.message:"Repository load failed.");}
+        finally{setLoadingRepo(false);}
+      }} disabled={loadingRepo} className="opclax-agent-load-button">{loadingRepo?"LOADING REPOSITORY…":"LOAD SELECTED FILES FROM GITHUB ↗"}</button><small>Requires a signed-in Preview session. Public repositories work without a token; private repositories require the server-side GITHUB_TOKEN secret.</small></div>
+      {repoMessage&&<p className="opclax-agent-repo-message" role="status">{repoMessage}</p>}
       <label className="ai-field-label">ENGINEERING OBJECTIVE<input value={goal} onChange={event=>setGoal(event.target.value)} maxLength={900} placeholder="What should be analyzed, changed or verified?" required /></label>
       <label className="ai-field-label">SOURCE FILES / DIFF / LOGS<textarea value={source} onChange={event=>setSource(event.target.value)} rows={11} maxLength={3600} placeholder="Paste the relevant source code, proposed diff, failing tests or build logs…" required /></label>
       <div className="opclax-form-foot"><span>CONTEXT MAX 3,600 CHARS · READ / PROPOSE ONLY</span><button className="ai-run-button" type="submit" disabled={busy||source.trim().length<10||goal.trim().length<5}>{busy?"AGENT WORKING…":"RUN CODE AGENT →"}</button></div>
     </form>
     {error&&<div className="opclax-error" role="alert">{error}</div>}
     {output&&<div className="ai-output"><div><span>AGENT OUTPUT · {output.provider??"OPCLAX"} / {output.model??"MODEL"}</span>{output.fallbackFrom&&<small>FALLBACK FROM {output.fallbackFrom}</small>}</div><pre>{output.output}</pre></div>}
-    <div className="opclax-agent-safety"><b>SAFE CHANGE POLICY</b><p>Code Agent does not read private repositories automatically, execute generated code, write commits, push branches, open pull requests or deploy. Review every proposed change, run project checks and explicitly approve any future write-enabled workflow.</p></div>
+    <div className="opclax-agent-safety"><b>SAFE CHANGE POLICY</b><p>Code Agent reads only the explicitly selected files through the authenticated server route. Private repositories require a server-side GITHUB_TOKEN. It does not execute generated code, write commits, push branches, open pull requests or deploy. Review every proposed change, run project checks and explicitly approve any future write-enabled workflow.</p></div>
   </section>;
 }
