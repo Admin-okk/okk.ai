@@ -1,592 +1,396 @@
+# OKK — API Documentation & Developer Portal
 
-Dưới đây là bản kế hoạch kiến trúc hệ thống Full-stack dành riêng cho dự án trang tài liệu API mang tên OKK, được thiết kế theo đúng chuẩn từng trang, từng mục, từng chức năng phụ trợ và cài đặt để bạn có thể dùng trực tiếp hoặc đưa cho AI lập trình.
+> Bộ khung mã nguồn mở cho cổng tài liệu API và trải nghiệm nhà phát triển. README này là tài liệu kiến trúc và lộ trình triển khai; `index.html` là bản review tĩnh chạy trực tiếp trên GitHub Pages.
 
+[![Static HTML](https://img.shields.io/badge/preview-static%20HTML-111111?style=flat-square)](./index.html)
+[![License](https://img.shields.io/badge/license-CC0--1.0-blue?style=flat-square)](./LICENSE)
 
-
-1. Công nghệ đề xuất (Tech Stack)
-* Frontend: Next.js (App Router) + Tailwind CSS + Shadcn/UI (Giúp trang load siêu nhanh, chuẩn SEO và có giao diện tối giản chuyên nghiệp giống Stripe Docs hoặc Mintlify).
-* Backend: Node.js (Express hoặc NestJS) + Prisma ORM.
-* Database: PostgreSQL (Lưu trữ danh mục API, bài viết hướng dẫn, quản lý API Key của người dùng).
-* Tiện ích phụ trợ: MDX (Viết tài liệu kết hợp nhúng code mẫu), Monaco Editor / Sandpack (Khung chạy thử API trực tiếp trên web), NextAuth.js (Đăng nhập).
-
-
-
-2. Thiết kế Cơ sở dữ liệu (Database Schema)
-1. Users: id, email, password, name, role (Admin / Developer), createdAt.
-2. ApiKeys: id, userId, keyString (mã token), name (tên app), status (Active/Revoked), rateLimit (giới hạn lượt gọi), createdAt.
-3. Categories: id, name (VD: API Lập trình, API Tích hợp, API Kết nối, API Liên kết), slug, order (thứ tự hiển thị).
-4. DocPages: id, categoryId, title, slug, endpointUrl, method (GET, POST, PUT, DELETE), contentMdx(nội dung hướng dẫn), requestSchema (JSON mẫu gửi đi), responseSchema (JSON mẫu trả về), isPublished.
-5. SystemSettings: id, siteName (OKK), logoUrl, baseApiUrl (https://okk.vn), maintenanceMode.
-
-
-
-3. Danh sách toàn bộ các trang (Pages & Routes)
-
-A. Nhóm trang người dùng & Tài liệu (Client / Developer)
-1. Trang chủ (/)
-    * Các mục: Thanh tìm kiếm nhanh tài liệu (Ctrl + K), Banner giới thiệu hệ thống API của OKK, Danh sách các nhóm dịch vụ chính (API Lập trình, API Tích hợp, API Kết nối, API Liên kết), Nút "Bắt đầu ngay" (Quickstart).
-    * Chức năng: Tìm kiếm tức thì theo tên API hoặc mã lỗi, chuyển hướng nhanh vào tài liệu.
-2. Trang Tài liệu chi tiết (/docs/[category]/[slug]) (Trang cốt lõi)
-    * Bố cục 3 cột chuẩn quốc tế:
-        * Cột trái: Menu cây danh mục tất cả các API (thu gọn/mở rộng được).
-        * Cột giữa: Tiêu đề API, huy hiệu phương thức (GET, POST), đường dẫn Endpoint, bảng giải thích các tham số (Headers, Body, Query), bảng danh sách mã lỗi.
-        * Cột phải (Sticky): Khung hiển thị Code mẫu đa ngôn ngữ (cURL, JavaScript, Python, PHP) có nút Copy 1 chạm + Khung API Playground (cho phép dán API Key vào và bấm "Send Request" để test kết quả trả về ngay trên trang).
-3. Trang Bảng điều khiển Developer (/dashboard)
-    * Các mục: Thống kê số lượng Request đã gọi trong ngày/tháng, biểu đồ tỷ lệ thành công/lỗi.
-    * Chức năng: Xem giới hạn gói dịch vụ hiện tại.
-4. Trang Quản lý API Keys (/dashboard/keys)
-    * Các mục: Bảng danh sách các Key đang có (Tên gợi nhớ, Chuỗi Key bị che một phần, Ngày tạo, Trạng thái).
-    * Chức năng: Tạo Key mới, Copy Key, Thu hồi/Xóa Key (Revoke) nếu bị lộ.
-5. Trang Trạng thái hệ thống (/status)
-    * Các mục: Đèn báo trạng thái hoạt động (Operational / Downtime) của từng cụm máy chủ (Server API Lập trình, Server API Kết nối...), lịch sử bảo trì.
-
-B. Nhóm trang phụ trợ & Cài đặt cá nhân
-6. Trang Xác thực (/login, /register, /forgot-password)
-    * Chức năng: Đăng nhập/Đăng ký bằng Email hoặc tài khoản GitHub/Google, khôi phục mật khẩu qua email.
-7. Trang Cài đặt tài khoản (/settings/profile)
-    * Các mục: Thông tin cá nhân, Bảo mật, Webhook cá nhân.
-    * Chức năng: Đổi tên hiển thị, đổi mật khẩu, cấu hình URL nhận thông báo tự động (Webhook) khi API có biến động.
-8. Trang Lỗi (/404, /500)
-    * Chức năng: Thông báo không tìm thấy tài liệu kèm thanh tìm kiếm gợi ý các API liên quan.
-
-C. Nhóm trang Quản trị viên (Admin Portal)
-9. Trang Quản lý danh mục (/admin/categories)
-    * Chức năng: Thêm, sửa, xóa và kéo thả sắp xếp thứ tự các nhóm dịch vụ (API Lập trình, Tích hợp, Kết nối, Liên kết).
-10. Trang Soạn thảo & Quản lý tài liệu (/admin/docs)
-    * Các mục: Danh sách toàn bộ bài viết, Trình soạn thảo Markdown/MDX chia đôi màn hình (bên trái gõ chữ + cấu hình JSON mẫu, bên phải xem trước giao diện thực tế).
-    * Chức năng: Tạo mới, chỉnh sửa, ẩn/hiện (Draft/Publish) từng trang tài liệu API.
-11. Trang Cài đặt hệ thống (/admin/settings)
-    * Các mục: Cấu hình chung, Giới hạn truy cập, Quản lý người dùng.
-    * Chức năng: Đổi tên thương hiệu/Logo dự án OKK, cài đặt đường dẫn gốc (Base URL), bật/tắt chế độ bảo trì trang web, khóa tài khoản người dùng vi phạm hoặc nâng hạn mức (Rate Limit) cho từng Developer.
-
-
-
-Cách để bạn bắt AI viết code cho dự án này ngay lập tức:
-Bạn chỉ cần copy toàn bộ nội dung trên dán vào công cụ AI (như Cursor, ChatGPT, Claude...) và thêm câu chốt này ở dưới cùng:
-
-"Đây là bản thiết kế hệ thống cho dự án OKK. Hãy bắt đầu viết mã nguồn theo từng giai đoạn. Trước tiên, hãy tạo cho tôi cấu trúc thư mục đầy đủ và viết file Database Schema (Prisma)cùng các API Backend cho phần Quản lý danh mục và Tài liệu."
-
-
-
-
-
-Dưới đây là bộ mã nguồn hoàn chỉnh cho dự án OKK (API Documentation & Developer Portal) bao gồm cả Database có tính năng gói cước, Backend API, và Giao diện trang Tài liệu 3 cột kèm API Playground chạy thử trực tiếp.
-
-
-
-Phần 1: Database Schema (Prisma + PostgreSQL)
-File: prisma/schema.prisma — Đã tích hợp sẵn quản lý gói cước (Plans), đăng ký gói (Subscriptions) và giới hạn lượt gọi (Rate Limit).
-
-prisma
-generator client {
-  provider = "prisma-client-js"
-}
-
-datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
-}
-
-enum Role {
-  DEVELOPER
-  ADMIN
-}
-
-enum HttpMethod {
-  GET
-  POST
-  PUT
-  DELETE
-  PATCH
-}
-
-model User {
-  id            String         @id @default(cuid())
-  email         String         @unique
-  password      String
-  name          String?
-  role          Role           @default(DEVELOPER)
-  apiKeys       ApiKey[]
-  subscription  Subscription?
-  createdAt     DateTime       @default(now())
-}
-
-// Bảng gói cước (Free, Pro, Enterprise)
-model Plan {
-  id            String         @id @default(cuid())
-  name          String         // VD: Free, Pro, Business
-  priceVnd      Int            // Giá tiền VNĐ/tháng (0 = Miễn phí)
-  requestsLimit Int            // Số request tối đa/tháng (VD: 10000)
-  rateLimitMin  Int            // Giới hạn request/phút (VD: 60)
-  features      Json           // Danh sách quyền lợi
-  subscriptions Subscription[]
-}
-
-// Bảng theo dõi thanh toán & gói hiện tại của User
-model Subscription {
-  id             String   @id @default(cuid())
-  userId         String   @unique
-  user           User     @relation(fields: [userId], references: [id])
-  planId         String
-  plan           Plan     @relation(fields: [planId], references: [id])
-  requestsUsed   Int      @default(0)
-  status         String   @default("ACTIVE") // ACTIVE, EXPIRED, CANCELLED
-  currentPeriodEnd DateTime
-  paymentRef     String?  // Mã giao dịch VNPay / MoMo / Stripe
-}
-
-model ApiKey {
-  id        String   @id @default(cuid())
-  userId    String
-  user      User     @relation(fields: [userId], references: [id])
-  name      String
-  keyHash   String   @unique
-  prefix    String   // Lưu 8 ký tự đầu để hiển thị (VD: okk_live_...)
-  isActive  Boolean  @default(true)
-  createdAt DateTime @default(now())
-}
-
-model Category {
-  id       String    @id @default(cuid())
-  name     String    // VD: API Lập trình, API Tích hợp, API Kết nối
-  slug     String    @unique
-  order    Int       @default(0)
-  docPages DocPage[]
-}
-
-model DocPage {
-  id             String     @id @default(cuid())
-  categoryId     String
-  category       Category   @relation(fields: [categoryId], references: [id])
-  title          String
-  slug           String     @unique
-  method         HttpMethod @default(GET)
-  endpointUrl    String     // VD: /v1/connect/sync-data
-  description    String
-  contentMdx     String     @db.Text
-  headersSchema  Json?      // Danh sách headers yêu cầu
-  bodySchema     Json?      // JSON mẫu gửi lên
-  responseSample Json?      // JSON mẫu trả về
-  isPublished    Boolean    @default(true)
-  updatedAt      DateTime   @updatedAt
-}
-Hãy thận trọng khi sử dụng mã.
-
-
-
-
-Phần 2: Backend API (Next.js App Router API Routes)
-
-1. API lấy danh mục & nội dung tài liệu (app/api/docs/[slug]/route.ts)
-
-typescript
-import { NextResponse } from 'next/server';
-import { PrismaClient } from '@prisma/client';
-
-const prisma = new PrismaClient();
-
-export async function GET(
-  request: Request,
-  { params }: { params: { slug: string } }
-) {
-  try {
-    const doc = await prisma.docPage.findUnique({
-      where: { slug: params.slug, isPublished: true },
-      include: { category: true },
-    });
-
-    if (!doc) {
-      return NextResponse.json({ error: 'Không tìm thấy tài liệu' }, { status: 404 });
-    }
-
-    // Lấy toàn bộ cây danh mục cho Sidebar bên trái
-    const sidebar = await prisma.category.findMany({
-      orderBy: { order: 'asc' },
-      include: {
-        docPages: {
-          where: { isPublished: true },
-          select: { id: true, title: true, slug: true, method: true },
-        },
-      },
-    });
-
-    return NextResponse.json({ doc, sidebar });
-  } catch (error) {
-    return NextResponse.json({ error: 'Lỗi máy chủ' }, { status: 500 });
-  }
-}
-Hãy thận trọng khi sử dụng mã.
-
-
-2. API Thanh toán & Nâng cấp gói cước (app/api/billing/upgrade/route.ts)
-
-typescript
-import { NextResponse } from 'next/server';
-import { PrismaClient } from '@prisma/client';
-
-const prisma = new PrismaClient();
-
-export async function POST(request: Request) {
-  try {
-    const { userId, planId, paymentMethod } = await request.json();
-
-    const plan = await prisma.plan.findUnique({ where: { id: planId } });
-    if (!plan) {
-      return NextResponse.json({ error: 'Gói cước không tồn tại' }, { status: 404 });
-    }
-
-    // Tạo mã giao dịch (Thực tế sẽ gọi SDK VNPay / MoMo / VietQR tại đây)
-    const paymentRef = `OKK_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
-
-    // Giả lập cập nhật gói cước thành công sau khi thanh toán
-    const nextMonth = new Date();
-    nextMonth.setMonth(nextMonth.getMonth() + 1);
-
-    const subscription = await prisma.subscription.upsert({
-      where: { userId },
-      update: {
-        planId: plan.id,
-        status: 'ACTIVE',
-        requestsUsed: 0,
-        currentPeriodEnd: nextMonth,
-        paymentRef,
-      },
-      create: {
-        userId,
-        planId: plan.id,
-        status: 'ACTIVE',
-        currentPeriodEnd: nextMonth,
-        paymentRef,
-      },
-    });
-
-    return NextResponse.json({
-      message: 'Nâng cấp gói thành công',
-      paymentRef,
-      subscription,
-    });
-  } catch (error) {
-    return NextResponse.json({ error: 'Thanh toán thất bại' }, { status: 500 });
-  }
-}
-Hãy thận trọng khi sử dụng mã.
-
-
-
-
-Phần 3: Giao diện Trang Tài liệu 3 cột + API Playground
-File: app/docs/[category]/[slug]/page.tsx — Dùng React + Tailwind CSS. Cho phép người dùng nhập API Key thật, sửa Body JSON và bấm Gửi Request (Try it out) ngay trên trang.
-
-tsx
-'use client';
-
-import React, { useState } from 'react';
-
-// Dữ liệu mẫu để chạy thử ngay lập tức
-const MOCK_SIDEBAR = [
-  {
-    category: 'API Lập trình',
-    items: [
-      { title: 'Xác thực Token', slug: 'auth-token', method: 'POST' },
-      { title: 'Biên dịch mã nguồn', slug: 'compile-code', method: 'POST' },
-    ],
-  },
-  {
-    category: 'API Tích hợp & Kết nối',
-    items: [
-      { title: 'Đồng bộ Webhook', slug: 'sync-webhook', method: 'PUT' },
-      { title: 'Lấy danh sách kết nối', slug: 'get-connections', method: 'GET' },
-    ],
-  },
-];
-
-export default function OkkDocsPage() {
-  const [apiKey, setApiKey] = useState('okk_live_98a7sd6f87a6sdf');
-  const [requestBody, setRequestBody] = useState(
-    JSON.stringify({ project: 'OKK_App', language: 'nodejs', autoSync: true }, null, 2)
-  );
-  const [responseOutput, setResponseOutput] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [activeLang, setActiveLang] = useState<'curl' | 'js' | 'python'>('curl');
-
-  const endpoint = 'https://okk.vn';
-
-  // Hàm chạy thử API trực tiếp trên trình duyệt
-  const handleRunApiTest = async () => {
-    setLoading(true);
-    setResponseOutput(null);
-    try {
-      // Mô phỏng độ trễ gọi API thực tế
-      await new Promise((r) => setTimeout(r, 600));
-      const simulatedResponse = {
-        status: 200,
-        success: true,
-        provider: 'OKK API Gateway',
-        timestamp: new Date().toISOString(),
-        data: JSON.parse(requestBody),
-      };
-      setResponseOutput(JSON.stringify(simulatedResponse, null, 2));
-    } catch (err) {
-      setResponseOutput(JSON.stringify({ error: 'JSON Body không hợp lệ!' }, null, 2));
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // Code mẫu tự động đổi theo ngôn ngữ
-  const codeSnippets = {
-    curl: `curl -X POST "${endpoint}" \\
-  -H "Authorization: Bearer ${apiKey}" \\
-  -H "Content-Type: application/json" \\
-  -d '${requestBody.replace(/\n/g, '')}'`,
-    js: `const res = await fetch("${endpoint}", {
-  method: "POST",
-  headers: {
-    "Authorization": "Bearer ${apiKey}",
-    "Content-Type": "application/json"
-  },
-  body: JSON.stringify(${requestBody})
-});
-const data = await res.json();`,
-    python: `import requests
-
-headers = {"Authorization": "Bearer ${apiKey}"}
-payload = ${requestBody}
-response = requests.post("${endpoint}", json=payload, headers=headers)
-print(response.json())`,
-  };
-
-  return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col">
-      {/* HEADER */}
-      <header className="h-16 border-b border-slate-800 px-6 flex items-center justify-between sticky top-0 bg-slate-950/90 backdrop-blur z-20">
-        <div className="flex items-center gap-3">
-          <span className="bg-indigo-600 text-white font-bold px-2.5 py-1 rounded text-lg">OKK</span>
-          <span className="text-slate-400 text-sm">/ Developer Docs v1.0</span>
-        </div>
-        <div className="flex items-center gap-4 text-sm">
-          <a href="/pricing" className="text-slate-300 hover:text-white">Bảng giá gói API</a>
-          <a href="/dashboard/keys" className="bg-indigo-600 hover:bg-indigo-500 px-4 py-2 rounded-md font-medium">
-            Lấy API Key
-          </a>
-        </div>
-      </header>
-
-      {/* BỐ CỤC 3 CỘT */}
-      <div className="flex-1 grid grid-cols-1 lg:grid-cols-12">
-        
-        {/* CỘT 1: MENU DANH MỤC (2 cột) */}
-        <aside className="lg:col-span-2 border-r border-slate-800 p-5 hidden lg:block">
-          {MOCK_SIDEBAR.map((group, idx) => (
-            <div key={idx} className="mb-6">
-              <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">
-                {group.category}
-              </h4>
-              <ul className="space-y-2">
-                {group.items.map((item) => (
-                  <li key={item.slug}>
-                    <a
-                      href={`#${item.slug}`}
-                      className="flex items-center justify-between text-sm py-1.5 px-2 rounded hover:bg-slate-900 text-slate-300 hover:text-white"
-                    >
-                      <span>{item.title}</span>
-                      <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400">
-                        {item.method}
-                      </span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </aside>
-
-        {/* CỘT 2: NỘI DUNG TÀI LIỆU CHI TIẾT (5 cột) */}
-        <main className="lg:col-span-5 p-8 border-r border-slate-800 overflow-y-auto">
-          <div className="flex items-center gap-2 mb-3">
-            <span className="bg-amber-500/20 text-amber-400 font-mono text-xs font-bold px-2.5 py-1 rounded">
-              POST
-            </span>
-            <code className="text-sm text-slate-300 bg-slate-900 px-3 py-1 rounded border border-slate-800">
-              {endpoint}
-            </code>
-          </div>
-
-          <h1 className="text-3xl font-bold mb-4">Đồng bộ Webhook & Kết nối dữ liệu</h1>
-          <p className="text-slate-400 leading-relaxed mb-6">
-            API này cho phép hệ thống của bạn thiết lập đường truyền liên kết hai chiều với máy chủ OKK, tự động đẩy dữ liệu theo thời gian thực khi có sự kiện phát sinh.
-          </p>
-
-          <h3 className="text-lg font-semibold mb-3 border-b border-slate-800 pb-2">Headers yêu cầu</h3>
-          <div className="bg-slate-900 rounded-lg p-4 mb-6 text-sm space-y-2 border border-slate-800">
-            <div className="flex justify-between">
-              <code className="text-indigo-400">Authorization</code>
-              <span className="text-rose-400 text-xs">Bắt buộc</span>
-            </div>
-            <p className="text-slate-400 text-xs">Bearer Token lấy từ trang Quản lý API Key của OKK.</p>
-          </div>
-
-          <h3 className="text-lg font-semibold mb-3 border-b border-slate-800 pb-2">Tham số Body (JSON)</h3>
-          <table className="w-full text-left text-sm border-collapse">
-            <thead>
-              <tr className="border-b border-slate-800 text-slate-400">
-                <th className="py-2">Trường</th>
-                <th className="py-2">Kiểu</th>
-                <th className="py-2">Mô tả</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-800/60">
-              <tr>
-                <td className="py-2.5 font-mono text-indigo-400">project</td>
-                <td className="py-2.5 text-slate-400">string</td>
-                <td className="py-2.5 text-slate-300">Tên định danh dự án kết nối</td>
-              </tr>
-              <tr>
-                <td className="py-2.5 font-mono text-indigo-400">language</td>
-                <td className="py-2.5 text-slate-400">string</td>
-                <td className="py-2.5 text-slate-300">Môi trường SDK (nodejs, python, php)</td>
-              </tr>
-              <tr>
-                <td className="py-2.5 font-mono text-indigo-400">autoSync</td>
-                <td className="py-2.5 text-slate-400">boolean</td>
-                <td className="py-2.5 text-slate-300">Tự động đồng bộ lại khi mất kết nối</td>
-              </tr>
-            </tbody>
-          </table>
-        </main>
-
-        {/* CỘT 3: CODE MẪU & API PLAYGROUND CHẠY THỬ (5 cột) */}
-        <section className="lg:col-span-5 p-6 bg-slate-900/50 flex flex-col gap-6">
-          {/* Khung Code mẫu đa ngôn ngữ */}
-          <div className="bg-slate-950 border border-slate-800 rounded-xl overflow-hidden">
-            <div className="flex items-center justify-between px-4 py-2 bg-slate-900 border-b border-slate-800">
-              <div className="flex gap-2">
-                {(['curl', 'js', 'python'] as const).map((lang) => (
-                  <button
-                    key={lang}
-                    onClick={() => setActiveLang(lang)}
-                    className={`text-xs uppercase px-2.5 py-1 rounded font-medium ${
-                      activeLang === lang ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'
-                    }`}
-                  >
-                    {lang}
-                  </button>
-                ))}
-              </div>
-              <button
-                onClick={() => navigator.clipboard.writeText(codeSnippets[activeLang])}
-                className="text-xs text-slate-400 hover:text-white"
-              >
-                Copy Code
-              </button>
-            </div>
-            <pre className="p-4 text-xs font-mono text-emerald-400 overflow-x-auto leading-relaxed">
-              {codeSnippets[activeLang]}
-            </pre>
-          </div>
-
-          {/* Khung Test API Trực Tiếp (Playground) */}
-          <div className="bg-slate-950 border border-indigo-500/30 rounded-xl p-4 flex flex-col gap-4">
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-semibold text-indigo-400">⚡ API Playground (Chạy thử trực tiếp)</span>
-              <button
-                onClick={handleRunApiTest}
-                disabled={loading}
-                className="bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-semibold px-4 py-2 rounded-md transition"
-              >
-                {loading ? 'Đang gửi...' : '▶ Gửi Request'}
-              </button>
-            </div>
-
-            <div>
-              <label className="text-xs text-slate-400 block mb-1">API Key của bạn:</label>
-              <input
-                type="text"
-                value={apiKey}
-                onChange={(e) => setApiKey(e.target.value)}
-                className="w-full bg-slate-900 border border-slate-800 rounded px-3 py-1.5 text-xs font-mono text-slate-200"
-              />
-            </div>
-
-            <div>
-              <label className="text-xs text-slate-400 block mb-1">Payload JSON (Có thể sửa trực tiếp):</label>
-              <textarea
-Hãy thận trọng khi sử dụng mã.
-
-rows={4}
-value={requestBody}
-onChange={(e) => setRequestBody(e.target.value)}
-className="w-full bg-slate-900 border border-slate-800 rounded p-2.5 text-xs font-mono text-amber-300"
-/>
-{responseOutput && (
-
-Kết quả trả về (Response 200 OK):
-
-{responseOutput}
-
-
-)}
-);
-}
+**Ngôn ngữ:** Tiếng Việt · **Trạng thái:** Architecture draft / Static preview · **Repository:** [zskbot/okk](https://github.com/zskbot/okk)
 
 ---
 
-### Phần 4: Middleware Kiểm Tra Gói Cước & Rate Limit (Chống gọi quá giới hạn)
-*File: `middleware/checkApiQuota.ts`* — Dùng để gắn vào các API thật của **OKK** khi khách hàng gọi dịch vụ:
+## 1. Tầm nhìn sản phẩm
 
-```typescript
-import { PrismaClient } from '@prisma/client';
-import crypto from 'crypto';
+OKK hướng tới một Developer Portal tập trung, nơi nhà phát triển có thể:
 
-const prisma = new PrismaClient();
+- Khám phá API theo nhóm dịch vụ và tìm kiếm theo endpoint, method hoặc mã lỗi.
+- Đọc hướng dẫn tích hợp với request/response mẫu.
+- Sao chép ví dụ cho cURL, JavaScript, Python và PHP.
+- Thử request trong API Playground sau khi backend thật và chính sách CORS được cấu hình.
+- Quản lý API key, hạn mức sử dụng, gói dịch vụ và webhook trong khu vực tài khoản.
+- Theo dõi trạng thái dịch vụ và thông báo bảo trì.
 
-export async function verifyOkkApiKey(rawKey: string) {
-  // Mã hóa key đầu vào để đối chiếu với keyHash trong DB
-  const keyHash = crypto.createHash('sha256').update(rawKey).digest('hex');
+### Nguyên tắc sản phẩm
 
-  const apiKeyRecord = await prisma.apiKey.findUnique({
-    where: { keyHash, isActive: true },
-    include: {
-      user: {
-        include: {
-          subscription: { include: { plan: true } },
-        },
-      },
-    },
-  });
+1. **Docs-first:** tài liệu rõ ràng, có version, dễ review bằng Git.
+2. **Static-first:** trang preview không cần build tool, database hoặc secret.
+3. **API contract-first:** schema, lỗi và ví dụ phải khớp backend thực tế.
+4. **Secure-by-default:** không đưa secret vào trình duyệt, repository hoặc log.
+5. **Honest status:** phân biệt rõ tính năng đã triển khai, bản demo và kế hoạch.
+6. **Progressive delivery:** phát triển theo từng giai đoạn; không bật billing hay production khi chưa có kiểm thử và phê duyệt.
 
-  if (!apiKeyRecord) {
-    return { valid: false, status: 401, message: 'API Key không hợp lệ hoặc đã bị thu hồi.' };
+## 2. Phạm vi bản hiện tại
+
+| Thành phần | Trạng thái | Ghi chú |
+|---|---|---|
+| `README.md` | Architecture baseline | Kiến trúc, luồng triển khai, bảo mật và roadmap |
+| `index.html` | Static preview | HTML/CSS/JS thuần, có thể mở trực tiếp hoặc publish Pages |
+| API backend | Chưa triển khai | Không giả lập endpoint production |
+| Database / Prisma | Thiết kế | Chỉ áp dụng khi chọn backend và PostgreSQL |
+| Authentication / API keys | Thiết kế | Chưa có identity provider hoặc key service |
+| Billing / payments | Chưa triển khai | Không ghi nhận thanh toán giả lập |
+| API Playground | UI concept | Không gửi request đến máy chủ OKK trong bản preview |
+
+> **Quan trọng:** giao diện preview không chứng minh API, authentication, database, thanh toán hoặc dịch vụ `okk.vn` đã tồn tại. Không dùng API key thật trong bản HTML tĩnh.
+
+## 3. Kiến trúc mục tiêu
+
+### 3.1 Sơ đồ hệ thống
+
+```mermaid
+flowchart LR
+  DEV[Developer] --> DOCS[Static Docs / Web App]
+  DOCS --> PUBLIC[Public Docs API]
+  DOCS --> AUTH[Identity Provider]
+  AUTH --> KEY[API Key Service]
+  PUBLIC --> CORE[API Gateway]
+  KEY --> CORE
+  CORE --> APP[Domain Services]
+  CORE --> LIMIT[Rate Limiter]
+  APP --> DB[(PostgreSQL)]
+  CORE --> OBS[Logs / Metrics / Traces]
+  ADMIN[Admin Portal] --> CMS[Docs Management API]
+  CMS --> DB
+  BILL[Payment Provider] --> WEBHOOK[Verified Payment Webhook]
+  WEBHOOK --> SUB[Subscription Service]
+  SUB --> DB
+```
+
+### 3.2 Các lớp
+
+- **Presentation:** tài liệu công khai, dashboard nhà phát triển và admin portal.
+- **Identity:** đăng nhập, session, OAuth và phân quyền.
+- **API Gateway:** xác thực key, quota, rate limit, request ID và routing.
+- **Domain services:** các nhóm API nghiệp vụ độc lập.
+- **Data:** PostgreSQL cho dữ liệu quan hệ; cache/queue chỉ bổ sung khi có nhu cầu đo được.
+- **Observability:** structured logs, metrics, traces, health checks và audit trail.
+- **External integrations:** nhà cung cấp OAuth, email, thanh toán và webhook.
+
+### 3.3 Stack khuyến nghị
+
+| Lớp | Lựa chọn ban đầu | Lý do |
+|---|---|---|
+| Static preview | HTML + CSS + Vanilla JS | Không build, dễ review trên Pages |
+| Web app khi mở rộng | Next.js App Router + TypeScript | Routing, SEO và server components |
+| UI | CSS design tokens hoặc Tailwind | Nhất quán giao diện |
+| Docs content | Markdown / MDX trong Git | Review qua pull request, versioning |
+| Backend | Next.js Route Handlers hoặc NestJS | Chọn một backend chính, tránh chạy song song hai hệ thống |
+| Database | PostgreSQL + Prisma | Quan hệ dữ liệu và migration có kiểm soát |
+| Authentication | Auth.js hoặc OIDC provider | Không tự viết password/OAuth flow nếu không cần |
+| Rate limit | Redis hoặc gateway-native limiter | Atomic counters, TTL và kiểm soát burst |
+| Hosting preview | GitHub Pages | Phục vụ HTML tĩnh |
+| Hosting API | Chọn riêng sau khi xác định tải và runtime | GitHub Pages không chạy backend |
+
+**Ranh giới quan trọng:** GitHub Pages chỉ host static assets. API, database, OAuth callback và webhook phải chạy ở dịch vụ server-side riêng.
+
+## 4. Cấu trúc repository đề xuất
+
+Bản preview hiện tại chỉ cần hai file chính. Khi bước sang ứng dụng đầy đủ, có thể mở rộng theo cấu trúc sau:
+
+```text
+okk/
+├── README.md
+├── index.html
+├── LICENSE
+├── docs/
+│   ├── architecture/
+│   │   ├── system-overview.md
+│   │   ├── security.md
+│   │   └── decisions/
+│   ├── guides/
+│   │   ├── quickstart.md
+│   │   └── authentication.md
+│   └── api/
+│       └── v1/
+├── app/                       # Next.js web application (phase 2+)
+│   ├── (public)/
+│   ├── dashboard/
+│   ├── admin/
+│   └── api/
+├── src/
+│   ├── modules/
+│   │   ├── identity/
+│   │   ├── api-keys/
+│   │   ├── catalog/
+│   │   ├── gateway/
+│   │   ├── billing/
+│   │   └── audit/
+│   └── shared/
+├── prisma/
+│   ├── schema.prisma
+│   └── migrations/
+├── tests/
+│   ├── unit/
+│   ├── integration/
+│   └── e2e/
+└── .github/
+    └── workflows/
+```
+
+Không tạo các thư mục backend trống hoặc khai báo tính năng là hoàn thành trước khi có implementation và test tương ứng.
+
+## 5. Lộ trình triển khai theo từng bước
+
+### Phase 0 — Repository & preview baseline
+
+- [x] Kiểm tra repository, branch mặc định và license hiện tại.
+- [x] Chuẩn hóa tài liệu kiến trúc trong README.
+- [x] Xây dựng `index.html` tĩnh để review giao diện.
+- [ ] Review thay đổi qua Draft Pull Request.
+- [ ] Bật GitHub Pages sau khi xác nhận nguồn deploy và branch phù hợp.
+
+**Exit criteria:** trang preview tải được trên desktop/mobile; không cần secret; không có request ghi dữ liệu.
+
+### Phase 1 — API contract & documentation
+
+- [ ] Chốt danh mục service, endpoint, method và version.
+- [ ] Viết OpenAPI 3.1 contract cho từng endpoint.
+- [ ] Chuẩn hóa request headers, query, body, response và error envelope.
+- [ ] Có ví dụ cURL/JavaScript/Python/PHP được kiểm tra với contract.
+- [ ] Thiết lập quy trình review tài liệu qua pull request.
+
+**Exit criteria:** mọi endpoint public có owner, version, schema và ví dụ hợp lệ.
+
+### Phase 2 — Documentation application
+
+- [ ] Chọn Next.js hoặc framework tương đương; không duy trì hai frontend chồng lấn.
+- [ ] Tạo docs navigation, search index và trang chi tiết API.
+- [ ] Render Markdown/MDX đã kiểm soát; sanitize nội dung không tin cậy.
+- [ ] Thêm version selector và trang changelog.
+- [ ] Tạo accessibility, responsive và SEO checks.
+
+### Phase 3 — Identity & developer accounts
+
+- [ ] Tích hợp OIDC/Auth.js hoặc nhà cung cấp identity.
+- [ ] Xác thực session ở server-side và kiểm tra quyền trên từng route.
+- [ ] Dashboard hiển thị usage lấy từ dữ liệu thực.
+- [ ] Không lưu password dạng plaintext; ưu tiên managed identity.
+- [ ] Kiểm tra CSRF, session rotation, account recovery và audit events.
+
+### Phase 4 — API key & gateway
+
+- [ ] Sinh key bằng CSPRNG với entropy đủ lớn.
+- [ ] Chỉ hiển thị raw key đúng một lần khi tạo.
+- [ ] Lưu hash có salt/pepper phù hợp; không lưu raw key.
+- [ ] Hỗ trợ revoke, rotate, expiry và scope tối thiểu.
+- [ ] Rate limit theo key/user/IP với counter atomic và response headers.
+- [ ] Ghi request ID, latency, status code; redact credential khỏi log.
+
+### Phase 5 — Database & admin content management
+
+- [ ] Tạo Prisma schema và migration sau khi chốt data ownership.
+- [ ] Thêm CRUD category/document có authorization.
+- [ ] Draft → review → publish; có version và rollback.
+- [ ] Validate JSON schema trước khi publish.
+- [ ] Audit mọi thay đổi quản trị.
+
+### Phase 6 — Billing & subscription (sau cùng)
+
+- [ ] Chốt pricing, quota, thuế và điều khoản.
+- [ ] Tạo payment intent phía server qua payment provider.
+- [ ] Chỉ kích hoạt subscription sau webhook đã xác minh chữ ký.
+- [ ] Xử lý idempotency, retry, refund, dispute và reconciliation.
+- [ ] Không nhận `userId`, `planId` hoặc trạng thái thanh toán từ client làm nguồn sự thật.
+
+### Phase 7 — Release readiness
+
+- [ ] Unit, integration, contract và end-to-end tests.
+- [ ] SAST/dependency scan, secret scan và threat model.
+- [ ] Load test gateway, rate limit và database.
+- [ ] Backup/restore drill, migration rollback và incident runbook.
+- [ ] Staging sign-off trước khi production release.
+
+## 6. Data model — bản thiết kế
+
+Đây là các thực thể logic, chưa phải schema đã migrate:
+
+| Entity | Trường cốt lõi | Quy tắc |
+|---|---|---|
+| User | id, email, displayName, role, createdAt | email unique; role kiểm tra server-side |
+| ApiKey | id, userId, name, keyHash, prefix, scopes, expiresAt, revokedAt | không lưu raw key |
+| Plan | id, code, name, quota, rateLimit, features | quota và giới hạn có version |
+| Subscription | id, userId, planId, status, periodStart, periodEnd | trạng thái chỉ đổi từ server |
+| Category | id, name, slug, sortOrder | slug unique |
+| DocPage | id, categoryId, title, slug, version, method, path, content, publishedAt | nội dung có version |
+| UsageEvent | id, keyId, requestId, route, statusCode, latencyMs, occurredAt | không lưu credential/body nhạy cảm |
+| AuditEvent | id, actorId, action, target, metadata, occurredAt | append-only, hạn chế PII |
+| PaymentEvent | id, provider, providerEventId, type, verifiedAt | providerEventId unique để chống xử lý lặp |
+
+### Quan hệ chính
+
+- User 1—N ApiKey.
+- User 1—N Subscription theo lịch sử; chỉ một subscription hiệu lực theo policy.
+- Plan 1—N Subscription.
+- Category 1—N DocPage.
+- ApiKey 1—N UsageEvent.
+- Actor 1—N AuditEvent.
+
+### Các ràng buộc dữ liệu
+
+- Dùng foreign key và unique constraints trong database.
+- Dùng transaction cho thay đổi liên quan nhiều bảng.
+- Không tin dữ liệu quyền hạn từ client.
+- Không ghi API key, password, payment secret hoặc access token vào log.
+- Dùng migration có review; không sửa schema production thủ công.
+
+## 7. API conventions
+
+### Versioning
+
+Ưu tiên prefix rõ ràng: `/v1/...`. Breaking change tạo version mới hoặc có migration policy công bố.
+
+### Request headers
+
+| Header | Ý nghĩa |
+|---|---|
+| `Authorization: Bearer <API_KEY>` | Credential của API client; chỉ gửi qua HTTPS |
+| `Content-Type: application/json` | Kiểu payload |
+| `Accept: application/json` | Kiểu response |
+| `X-Request-Id` | Correlation ID do client gửi hoặc gateway tạo |
+
+### Response envelope đề xuất
+
+```json
+{
+  "data": {
+    "id": "resource_123"
+  },
+  "meta": {
+    "requestId": "req_abc123"
   }
-
-  const sub = apiKeyRecord.user.subscription;
-  if (!sub || sub.status !== 'ACTIVE' || new Date() > sub.currentPeriodEnd) {
-    return { valid: false, status: 403, message: 'Gói cước đã hết hạn. Vui lòng gia hạn tại OKK Dashboard.' };
-  }
-
-  if (sub.requestsUsed >= sub.plan.requestsLimit) {
-    return { valid: false, status: 429, message: 'Bạn đã dùng hết hạn mức Request trong tháng của gói hiện tại.' };
-  }
-
-  // Cộng thêm 1 lượt sử dụng
-  await prisma.subscription.update({
-    where: { id: sub.id },
-    data: { requestsUsed: { increment: 1 } },
-  });
-
-  return { valid: true, user: apiKeyRecord.user };
 }
+```
 
+### Error envelope đề xuất
 
+```json
+{
+  "error": {
+    "code": "INVALID_ARGUMENT",
+    "message": "The request payload is invalid.",
+    "requestId": "req_abc123",
+    "details": []
+  }
+}
+```
 
+### HTTP status
 
+| Status | Sử dụng |
+|---|---|
+| 200 / 201 / 204 | Thành công |
+| 400 | Payload hoặc query không hợp lệ |
+| 401 | Thiếu hoặc sai credential |
+| 403 | Không đủ scope/quyền |
+| 404 | Không tìm thấy tài nguyên |
+| 409 | Conflict / idempotency conflict |
+| 422 | Không thể xử lý dữ liệu hợp lệ về cú pháp |
+| 429 | Vượt quota hoặc rate limit |
+| 500 / 503 | Lỗi nội bộ / dịch vụ tạm thời không khả dụng |
 
+## 8. Bảo mật và các lỗi cần tránh
 
+1. **Không dùng API key demo hoặc hard-code key trong HTML.** Người dùng nhập credential trong browser vẫn có thể bị extension, XSS hoặc thiết bị xâm nhập lấy cắp.
+2. **Không gửi secret qua GitHub Pages.** Static hosting không thể bảo vệ server secret.
+3. **Không giả lập thanh toán thành công.** Subscription chỉ được cập nhật sau webhook có chữ ký hợp lệ, kiểm tra idempotency và đối soát.
+4. **Không tin `userId` từ request body.** Lấy actor từ session đã xác minh.
+5. **Không dùng `findUnique` với điều kiện tùy ý.** Prisma unique selector phải đúng unique key; kết hợp filter bằng `findFirst` hoặc unique lookup rồi kiểm tra trạng thái.
+6. **Không khởi tạo PrismaClient cho mỗi request.** Dùng singleton phù hợp runtime/serverless connection pooling.
+7. **Không cho phép SSRF tùy ý trong Playground.** Chỉ gọi endpoint allowlist; giới hạn scheme/host/redirect/timeout và response size.
+8. **Không render MDX không tin cậy tùy tiện.** MDX có thể thực thi code; dùng pipeline an toàn và review publish.
+9. **Không đưa PII hoặc body nhạy cảm vào analytics.** Có retention policy và redaction.
+10. **Không đánh dấu service Operational nếu chưa có health check thực tế.**
 
+## 9. API Playground — yêu cầu an toàn
 
+Playground trong bản sản phẩm cần:
 
+- Chỉ bật với endpoint thuộc allowlist và môi trường sandbox.
+- Hiển thị rõ host đích, method và dữ liệu sắp gửi.
+- Không lưu API key vào localStorage, URL, analytics hoặc error logs.
+- Ưu tiên credential sandbox ngắn hạn, scope giới hạn.
+- Có timeout, giới hạn kích thước request/response và rate limit.
+- Có nút xóa credential và cảnh báo không dùng production key.
+- Hiển thị request ID, status, latency và response đã redact.
+- Tắt mặc định nếu endpoint chưa có contract hoặc chưa được đánh giá CORS.
 
+Bản `index.html` hiện chỉ là UI preview; không có chức năng gọi API thật.
 
+## 10. GitHub Pages — review tĩnh
 
+1. Mở **Settings → Pages** trong repository.
+2. Ở **Build and deployment**, chọn **Deploy from a branch**.
+3. Chọn branch đã được phê duyệt và folder `/(root)`.
+4. Save; chờ GitHub Actions/Pages build hoàn tất.
+5. Kiểm tra URL được GitHub hiển thị trong Settings → Pages.
 
+Đường dẫn dự kiến nếu Pages được bật ở root:
 
+- Project site: `https://zskbot.github.io/okk/`
+- File source: [index.html](./index.html)
+
+URL Pages chỉ hoạt động sau khi repository đã cấu hình và deployment thành công. Không coi URL dự kiến là link live đã xác minh.
+
+## 11. Local review
+
+Không cần Node.js:
+
+```bash
+git clone https://github.com/zskbot/okk.git
+cd okk
+python3 -m http.server 8000
+```
+
+Mở `http://localhost:8000`.
+
+Hoặc mở trực tiếp `index.html` trong trình duyệt. Không cần cài package và không cần secret.
+
+## 12. Quy ước đóng góp
+
+1. Tạo feature branch từ `main`.
+2. Mỗi PR tập trung một mục tiêu nhỏ.
+3. Cập nhật README/API contract cùng thay đổi code liên quan.
+4. Thêm test hoặc bằng chứng kiểm thử.
+5. Không commit secret, dữ liệu production hoặc file build không cần thiết.
+6. Không merge hoặc deploy production trước khi review và CI đạt.
+
+### Commit convention
+
+- `docs: ...` — tài liệu
+- `feat: ...` — tính năng
+- `fix: ...` — sửa lỗi
+- `test: ...` — kiểm thử
+- `security: ...` — hardening bảo mật
+- `refactor: ...` — tái cấu trúc
+
+## 13. Definition of Done
+
+Một module chỉ được xem là hoàn thành khi:
+
+- [ ] Có yêu cầu và acceptance criteria.
+- [ ] Có implementation thực, không phải mock được mô tả như production.
+- [ ] Có contract/schema và tài liệu sử dụng.
+- [ ] Có test tự động phù hợp.
+- [ ] Có xử lý lỗi, logging và security review.
+- [ ] Có bằng chứng staging/preview.
+- [ ] Có rollback hoặc recovery plan nếu thay đổi dữ liệu.
+
+## 14. License
+
+Repository hiện khai báo **CC0-1.0** trong GitHub metadata và có file [LICENSE](./LICENSE). Hãy đọc license trước khi tái sử dụng tài sản bên thứ ba; license của repository không tự động cấp quyền cho nội dung hoặc dependency của bên ngoài.
+
+---
+
+## Next milestone
+
+**Ưu tiên kế tiếp:** hoàn tất review giao diện tĩnh và xác nhận GitHub Pages root preview. Sau đó chốt OpenAPI contract cho nhóm endpoint đầu tiên trước khi bắt đầu backend, database hoặc authentication.
