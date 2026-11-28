@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="OKK symbol">
+<rect width="64" height="64" fill="#050505"/>
+<path d="M19 13H12V51H19M45 13H52V51H45" fill="none" stroke="#F5F5F5" stroke-width="4" stroke-linecap="square"/>
+<path d="M25 23L34 32L25 41" fill="none" stroke="#F5F5F5" stroke-width="4" stroke-linecap="square" stroke-linejoin="miter"/>
+<path d="M39 41H46" fill="none" stroke="#8EAFFF" stroke-width="4" stroke-linecap="square"/>
+<path d="M39 32H46" fill="none" stroke="#8EAFFF" stroke-width="4" stroke-linecap="square"/>
+<path d="M39 23H46" fill="none" stroke="#8EAFFF" stroke-width="4" stroke-linecap="square"/>
+</svg>
