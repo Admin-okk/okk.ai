@@ -37,6 +37,7 @@ export default function HomeNavigation() {
   const active = (href: string) => href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/");
 
   return (
+    <div className="shell home-shell">
     <header className="topbar home-topbar">
       <Link className="wordmark" href="/" aria-label="OKK home">OKK<span> / DEVELOPER PLATFORM</span></Link>
       <nav className="home-desktop-nav" aria-label="Main navigation">
@@ -79,5 +80,6 @@ export default function HomeNavigation() {
         </section>
       </div>}
     </header>
+    </div>
   );
 }
