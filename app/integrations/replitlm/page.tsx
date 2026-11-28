@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { FormEvent, useState } from "react";
+import { FormEvent, useState, type CSSProperties } from "react";
 
 type Result = { text?: string; model?: string; error?: { message?: string } };
 
@@ -139,7 +139,7 @@ export default function ReplitLMPage() {
 
     <section className="rlm-section rlm-model-gallery">
       <div className="rlm-section-head"><div><div className="eyebrow">07 / INSIDE THE MODEL</div><h2>Explore the building blocks.</h2></div><p>A visual guide to the components involved in a typical completion request. The diagrams below are explanatory, not a live telemetry feed.</p></div>
-      <div className="rlm-gallery-grid"><article className="rlm-gallery-card"><div className="rlm-gallery-visual rlm-gallery-embedding"><div className="rlm-embedding-bars">{Array.from({length:9},(_,i)=><i key={i} style={{"--bar":`${28+(i*19)%65}%`} as React.CSSProperties}/>)}</div><span>EMBEDDINGS</span></div><h3>Token representation</h3><p>Code is split into token IDs before the model processes the sequence.</p><span className="rlm-badge">SENTENCEPIECE</span></article><article className="rlm-gallery-card"><div className="rlm-gallery-visual rlm-gallery-transformer"><div className="rlm-transformer-stack"><i/><i/><i/><i/></div><span>TRANSFORMER BLOCKS</span></div><h3>Context processing</h3><p>Transformer layers use context to estimate likely next tokens.</p><span className="rlm-badge">MPT FAMILY</span></article><article className="rlm-gallery-card"><div className="rlm-gallery-visual rlm-gallery-output"><div className="rlm-output-pills"><i>def</i><i>return</i><i>:</i><i>()</i><i>{}</i></div><span>CODE COMPLETION</span></div><h3>Generated continuation</h3><p>Decoded tokens are returned to the editor for review and testing.</p><span className="rlm-badge">CAUSAL LM</span></article></div>
+      <div className="rlm-gallery-grid"><article className="rlm-gallery-card"><div className="rlm-gallery-visual rlm-gallery-embedding"><div className="rlm-embedding-bars">{Array.from({length:9},(_,i)=><i key={i} style={{"--bar":`${28+(i*19)%65}%`} as CSSProperties}/>)}</div><span>EMBEDDINGS</span></div><h3>Token representation</h3><p>Code is split into token IDs before the model processes the sequence.</p><span className="rlm-badge">SENTENCEPIECE</span></article><article className="rlm-gallery-card"><div className="rlm-gallery-visual rlm-gallery-transformer"><div className="rlm-transformer-stack"><i/><i/><i/><i/></div><span>TRANSFORMER BLOCKS</span></div><h3>Context processing</h3><p>Transformer layers use context to estimate likely next tokens.</p><span className="rlm-badge">MPT FAMILY</span></article><article className="rlm-gallery-card"><div className="rlm-gallery-visual rlm-gallery-output"><div className="rlm-output-pills"><i>def</i><i>return</i><i>:</i><i>()</i><i>{"{}"}</i></div><span>CODE COMPLETION</span></div><h3>Generated continuation</h3><p>Decoded tokens are returned to the editor for review and testing.</p><span className="rlm-badge">CAUSAL LM</span></article></div>
     </section>
 
     <section className="rlm-section rlm-safety">
