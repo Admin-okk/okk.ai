@@ -917,3 +917,8 @@ input,textarea,select{
 .opclax-agent-load-button:disabled{opacity:.55;cursor:wait}
 .opclax-agent-load-row small,.opclax-agent-repo-message{font-size:10px;line-height:1.6;color:var(--muted)}
 .opclax-agent-repo-message{padding:9px 12px;border:1px solid var(--line);background:#090e16}
+
+
+/* OPCLAX Code Agent output actions */
+.opclax-output-actions{display:flex;align-items:center;gap:12px}.opclax-output-actions button{border:1px solid var(--line);background:transparent;color:var(--text);padding:7px 10px;font:9px var(--mono);letter-spacing:.06em}.opclax-output-actions button:hover{border-color:var(--accent);color:var(--accent)}.opclax-copy-status{display:block;margin-top:8px;color:var(--accent);font:10px var(--mono)}
+@media(max-width:520px){.opclax-output-actions{align-items:flex-start;flex-direction:column;gap:7px}}
