@@ -26,7 +26,7 @@ A dedicated GPU at zero cost requires existing project-owned hardware or an appr
 
 - Model: https://huggingface.co/replit/replit-code-v1-3b
 - Pinned immutable revision: cc0a4f17a8d72b71d62ea53cb0e23e4dac352067
-- Model checkpoint and vocabulary: CC-BY-SA-4.0. Credit Replit, link the license and indicate modifications.
+- Model checkpoint and vocabulary: CC-BY-SA-4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Credit Replit, link the license and indicate modifications.
 - Model source code files: Apache-2.0.
 
 The app pins an immutable revision because the model requires trust_remote_code=True. The pinned Python source must be reviewed before public inference. Do not silently switch to the moving main branch.
