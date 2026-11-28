@@ -21,7 +21,13 @@ export async function POST(request: Request) {
   const limit = await rateLimitRequest(request, "replitlm:completion", 10);
   if (!limit.allowed) return apiError("Rate limit exceeded. Try again in one minute.", 429);
 
-  const parsed = inputSchema.safeParse(await request.json().catch(() => null));
+  const contentLength = Number(request.headers.get("content-length") ?? 0);
+  if (contentLength > 16_384) return apiError("Request body is too large", 413);
+  const rawBody = await request.text();
+  if (rawBody.length > 16_384) return apiError("Request body is too large", 413);
+  let body: unknown;
+  try { body = JSON.parse(rawBody); } catch { return apiError("Request body must be valid JSON", 400); }
+  const parsed = inputSchema.safeParse(body);
   if (!parsed.success) return apiError("Invalid prompt or generation settings", 400);
 
   const endpoint = process.env.REPLITLM_INFERENCE_URL?.replace(/\/$/, "");
