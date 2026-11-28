@@ -14,10 +14,6 @@ export default function SupportCenterPage() {
   const resultCount = filtered.reduce((total, category) => total + category.items.length, 0);
 
   return <main className="shell support-page">
-    <header className="topbar">
-      <Link className="wordmark" href="/">OKK<span> / SUPPORT</span></Link>
-      <nav><Link href="/docs">Documentation</Link><Link href="/community">Community</Link><Link href="/dashboard">Dashboard</Link><Link href="/terminal">Terminal</Link></nav>
-    </header>
     <section className="support-hero">
       <div className="eyebrow">HELP CENTER / DEVELOPER & OPERATIONS</div>
       <h1>How can we help?</h1>
