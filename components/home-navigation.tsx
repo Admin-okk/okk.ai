@@ -9,7 +9,7 @@ const explore = [
   { label: "Documentation", href: "/docs", icon: "▤" },
   { label: "API Reference", href: "/docs/openapi-contract", icon: "</>" },
   { label: "Developer Tools", href: "/tools", icon: "⌘" },
-  { label: "Brand system", href: "/brand", icon: "✦" }
+  { label: "AI Control Center", href: "/ai", icon: "◎" }
 ];
 const community = [
   { label: "Community", href: "/community" },
@@ -46,7 +46,10 @@ export default function HomeNavigation() {
         <Link href="/platform">Platform</Link>
         <Link href="/brand">Brand</Link>
         <Link href="/community">Community</Link>
-        <a href="https://github.com/zskbot/okk.ai" target="_blank" rel="noreferrer">GitHub ↗</a>
+        <Link href="/ai">AI</Link>
+        <Link href="/dashboard">Dashboard</Link>
+        <Link href="/support">Support</Link>
+        <a href="https://github.com/zskbot/okk" target="_blank" rel="noreferrer">GitHub ↗</a>
       </nav>
       <Link className="topbar-cta home-desktop-cta" href="/dashboard">Open console <span>↗</span></Link>
       <button className="home-menu-trigger" type="button" aria-label="Open navigation menu" aria-expanded={open} aria-controls="okk-mobile-menu" onClick={() => setOpen(true)}>

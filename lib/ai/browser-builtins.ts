@@ -205,6 +205,10 @@ export class BrowserBuiltInAIProvider implements AIProvider {
     }
   }
 
+  get activeSessionCount(): number {
+    return this.sessions.size;
+  }
+
   disposeSessions(): Promise<void> {
     return this.sessions.disposeAll();
   }

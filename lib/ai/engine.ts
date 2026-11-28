@@ -7,8 +7,16 @@ export type AIEnginePolicy = {
  /** Downloadable models are opt-in; defaults to false. */
  allowDownload?:boolean;
 };
+export type AIEngineEvent = {
+ type:"provider-skipped"|"fallback"|"provider-success"|"provider-error";
+ providerId:string;
+ task:AITask;
+ reason?:string;
+ elapsedMs?:number;
+};
 export class AIEngine {
- constructor(private readonly registry:AIProviderRegistry) {}
+ constructor(private readonly registry:AIProviderRegistry,private readonly onEvent?:(event:AIEngineEvent)=>void) {}
+ private emit(event:AIEngineEvent):void { try { this.onEvent?.(event); } catch { /* Observability must never interrupt inference. */ } }
  async capabilities(task:AITask,options?:Record<string,unknown>) {
   return Promise.all(this.registry.providersFor(task).map(p=>p.getCapability(task,options)));
  }
@@ -19,17 +27,35 @@ export class AIEngine {
   if(policy.preferredProviderId&&!preferred) throw new AIProviderError(`Preferred provider "${policy.preferredProviderId}" does not support "${request.task}".`,{code:"PREFERRED_PROVIDER_UNAVAILABLE",providerId:policy.preferredProviderId,task:request.task});
   const candidates=preferred?[preferred,...(policy.fallback===false?[]:providers.filter(p=>p.id!==preferred.id))]:providers;
   let lastError:unknown;
-  for(const provider of candidates) {
+  for(let index=0;index<candidates.length;index++) {
+   const provider=candidates[index];
    if(signal?.aborted) throw new AIProviderError("The AI operation was cancelled.",{code:"ABORTED",providerId:provider.id,task:request.task});
    let capability;
    try { capability=await provider.getCapability(request.task,request.options); }
-   catch(error) { lastError=error; if(policy.fallback===false) throw error; continue; }
-   const ready=capability.status==="available"||(policy.allowDownload===true&&capability.status==="downloadable");
-   if(!ready) { lastError=new AIProviderError(capability.reason??`Provider "${provider.id}" is not ready.`,{code:"PROVIDER_NOT_READY",providerId:provider.id,task:request.task,retryable:true}); continue; }
-   try { return await provider.execute(request,signal); }
    catch(error) {
     lastError=error;
-    const eligible=error instanceof AIProviderError&&error.retryable&&!["ABORTED","EMPTY_INPUT","INPUT_TOO_LARGE"].includes(error.code);
+    this.emit({type:"provider-skipped",providerId:provider.id,task:request.task,reason:error instanceof Error?error.message:"Capability check failed"});
+    if(policy.fallback===false) throw error;
+    continue;
+   }
+   const ready=capability.status==="available"||(policy.allowDownload===true&&capability.status==="downloadable");
+   if(!ready) {
+    lastError=new AIProviderError(capability.reason??`Provider "${provider.id}" is not ready.`,{code:"PROVIDER_NOT_READY",providerId:provider.id,task:request.task,retryable:true});
+    this.emit({type:"provider-skipped",providerId:provider.id,task:request.task,reason:capability.reason??`Capability status: ${capability.status}`});
+    if(policy.fallback===false) throw lastError;
+    continue;
+   }
+   const started=Date.now();
+   try {
+    const result=await provider.execute(request,signal);
+    if(index>0) this.emit({type:"fallback",providerId:provider.id,task:request.task,reason:lastError instanceof Error?lastError.message:"Primary provider was unavailable"});
+    this.emit({type:"provider-success",providerId:provider.id,task:request.task,elapsedMs:Date.now()-started});
+    return result;
+   }
+   catch(error) {
+    lastError=error;
+    const eligible=error instanceof AIProviderError&&error.retryable&& !["ABORTED","EMPTY_INPUT","INPUT_TOO_LARGE"].includes(error.code);
+    this.emit({type:"provider-error",providerId:provider.id,task:request.task,reason:error instanceof Error?error.message:"Provider execution failed",elapsedMs:Date.now()-started});
     if(policy.fallback===false||!eligible) throw error;
    }
   }
