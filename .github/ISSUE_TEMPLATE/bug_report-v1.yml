@@ -1,0 +1,27 @@
+name: Báo lỗi (Bug Report)
+description: Báo cáo lỗi xảy ra trên bản Preview hoặc Local
+labels: ["bug", "triage"]
+body:
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Môi trường gặp lỗi
+      options:
+        - Cloudflare Workers Preview (okk-preview-isolated)
+        - Local Dev (npm run dev / cf:preview)
+        - Hugging Face Space (ReplitLM)
+        - GitHub Pages (Static Review)
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Mô tả lỗi & Các bước tái hiện
+      placeholder: Ví dụ: Gọi POST /api/v1/echo với scope echo:write nhưng trả về 403...
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log / Response trả về (Lưu ý xóa sạch API Key & Cookie trước khi dán)
+      render: shell
