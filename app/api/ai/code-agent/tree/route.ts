@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { apiError, getSession, rateLimitRequest, sameOrigin } from "@/lib/security";
-import { isSafeCodeAgentPath } from "@/lib/ai/code-agent";
+import { filterCodeAgentTree } from "@/lib/ai/code-agent";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -44,10 +44,6 @@ export async function POST(request: Request) {
   }
 
   const payload = await response.json() as { tree?: Array<{ path?: string; type?: string; size?: number }>; truncated?: boolean };
-  const files = (payload.tree ?? [])
-    .filter(item => item.type === "blob" && typeof item.path === "string" && isSafeCodeAgentPath(item.path))
-    .filter(item => (item.size ?? 0) <= 80_000)
-    .slice(0, 500)
-    .map(item => ({ path: item.path as string, size: item.size ?? 0 }));
-  return NextResponse.json({ repository, ref, files, truncated: Boolean(payload.truncated) || (payload.tree?.length ?? 0) > 500 });
+  const filtered = filterCodeAgentTree(payload.tree ?? [], Boolean(payload.truncated));
+  return NextResponse.json({ repository, ref, ...filtered });
 }
