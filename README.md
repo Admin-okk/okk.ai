@@ -26,6 +26,7 @@ flowchart TB
   DOCS --> D1
   METER --> D1
   API --> ECHO[Authenticated Echo API]
+  UI --> TERM[Safe Browser Terminal]
 ```
 
 ### Implemented modules
@@ -42,8 +43,9 @@ flowchart TB
 | Usage metrics and audit events | Implemented |
 | Admin-only docs/category APIs and editor | Implemented |
 | Health endpoint | Implemented |
+| Interactive Terminal | Browser-only simulator; no server shell |
 | OAuth/OIDC, email verification and password recovery | Not yet implemented |
-| Billing and generic reverse-proxy gateway | Not yet implemented |
+| Billing, webhooks and generic reverse-proxy gateway | Not yet implemented |
 
 ## Cloudflare runtime
 
@@ -57,6 +59,12 @@ The full app runs on Cloudflare Workers using the OpenNext adapter. GitHub Pages
 - Wrangler's `preview` environment is the only deployment target in the provided scripts.
 
 The D1 database adapter uses Prisma ORM 6.19.0. Prisma's D1 adapter is currently Preview, and D1 does not provide the same transaction guarantees as PostgreSQL. The application avoids Prisma interactive transactions; critical write flows must be re-evaluated before production use.
+
+## Terminal security model
+
+The `/terminal` page is a browser-side educational simulator. It accepts a small allowlist of sample commands and never forwards command text to a server. It does not spawn processes, run npm scripts, access device files, read repository contents, or modify GitHub.
+
+A real terminal is a separate security-sensitive feature. It must use an authenticated isolated container service with per-session authorization, CPU/memory/disk/time quotas, outbound network policy, secret isolation and audit logging. It is not enabled by this Preview change.
 
 ## Local development
 
@@ -140,6 +148,7 @@ Before Production: add email verification/recovery, MFA or OIDC for administrato
 
 ```text
 app/                  Next.js App Router, pages and route handlers
+app/terminal/         Safe browser-side terminal simulator
 lib/db.ts             Cloudflare D1 + Prisma adapter
 lib/security.ts       Sessions, API keys, rate limits and audit
 prisma/schema.prisma  SQLite-compatible Prisma data model
