@@ -9,7 +9,8 @@ const modules = [
   { number: "06", title: "Support center", description: "Find product documentation and platform resources.", href: "/support", tag: "HELP" },
   { number: "07", title: "Platform roadmap", description: "Follow delivery milestones and implementation gates.", href: "/platform", tag: "ROADMAP" },
   { number: "08", title: "21st Labs integrations", description: "Connect MCP and discover Agent Elements resources.", href: "/integrations/21st-labs", tag: "INTEGRATIONS" },
-  { number: "09", title: "ReplitLM code model", description: "Generate code with the self-hosted Replit code-v1-3b model.", href: "/integrations/replitlm", tag: "AI MODEL" }
+  { number: "09", title: "ReplitLM code model", description: "Generate code with the self-hosted Replit code-v1-3b model.", href: "/integrations/replitlm", tag: "AI MODEL" },
+  { number: "10", title: "Vercel ecosystem", description: "Explore Vercel CLI, agent skills, framework packages and Next.js/NestJS starters.", href: "/integrations/vercel", tag: "DEPLOYMENT" }
 ];
 
 const principles = [
