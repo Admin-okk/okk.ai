@@ -30,3 +30,14 @@ test("preferred provider and fallback=false are respected",async()=>{
  assert.equal((await new AIEngine(r).execute({task:"prompt",input:"x"},{preferredProviderId:"b"})).providerId,"b");
 });
 test("aborted operation is rejected",async()=>{const c=new AbortController();c.abort();await assert.rejects(()=>new AIEngine(new AIProviderRegistry()).execute({task:"prompt",input:"x"},{},c.signal),{code:"ABORTED"});});
+
+test("engine emits a reasoned fallback trace when a backup provider succeeds",async()=>{
+ const events:Array<{type:string;providerId:string;reason?:string}>=[];
+ const registry=new AIProviderRegistry()
+  .register(fake("primary",async()=>{throw new AIProviderError("temporary browser failure",{code:"TEMP",providerId:"primary",retryable:true});}))
+  .register(fake("backup",async q=>({providerId:"backup",task:q.task,output:q.input})));
+ const result=await new AIEngine(registry,event=>events.push(event)).execute({task:"translate",input:"hello"});
+ assert.equal(result.providerId,"backup");
+ assert.equal(events.some(event=>event.type==="provider-error"&&event.providerId==="primary"),true);
+ assert.equal(events.some(event=>event.type==="fallback"&&event.providerId==="backup"&&event.reason?.includes("temporary browser failure")),true);
+});
