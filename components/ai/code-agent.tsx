@@ -26,6 +26,11 @@ export default function OPCLAXCodeAgent() {
   const [error,setError]=useState("");
   const [copyMessage,setCopyMessage]=useState("");
   const [loadedFiles,setLoadedFiles]=useState<Array<{path:string;content:string;truncated:boolean}>>([]);
+  const [treeFiles,setTreeFiles]=useState<Array<{path:string;size:number}>>([]);
+  const [treeQuery,setTreeQuery]=useState("");
+  const [treeBusy,setTreeBusy]=useState(false);
+  const [treeMessage,setTreeMessage]=useState("");
+  const [selectedTreePaths,setSelectedTreePaths]=useState<string[]>([]);
   const [activeFile,setActiveFile]=useState("");
   const [patchReviewed,setPatchReviewed]=useState(false);
   const [output,setOutput]=useState<{output:string;provider?:string;model?:string;fallbackFrom?:string;workflow:Workflow}|null>(null);
@@ -68,6 +73,18 @@ export default function OPCLAXCodeAgent() {
         <label>MODEL ROUTE<select value={route} onChange={event=>setRoute(event.target.value)}><option value="auto">AUTO · controlled fallback</option><option value="openai">OPENAI</option><option value="claude">CLAUDE</option><option value="codex">CODEX · coding profile</option><option value="fusion">OPCLAX FUSION</option></select></label>
       </div>
       <div className="opclax-agent-load-row"><button type="button" onClick={async()=>{
+        if(treeBusy||!isValidRepositorySlug(repository)||!branch.trim()){setTreeMessage("Enter a valid repository and branch/ref first.");return;}
+        setTreeBusy(true);setTreeMessage("");
+        try{
+          const response=await fetch("/api/ai/code-agent/tree",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({repository,ref:branch})});
+          const payload=await response.json() as {files?:Array<{path:string;size:number}>;truncated?:boolean;error?:{message?:string}};
+          if(!response.ok)throw new Error(payload.error?.message||"Repository tree could not be loaded.");
+          setTreeFiles(payload.files??[]);
+          setSelectedTreePaths([]);
+          setTreeMessage("Indexed "+(payload.files?.length??0)+" safe source paths"+(payload.truncated?" · GitHub tree response was truncated":""));
+        }catch(reason){setTreeMessage(reason instanceof Error?reason.message:"Repository tree request failed.");}
+        finally{setTreeBusy(false);}
+      }} disabled={treeBusy} className="opclax-agent-load-button">{treeBusy?"INDEXING TREE…":"BROWSE REPOSITORY TREE ↗"}</button><button type="button" onClick={async()=>{
         if(loadingRepo||!isValidRepositorySlug(repository)||!branch.trim()||!paths.trim()){setRepoMessage("Enter a valid repository, branch and comma-separated file paths first.");return;}
         const selectedPaths=paths.split(",").map(value=>value.trim()).filter(Boolean);
         if(selectedPaths.length>8){setRepoMessage("Load up to 8 files at a time.");return;}
@@ -85,6 +102,15 @@ export default function OPCLAXCodeAgent() {
         }catch(reason){setRepoMessage(reason instanceof Error?reason.message:"Repository load failed.");}
         finally{setLoadingRepo(false);}
       }} disabled={loadingRepo} className="opclax-agent-load-button">{loadingRepo?"LOADING REPOSITORY…":"LOAD SELECTED FILES FROM GITHUB ↗"}</button><small>Requires a signed-in Preview session. Public repositories work without a token; private repositories require the server-side GITHUB_TOKEN secret.</small></div>
+      {treeMessage&&<p className="opclax-agent-repo-message" role="status">{treeMessage}</p>}
+      {treeFiles.length>0&&<div className="opclax-tree-browser">
+        <div className="opclax-tree-toolbar"><strong>REPOSITORY TREE</strong><input aria-label="Filter repository files" value={treeQuery} onChange={event=>setTreeQuery(event.target.value)} placeholder="Filter paths…" /><span>{selectedTreePaths.length}/8 SELECTED</span></div>
+        <div className="opclax-tree-list">{treeFiles.filter(file=>file.path.toLowerCase().includes(treeQuery.toLowerCase())).slice(0,120).map(file=><label key={file.path}><input type="checkbox" checked={selectedTreePaths.includes(file.path)} disabled={!selectedTreePaths.includes(file.path)&&selectedTreePaths.length>=8} onChange={event=>{
+          const next=event.target.checked?[...selectedTreePaths,file.path]:selectedTreePaths.filter(path=>path!==file.path);
+          setSelectedTreePaths(next);setPaths(next.join(", "));
+        }}/><span>{file.path}</span><small>{file.size.toLocaleString()} B</small></label>)}</div>
+        <small className="opclax-tree-hint">Showing up to 120 matching paths. Select at most 8 files, then load their source above.</small>
+      </div>}
       {repoMessage&&<p className="opclax-agent-repo-message" role="status">{repoMessage}</p>}
       {loadedFiles.length>0&&<div className="opclax-workspace">
         <div className="opclax-file-tree"><div className="opclax-workspace-head">REPOSITORY FILES <span>{loadedFiles.length} SELECTED</span></div>
