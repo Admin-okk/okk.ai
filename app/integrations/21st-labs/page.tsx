@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { twentyFirstLabsProjects } from "@/lib/integrations/21st-labs";
 const statusLabel = {"reference-only":"REFERENCE ONLY","external-service":"EXTERNAL REGISTRY","requires-credentials":"KEY REQUIRED","compatibility-review":"COMPATIBILITY REVIEW"} as const;
 export const metadata = {title:"21st Labs Integrations · OKK",description:"Integration catalogue for 21st.dev, 21st MCP, Agent SDK, Agent Elements and 1Code."};
