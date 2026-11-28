@@ -14,8 +14,8 @@ Hugging Face ZeroGPU provides shared, dynamically allocated NVIDIA RTX PRO 6000 
 As documented by Hugging Face on 2026-11-28:
 - Free personal accounts in good standing (verified email and account older than 30 days) can host up to two ZeroGPU Spaces.
 - ZeroGPU currently supports Gradio Spaces, not the existing FastAPI Docker service as-is.
-- Free accounts have a limited daily GPU quota (currently 5 minutes per user per day); queueing and availability may vary.
-- GPU is allocated per decorated function call and released afterward.
+- The documented free-account GPU quota is 5 minutes per day. Space visitors consume their own account quota when they call a ZeroGPU Space; queue priority and availability vary.
+- GPU is dynamically allocated for decorated function calls and released afterward. The current ZeroGPU guidance requires model placement on CUDA at module scope and supports Gradio 4+ with the current PyTorch 2.8+ runtime.
 - ZeroGPU is free, but its shared/limited model does not satisfy OKK's dedicated, always-on requirement.
 
 Official references:
@@ -29,9 +29,9 @@ Hugging Face accepts Community GPU Grant applications for qualifying public ML d
 
 Required next steps:
 1. Create a public Hugging Face Space for the OKK ReplitLM demo.
-2. Adapt the current FastAPI inference service to the Gradio SDK required by ZeroGPU/grant workflows. Do not claim the existing Docker service is already compatible.
-3. Validate model loading and one real completion on available free ZeroGPU quota if the account is eligible.
-4. Submit a Community GPU Grant request from the Space's community/settings workflow, explaining the need for a dedicated, always-on endpoint and the strict USD 0 budget.
+2. Use the separate Gradio demo in services/replitlm/space; the existing FastAPI Docker service is not compatible with ZeroGPU directly. Keep the private OKK gateway disconnected until a reviewed Gradio client adapter exists.
+3. Validate model loading and one real completion on available free ZeroGPU quota. The model must be loaded and moved to CUDA at module scope, with inference wrapped in @spaces.GPU.
+4. Submit a Community GPU Grant request from the Space settings workflow only after real inference and public evidence exist. Explain the public demo, strict USD 0 budget and why shared ZeroGPU queue limits prevent sustained testing; do not imply approval or dedicated hardware is guaranteed.
 5. Keep the Space on free/static hardware until written grant approval and a zero-cost hardware allocation are visible in the account.
 6. Only after grant approval, deploy the granted hardware and connect it to OKK Preview with server-side secrets.
 
