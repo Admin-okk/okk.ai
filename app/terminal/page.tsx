@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 
 type Entry = { id: number; type: "command" | "output" | "error"; value: string };
