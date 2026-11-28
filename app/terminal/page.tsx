@@ -1,13 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 
 type Entry = { id: number; type: "command" | "output" | "error"; value: string };
 
 const help = [
-  "OKK SAFE TERMINAL",
-  "",
+  "OKK SAFE TERMINAL", "",
   "Supported commands:",
   "  help                 Show this help",
   "  clear                Clear the screen",
@@ -17,15 +15,14 @@ const help = [
   "  cat package.json     Read the sample package manifest",
   "  npm run              List project scripts",
   "  git status           Show a clearly-labelled sample status",
-  "  date                 Show this browser's current time",
-  "",
+  "  date                 Show this browser's current time", "",
   "Safety: commands run in this browser only. No server shell, filesystem,",
   "GitHub write access, package installation, or arbitrary code execution."
 ].join("\n");
 
 const samples: Record<string, string> = {
   "README.md": "# OKK\n\nDeveloper portal with Docs, Identity, API Keys, Usage and API Playground.\n\nThis terminal is a browser-only educational simulator.",
-  "package.json": '{\n  "name": "okk-developer-platform",\n  "scripts": {\n    "dev": "next dev",\n    "build": "prisma generate && next build",\n    "test": "node --import tsx --test tests/security.test.ts"\n  }\n}'
+  "package.json": '{\n  "name": "okk-developer-platform",\n  "scripts": {\n    "dev": "next dev",\n    "build": "prisma generate && next build",\n    "test": "node --import tsx --test tests/*.test.ts"\n  }\n}'
 };
 
 function execute(raw: string): { value: string; type?: "error" } {
@@ -37,7 +34,7 @@ function execute(raw: string): { value: string; type?: "error" } {
     case "ls": return { value: "README.md  package.json  app/  lib/  prisma/  migrations/  tests/  openapi/" };
     case "cat README.md": return { value: samples["README.md"] };
     case "cat package.json": return { value: samples["package.json"] };
-    case "npm run": return { value: "dev · build · start · lint · typecheck · test · cf:build · cf:preview · cf:deploy:preview\n[Script names read from the project manifest; not executed]" };
+    case "npm run": return { value: "dev · build · start · lint · typecheck · test · db:validate · cf:build · cf:preview · db:migrate:preview\n[Script names read from the project manifest; not executed]" };
     case "git status": return { value: "Browser simulator: repository status is not connected.\nNo Git commands were executed and no files were changed." };
     case "date": return { value: new Date().toString() };
     default: return { value: "Command blocked: this safe preview only accepts commands listed by 'help'.", type: "error" };
@@ -61,9 +58,8 @@ export default function TerminalPage() {
     const raw = command;
     const result = execute(raw);
     const next: Entry[] = [{ id: counter, type: "command", value: raw }];
-    if (raw.trim() === "clear") {
-      setEntries([]);
-    } else {
+    if (raw.trim() === "clear") setEntries([]);
+    else {
       if (result.value) next.push({ id: counter + 1, type: result.type ?? "output", value: result.value });
       setEntries((current) => [...current, ...next]);
     }
@@ -90,10 +86,6 @@ export default function TerminalPage() {
 
   return (
     <main className="shell terminal-page">
-      <header className="topbar">
-        <Link className="wordmark" href="/">OKK<span> / TERMINAL</span></Link>
-        <nav><Link href="/docs">Documentation</Link><Link href="/dashboard">Dashboard</Link><Link href="/playground">Playground</Link></nav>
-      </header>
       <section className="page-head">
         <div className="eyebrow">DEVELOPER WORKSPACE / SAFE PREVIEW</div>
         <h1>Interactive Terminal</h1>

@@ -27,10 +27,6 @@ export default async function SupportDetailPage({ params }: Props) {
   if (!entry) notFound();
 
   return <main className="shell support-detail-page">
-    <header className="topbar">
-      <Link className="wordmark" href="/">OKK<span> / SUPPORT</span></Link>
-      <nav><Link href="/support">All resources</Link><Link href="/docs">Documentation</Link><Link href="/dashboard">Dashboard</Link></nav>
-    </header>
     <nav className="support-breadcrumb" aria-label="Breadcrumb">
       <Link href="/support">Support Center</Link><span aria-hidden="true">/</span>
       <Link href={`/support#${entry.categorySlug}`}>{entry.category}</Link><span aria-hidden="true">/</span>

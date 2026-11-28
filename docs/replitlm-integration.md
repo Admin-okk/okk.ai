@@ -11,6 +11,10 @@ OKK connects to the Replit code-v1-3b model through a separate GPU-backed infere
 
 The gateway accepts an OKK session or an OKK API key, applies a request limit, forwards only the generation payload, and records audit metadata without storing prompt contents.
 
+## Budget and deployment constraints
+
+See [the zero-budget GPU deployment plan](./replitlm-zero-budget.md). A dedicated always-on GPU is not available on a guaranteed basis at USD 0; do not provision paid hardware under the current budget. Hugging Face ZeroGPU is shared and quota-limited, and its Gradio-only runtime is not compatible with this FastAPI container without an adapter.
+
 ## Run the inference service
 
 Deploy `services/replitlm` to a GPU-backed container host. A GPU with sufficient VRAM is recommended; CPU inference may be extremely slow.

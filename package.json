@@ -2,7 +2,7 @@
   "name": "okk-developer-platform",
   "version": "0.3.0",
   "private": true,
-  "description": "Open-source API documentation and developer portal",
+  "description": "Open-source developer portal with versioned API documentation, developer accounts, API key lifecycle, usage metering, a protected documentation editor, and an authenticated sandbox API.",
   "license": "CC0-1.0",
   "engines": {
     "node": ">=22.12.0"
@@ -17,9 +17,8 @@
     "db:generate": "prisma generate",
     "db:validate": "prisma validate",
     "cf:build": "opennextjs-cloudflare build",
-    "cf:preview": "npm run cf:build && wrangler dev --env preview",
-    "cf:deploy:preview": "npm run cf:build && wrangler deploy --env preview",
-    "db:migrate:preview": "wrangler d1 migrations apply okk-preview --remote --env preview"
+    "cf:preview": "npm run cf:build && wrangler dev",
+    "db:migrate:preview": "wrangler d1 migrations apply PREVIEW_DB --remote --config wrangler.preview-migrations.jsonc"
   },
   "dependencies": {
     "@opennextjs/cloudflare": "1.20.19",
@@ -31,7 +30,8 @@
     "react": "19.1.1",
     "react-dom": "19.1.1",
     "react-markdown": "10.1.0",
-    "zod": "3.25.76"
+    "zod": "3.25.76",
+    "motion": "^12.23.24"
   },
   "devDependencies": {
     "@eslint/eslintrc": "3.3.1",
@@ -44,6 +44,9 @@
     "prisma": "6.19.0",
     "tsx": "4.20.6",
     "typescript": "5.9.3",
-    "wrangler": "4.169.0"
+    "wrangler": "4.169.0",
+    "tailwindcss": "^4.3.5",
+    "@tailwindcss/postcss": "^4.3.5",
+    "postcss": "^8.5.6"
   }
 }

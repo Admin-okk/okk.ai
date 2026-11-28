@@ -1,15 +1,18 @@
 import Link from "next/link";
 import { getDb } from "@/lib/db";
+import { builtInDocs } from "@/lib/docs-catalog";
+import { resourceDocs } from "@/lib/docs-resources";
+import AskOkk from "./ask-okk";
 
 export const dynamic = "force-dynamic";
 
 export default async function DocsPage() {
-  let docs: { id: string; title: string; slug: string; summary: string; version: string; category: { name: string } }[] = [];
+  let docs: { id: string; title: string; slug: string; summary: string; version: string; category: { name: string; slug?: string } }[] = [];
   let unavailable = false;
   try {
     docs = await getDb().docPage.findMany({
       where: { status: "PUBLISHED" },
-      select: { id: true, title: true, slug: true, summary: true, version: true, category: { select: { name: true } } },
+      select: { id: true, title: true, slug: true, summary: true, version: true, category: { select: { name: true, slug: true } } },
       orderBy: [{ category: { sortOrder: "asc" } }, { title: "asc" }]
     });
   } catch { unavailable = true; }

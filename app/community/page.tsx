@@ -11,11 +11,6 @@ const languages = ["English", "Français", "日本語", "한국어", "Español",
 
 export default function CommunityPage() {
   return <main className="shell community-page">
-    <header className="topbar community-topbar">
-      <Link className="wordmark" href="/">OKK<span> / COMMUNITY</span></Link>
-      <nav aria-label="Community navigation"><Link href="/">Home</Link><Link href="/docs">Documentation</Link><Link href="/support">Support</Link><Link href="/dashboard">Dashboard</Link></nav>
-      <Link className="topbar-cta" href="https://github.com/zskbot/okk" target="_blank" rel="noreferrer">Contribute <span>↗</span></Link>
-    </header>
 
     <section className="community-hero">
       <div className="eyebrow"><span className="status-pulse" /> OPEN KNOWLEDGE / GLOBAL COMMUNITY</div>

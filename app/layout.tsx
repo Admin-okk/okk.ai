@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import HomeNavigation from "@/components/home-navigation";
 
 export const metadata: Metadata = {
   title: { default: "OKK — Open Developer Platform", template: "%s · OKK" },
@@ -13,5 +14,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en"><body>{children}</body></html>;
+  return <html lang="en"><body><HomeNavigation />{children}</body></html>;
 }
