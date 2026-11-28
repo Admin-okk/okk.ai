@@ -29,7 +29,7 @@ export default async function DocsPage() {
   ])).values());
 
   return <main className="shell">
-    <header className="topbar"><Link className="wordmark" href="/">OKK<span> / DOCS</span></Link><nav><Link href="/">Home</Link><Link href="/community">Community</Link><Link href="/dashboard">Dashboard</Link></nav></header>
+    <header className="topbar"><Link className="wordmark" href="/">OKK<span> / DOCS</span></Link><nav><Link href="/">Home</Link><Link href="/community">Community</Link><Link href="/tools">Tools</Link><Link href="/dashboard">Dashboard</Link></nav></header>
     <section className="page-head docs-page-head">
       <div className="eyebrow">DOCUMENTATION / DEVELOPER RESOURCE HUB</div>
       <h1>Build with <em>clarity.</em></h1>
