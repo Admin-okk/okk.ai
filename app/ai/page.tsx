@@ -52,7 +52,7 @@ export default function AIConsolePage(){
   try{
    const nav=navigator as Navigator & {gpu?:unknown;userAgentData?:{brands?:Array<{brand:string;version:string}>}};
    const ua=nav.userAgentData?.brands?.map(item=>item.brand).join(", ")||nav.userAgent;
-   const browserName=/Edg\\//.test(nav.userAgent)?"Microsoft Edge":/Chrome\\//.test(nav.userAgent)?"Chrome":/Safari\\//.test(nav.userAgent)?"Safari":/Firefox\\//.test(nav.userAgent)?"Firefox":"Unknown browser";
+   const browserName=nav.userAgent.includes("Edg/")?"Microsoft Edge":nav.userAgent.includes("Chrome/")?"Chrome":nav.userAgent.includes("Safari/")?"Safari":nav.userAgent.includes("Firefox/")?"Firefox":"Unknown browser";
    browserRows.push({name:"Browser identity",status:"PASS",detail:browserName+(ua?" · "+ua.slice(0,110):"")});
    browserRows.push({name:"Secure context",status:globalThis.isSecureContext?"PASS":"FAIL",detail:globalThis.isSecureContext?"HTTPS or trusted localhost context":"Browser AI APIs may be blocked outside secure contexts"});
    browserRows.push({name:"WebGPU",status:nav.gpu?"PASS":"UNSUPPORTED",detail:nav.gpu?"navigator.gpu is exposed":"WebGPU is not exposed in this browser context"});
