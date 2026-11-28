@@ -206,3 +206,15 @@
 @media(max-width:850px){.docs-card-grid{grid-template-columns:repeat(2,1fr)}.architecture-steps{grid-template-columns:repeat(2,1fr)}.docs-section-heading{display:block}.docs-section-heading>p{margin-top:14px}}
 @media(max-width:600px){.docs-index-hero,.docs-hero{padding:55px 0 38px}.docs-featured,.docs-published,.docs-section{padding:50px 0}.docs-card-grid{grid-template-columns:1fr 1fr}.docs-feature-card{min-height:200px;padding:15px}.docs-feature-card h3{font-size:16px;margin-top:25px}.docs-feature-card p{font-size:10px}.getting-started-hero{padding:22px 16px;margin-top:18px}.quickstart-grid{grid-template-columns:1fr}.quickstart-grid code{font-size:11px}.docs-reading-meta{gap:10px;font-size:8px}.docs-reading-meta a{margin-left:0}.markdown p{font-size:13px}.markdown h2.docs-heading{margin-top:38px}.lifecycle-panel{display:block}.lifecycle-states{margin-top:18px;gap:12px}.docs-pagination{font-size:10px}.architecture-visual{padding:10px}.architecture-steps{grid-template-columns:1fr}.architecture-steps article{padding:18px}.docs-next{display:block}.docs-next .button{margin-top:12px}.architecture-caption{font-size:8px}}
 @media(prefers-reduced-motion:reduce){.architecture-visual animateMotion{display:none}}
+
+
+.docs-outcome-panel{margin:35px 0 0;padding:26px;border:1px solid #3d4937;background:linear-gradient(120deg,#121a10,#0b0e0c)}
+.docs-outcome-panel h2{max-width:760px;font-size:clamp(25px,4vw,42px);line-height:1.08;letter-spacing:-.065em;margin:14px 0}
+.docs-outcome-panel>p{max-width:760px;color:#a7b0a5;font-size:12px;line-height:1.85}
+.docs-outcome-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;margin-top:24px;border:1px solid var(--line);background:var(--line)}
+.docs-outcome-steps>div{background:#0b0e0b;padding:17px}
+.docs-outcome-steps small,.health-example>small{font:9px var(--mono);color:var(--accent);letter-spacing:.08em}
+.docs-outcome-steps p{font-size:11px;line-height:1.75;color:#a1aaa1;margin:10px 0 0}
+.health-example{margin-top:18px;padding:15px 18px;border:1px solid var(--line);background:#090b09}
+.health-example pre{margin:12px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;color:#cfe5c3;font:11px/1.8 var(--mono)}
+@media(max-width:650px){.docs-outcome-panel{padding:20px 15px}.docs-outcome-steps{grid-template-columns:1fr}.docs-outcome-steps>div{padding:14px}.health-example{padding:13px}}
