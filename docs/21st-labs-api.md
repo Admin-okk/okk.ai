@@ -4,14 +4,16 @@
 
 ### 21st MCP Streamable HTTP proxy
 
-- `GET /api/integrations/21st/mcp` — authenticated connection status; never returns the secret.
+- `GET /api/integrations/21st/mcp/status` — authenticated connection status; never returns the secret.
 - `POST /api/integrations/21st/mcp` — authenticated JSON-RPC proxy to `https://21st.dev/api/mcp`.
+- `GET /api/integrations/21st/mcp` — authenticated server-to-client SSE stream (requires `Accept: text/event-stream`).
+- `DELETE /api/integrations/21st/mcp` — authenticated MCP session termination (requires `Mcp-Session-Id`).
 - Required server secret: `TWENTY_FIRST_API_KEY`.
 - Obtain a new key at `https://21st.dev/mcp`; retired Magic MCP keys were reset.
 - Supported protocol methods: initialize, ping, tools/list, tools/call, resources/list/read, prompts/list/get, completion/complete and logging/setLevel.
 - Request limit: 64 KB; rate limit: 30 requests/minute per IP fingerprint; upstream timeout: 20 seconds.
 - OKK allows only known MCP protocol methods. Read-only tools (search, get_component, get_inspiration, search_logo, get_usage) can be called without an approval header. Generation, iteration, publishing and unknown tools require explicit `x-okk-tool-approval: confirmed`.
-- Upstream MCP session/protocol headers are forwarded; API key is injected server-side and never forwarded to the browser.
+- Upstream MCP session/protocol headers are forwarded across POST, GET/SSE and DELETE; API key is injected server-side and never forwarded to the browser.
 - All calls are audited without logging prompts, tool arguments or credentials.
 
 Example client request after authentication:
@@ -50,6 +52,6 @@ x-okk-tool-approval: confirmed
 
 ## Configuration
 
-Add `TWENTY_FIRST_API_KEY` using the encrypted Cloudflare Worker secret store for the Preview environment only. Never add it to `.env.example`, GitHub source, browser variables (`NEXT_PUBLIC_*`), logs or chat.
+Add `TWENTY_FIRST_API_KEY` using the encrypted Cloudflare Worker secret store for the Preview environment only (for example, `wrangler secret put TWENTY_FIRST_API_KEY --env preview`). Never add it to `.env.example`, GitHub source, browser variables (`NEXT_PUBLIC_*`), logs or chat.
 
 Do not deploy until a separate Preview D1 database is configured.
