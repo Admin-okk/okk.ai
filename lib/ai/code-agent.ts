@@ -33,8 +33,25 @@ export function isSafeCodeAgentPath(path: string): boolean {
   }
   const parts = path.split("/");
   if (parts.some(part => !part || part === "." || part === "..")) return false;
-  const blocked = new Set(["node_modules", ".git", ".next", "dist", "build", ".npmrc", ".pypirc", "id_rsa", "id_ed25519"]);
-  return !parts.some(part => blocked.has(part.toLowerCase()) || /^\.env(?:$|\.)/i.test(part));
+  const blockedSegments = new Set([
+    "node_modules", ".git", ".next", "dist", "build",
+    ".ssh", ".aws", ".azure", ".kube", ".gnupg", ".docker",
+    ".npmrc", ".pypirc", ".netrc", ".envrc"
+  ]);
+  const blockedNames = new Set([
+    "id_rsa", "id_ed25519", "id_ecdsa", "id_dsa",
+    "credentials", "credentials.json", "secrets.json",
+    "secrets.yaml", "secrets.yml", "service-account.json",
+    "service-account-key.json", ".git-credentials"
+  ]);
+  return !parts.some(part => {
+    const name = part.toLowerCase();
+    return blockedSegments.has(name) ||
+      blockedNames.has(name) ||
+      /^\.env(?:$|\.)/i.test(name) ||
+      /^(?:credentials|secrets)(?:\.|$)/i.test(name) ||
+      /\.(?:pem|key|p12|pfx|ppk|jks|keystore|tfstate|tfstate\.backup)$/i.test(name);
+  });
 }
 
 
