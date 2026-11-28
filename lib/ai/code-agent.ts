@@ -30,6 +30,7 @@ export function buildCodeAgentPrompt(input: CodeAgentPromptInput): string {
 export function isSafeCodeAgentPath(path: string): boolean {
   const parts = path.split("/");
   return !path.startsWith("/") && !parts.some(part => part === ".." || part === ".") &&
-    !/(^|\/)(\.env(?:\.|$)|id_rsa|id_ed25519|\.npmrc|\.pypirc)(\/|$)/i.test(path) &&
-    !/(^|\/)(node_modules|\.git|\.next|dist|build)(\/|$)/i.test(path);
+    !/(^|\\/)\\.env(?:$|\\.)/i.test(path) &&
+    !/(^|\\/)(id_rsa|id_ed25519|\\.npmrc|\\.pypirc)(\\/|$)/i.test(path) &&
+    !/(^|\\/)(node_modules|\\.git|\\.next|dist|build)(\\/|$)/i.test(path);
 }
