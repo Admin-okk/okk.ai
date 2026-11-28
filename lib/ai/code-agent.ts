@@ -62,10 +62,11 @@ export function filterCodeAgentTree(entries: CodeAgentTreeEntry[], apiTruncated 
   files: CodeAgentTreeFile[];
   truncated: boolean;
 } {
-  const files = entries
+  const safeFiles = entries
     .filter(item => item.type === "blob" && typeof item.path === "string" && isSafeCodeAgentPath(item.path))
-    .filter(item => (item.size ?? 0) <= 80_000)
+    .filter(item => (item.size ?? 0) <= 80_000);
+  const files = safeFiles
     .slice(0, 500)
     .map(item => ({ path: item.path as string, size: item.size ?? 0 }));
-  return { files, truncated: apiTruncated || entries.length > 500 };
+  return { files, truncated: apiTruncated || safeFiles.length > 500 };
 }
