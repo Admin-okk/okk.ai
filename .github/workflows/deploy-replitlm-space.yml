@@ -6,6 +6,7 @@ on:
       hf_username:
         description: Hugging Face username or organization namespace
         required: true
+        default: OKK
         type: string
       space_name:
         description: New Space repository name
