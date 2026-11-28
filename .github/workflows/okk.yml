@@ -1,0 +1,9 @@
+name: Legacy OKK sample workflow (disabled)
+on:
+  workflow_dispatch:
+jobs:
+  notice:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Explain replacement
+        run: echo "This placeholder workflow has been replaced by .github/workflows/ci.yml."

@@ -1,0 +1,18 @@
+{
+  "routes": [
+    { "path": "/", "title": "OKK — Open Developer Infrastructure" },
+    { "path": "/brand", "title": "OKK — Brand guidelines" },
+    { "path": "/docs", "title": "OKK — Documentation" },
+    { "path": "/docs/:slug", "title": "OKK — Documentation detail" },
+    { "path": "/dashboard", "title": "OKK — Developer dashboard" },
+    { "path": "/playground", "title": "OKK — API playground" },
+    { "path": "/platform", "title": "OKK — Platform" },
+    { "path": "/support", "title": "OKK — Support center" },
+    { "path": "/terminal", "title": "OKK — Terminal simulator" },
+    { "path": "/community", "title": "OKK — Community" },
+    { "path": "/tools", "title": "OKK — Developer tools" },
+    { "path": "/admin", "title": "OKK — Admin" },
+    { "path": "/integrations/21st-labs", "title": "OKK — 21st Labs integrations" },
+    { "path": "/integrations/replitlm", "title": "OKK — ReplitLM experiment" }
+  ]
+}

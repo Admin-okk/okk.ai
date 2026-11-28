@@ -1,0 +1,155 @@
+openapi: 3.1.0
+info:
+  title: OKK Developer API
+  version: 1.0.0
+  description: Initial authenticated sandbox contract for the OKK developer platform.
+servers:
+  - url: https://YOUR-APP-HOST
+    description: Replace with your deployed application origin.
+security:
+  - BearerApiKey: []
+paths:
+  /api/health:
+    get:
+      security: []
+      summary: Platform health
+      responses:
+        "200": { description: Required dependencies are ready. }
+        "503": { description: A required dependency is unavailable. }
+  /api/v1/echo:
+    post:
+      summary: Authenticated sandbox echo
+      operationId: createEcho
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [message]
+              properties:
+                message: { type: string, minLength: 1, maxLength: 2000 }
+                sentAt: { type: string, format: date-time }
+      responses:
+        "200": { description: Echo response and rate-limit metadata. }
+        "400": { description: Invalid request body. }
+        "401": { description: Missing or invalid API key. }
+        "429": { description: Per-minute API limit exceeded. }
+
+  /api/integrations/21st/mcp/status:
+    get:
+      operationId: getTwentyFirstMcpStatus
+      summary: Check 21st MCP server-side configuration
+      security:
+        - SessionCookie: []
+      responses:
+        "200": { description: Connection readiness. Secret values are never returned. }
+        "401": { description: OKK session required. }
+  /api/integrations/21st/mcp/approval:
+    post:
+      operationId: issueTwentyFirstMcpToolApproval
+      summary: Issue a short-lived approval token for one MCP tool
+      security:
+        - SessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [toolName]
+              properties:
+                toolName: { type: string, minLength: 1, maxLength: 100, pattern: "^[a-zA-Z0-9_.:-]+$" }
+      responses:
+        "200": { description: Two-minute approval token bound to the current user and exact tool name. }
+        "400": { description: Invalid tool name. }
+        "401": { description: OKK session required. }
+        "429": { description: Approval request rate limit exceeded. }
+        "503": { description: Signing secret is not configured. }
+  /api/integrations/21st/mcp:
+    get:
+      operationId: openTwentyFirstMcpEventStream
+      summary: Open the upstream MCP server-to-client event stream
+      security:
+        - SessionCookie: []
+      parameters:
+        - { in: header, name: Accept, required: true, schema: { type: string, const: text/event-stream } }
+        - { in: header, name: Mcp-Session-Id, schema: { type: string } }
+        - { in: header, name: Mcp-Protocol-Version, schema: { type: string } }
+        - { in: header, name: Last-Event-ID, schema: { type: string } }
+      responses:
+        "200":
+          description: Server-sent event stream.
+          content:
+            text/event-stream: { schema: { type: string } }
+        "401": { description: OKK session required. }
+        "503": { description: 21st MCP secret is not configured. }
+    post:
+      operationId: callTwentyFirstMcp
+      summary: Send a JSON-RPC request to the 21st MCP server
+      security:
+        - SessionCookie: []
+      parameters:
+        - { in: header, name: Mcp-Protocol-Version, schema: { type: string } }
+        - { in: header, name: Mcp-Session-Id, schema: { type: string } }
+        - { in: header, name: x-okk-tool-approval, description: Required for generation, publishing and unknown tools after explicit user confirmation., schema: { type: string, enum: [confirmed] } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [jsonrpc, method]
+              properties:
+                jsonrpc: { type: string, const: "2.0" }
+                id: { oneOf: [{ type: string }, { type: integer }] }
+                method: { type: string, enum: [initialize, notifications/initialized, ping, tools/list, tools/call, resources/list, resources/read, prompts/list, prompts/get, completion/complete, logging/setLevel] }
+                params: { type: object, additionalProperties: true }
+      responses:
+        "200": { description: MCP JSON-RPC response or event stream. }
+        "400": { description: Invalid JSON-RPC request. }
+        "401": { description: OKK session required. }
+        "403": { description: MCP method is not allowlisted. }
+        "428": { description: Explicit approval required for this tool call. }
+        "429": { description: Rate limit exceeded. }
+        "503": { description: 21st MCP secret is not configured. }
+        "502": { description: Upstream unavailable or timed out. }
+    delete:
+      operationId: terminateTwentyFirstMcpSession
+      summary: Terminate an upstream MCP session
+      security:
+        - SessionCookie: []
+      parameters:
+        - { in: header, name: Mcp-Session-Id, required: true, schema: { type: string } }
+        - { in: header, name: Mcp-Protocol-Version, schema: { type: string } }
+      responses:
+        "200": { description: Session termination response. }
+        "401": { description: OKK session required. }
+        "400": { description: MCP session ID is required. }
+        "502": { description: Upstream session termination failed. }
+  /api/integrations/21st/registry:
+    get:
+      operationId: getAgentElementsRegistry
+      summary: Retrieve the public Agent Elements component registry
+      security: []
+      parameters:
+        - { in: query, name: source, schema: { type: string, enum: [agent-elements], default: agent-elements } }
+        - { in: query, name: component, description: Use index.json for the catalogue or a component slug such as agent-chat., schema: { type: string, pattern: "^(index\\.json|[a-z0-9][a-z0-9-]{0,79})$" } }
+      responses:
+        "200": { description: Registry index or component manifest. }
+        "400": { description: Unsupported source or invalid component slug. }
+        "404": { description: Component manifest not found. }
+        "429": { description: Rate limit exceeded. }
+        "502": { description: Registry upstream unavailable. }
+
+components:
+  securitySchemes:
+    SessionCookie:
+      type: apiKey
+      in: cookie
+      name: okk_session
+      description: Authenticated OKK browser session cookie.
+    BearerApiKey:
+      type: http
+      scheme: bearer
+      description: Create a key in the developer dashboard. Raw keys are displayed once.

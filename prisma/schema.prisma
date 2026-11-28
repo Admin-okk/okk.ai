@@ -1,0 +1,106 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["driverAdapters"]
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  name         String?
+  passwordHash String
+  role         String    @default("DEVELOPER")
+  apiKeys      ApiKey[]
+  docs         DocPage[] @relation("DocAuthor")
+  usage        ApiUsage[]
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+model ApiKey {
+  id                 String    @id @default(cuid())
+  userId             String
+  user               User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name               String
+  prefix             String
+  keyHash            String    @unique
+  scopes             Json      @default("[]")
+  rateLimitPerMinute Int       @default(60)
+  expiresAt          DateTime?
+  revokedAt          DateTime?
+  lastUsedAt         DateTime?
+  usage              ApiUsage[]
+  createdAt          DateTime  @default(now())
+  @@index([userId, revokedAt])
+}
+
+model DocCategory {
+  id        String    @id @default(cuid())
+  name      String
+  slug      String    @unique
+  sortOrder Int       @default(0)
+  pages     DocPage[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model DocPage {
+  id          String       @id @default(cuid())
+  categoryId  String
+  category    DocCategory  @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  authorId    String
+  author      User         @relation("DocAuthor", fields: [authorId], references: [id], onDelete: Restrict)
+  title       String
+  slug        String       @unique
+  summary     String       @default("")
+  content     String
+  version     String       @default("v1")
+  status      String       @default("DRAFT")
+  publishedAt DateTime?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  @@index([categoryId, status])
+  @@index([status, publishedAt])
+}
+
+model ApiUsage {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  apiKeyId   String?
+  apiKey     ApiKey?  @relation(fields: [apiKeyId], references: [id], onDelete: SetNull)
+  requestId  String   @unique
+  method     String
+  path       String
+  statusCode Int
+  latencyMs  Int
+  occurredAt DateTime @default(now())
+  @@index([userId, occurredAt])
+  @@index([apiKeyId, occurredAt])
+}
+
+model RateLimitBucket {
+  id          String   @id @default(cuid())
+  bucketKey   String
+  windowStart DateTime
+  count       Int      @default(0)
+  updatedAt   DateTime @updatedAt
+  @@unique([bucketKey, windowStart])
+  @@index([windowStart])
+}
+
+model AuditEvent {
+  id         String   @id @default(cuid())
+  actorId    String?
+  action     String
+  targetType String
+  targetId   String?
+  metadata   Json     @default("{}")
+  createdAt  DateTime @default(now())
+  @@index([actorId, createdAt])
+  @@index([targetType, targetId])
+}

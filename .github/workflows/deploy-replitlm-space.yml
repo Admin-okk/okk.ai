@@ -1,0 +1,78 @@
+name: Deploy ReplitLM to Hugging Face ZeroGPU
+
+on:
+  workflow_dispatch:
+    inputs:
+      hf_username:
+        description: Hugging Face username or organization namespace
+        required: true
+        default: OKK
+        type: string
+      space_name:
+        description: New Space repository name
+        required: true
+        default: okk-replitlm
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  create-zero-gpu-space:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Hugging Face Hub client
+        run: python -m pip install --upgrade huggingface_hub
+
+      - name: Create a new public ZeroGPU Space and upload app
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_USERNAME: ${{ inputs.hf_username }}
+          SPACE_NAME: ${{ inputs.space_name }}
+        run: |
+          python - <<'PY'
+          import os
+          from huggingface_hub import HfApi
+
+          token = os.environ.get("HF_TOKEN", "")
+          username = os.environ["HF_USERNAME"].strip()
+          space_name = os.environ["SPACE_NAME"].strip()
+
+          if not token:
+              raise SystemExit("Missing HF_TOKEN repository secret. Do not paste a token into chat or source code.")
+          if not username or "/" in username:
+              raise SystemExit("Enter a Hugging Face username or organization namespace, not a full repo path.")
+          if not space_name or "/" in space_name:
+              raise SystemExit("SPACE_NAME must be a single repository name.")
+
+          api = HfApi(token=token)
+          repo_id = f"{username}/{space_name}"
+
+          # Fail safely if the target already exists. This workflow only creates a new
+          # Space and never changes hardware on an existing Space.
+          api.create_repo(
+              repo_id=repo_id,
+              repo_type="space",
+              space_sdk="gradio",
+              space_hardware="zero-a10g",
+              private=False,
+              exist_ok=False,
+          )
+          api.upload_folder(
+              repo_id=repo_id,
+              repo_type="space",
+              folder_path="services/replitlm/space",
+              ignore_patterns=["__pycache__/**", "*.pyc"],
+              commit_message="Create OKK ReplitLM ZeroGPU demo",
+          )
+          print(f"Created public ZeroGPU Space: https://huggingface.co/spaces/{repo_id}")
+          PY

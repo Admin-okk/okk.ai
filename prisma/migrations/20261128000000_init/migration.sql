@@ -1,0 +1,2 @@
+-- D1 migrations are managed by Wrangler from /migrations.
+-- This file is intentionally empty to prevent PostgreSQL-only SQL from being applied.
