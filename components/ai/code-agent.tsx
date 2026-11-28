@@ -24,6 +24,7 @@ export default function OPCLAXCodeAgent() {
   const [loadingRepo,setLoadingRepo]=useState(false);
   const [repoMessage,setRepoMessage]=useState("");
   const [error,setError]=useState("");
+  const [copyMessage,setCopyMessage]=useState("");
   const [output,setOutput]=useState<{output:string;provider?:string;model?:string;fallbackFrom?:string}|null>(null);
 
   async function run(event:FormEvent<HTMLFormElement>) {
@@ -51,7 +52,7 @@ export default function OPCLAXCodeAgent() {
 
   return <section className="ai-section" id="opclax-code-agent">
     <div className="ai-section-title"><div><span>10 / OPCLAX CODE AGENT</span><h2>Repository-aware engineering workflow</h2></div><span className="ai-pill">DRAFT MODE</span></div>
-    <p className="ai-diagnostics-note">Scope a repository and branch, provide relevant source files or a diff, then ask the Agent to analyze, draft a patch, design tests or review security. The current Preview does not fetch repository contents automatically; paste only the files needed for the task.</p>
+    <p className="ai-diagnostics-note">Scope a repository and branch, load up to eight explicitly selected files from GitHub, or paste a diff/log. The Agent can analyze, draft a patch, design tests and review security without writing to your repository.</p>
     <div className="opclax-agent-steps"><div><b>01</b><strong>Scope</strong><small>Repository · branch · paths</small></div><div><b>02</b><strong>Understand</strong><small>Source context · objective</small></div><div><b>03</b><strong>Propose</strong><small>Plan · patch · tests</small></div><div><b>04</b><strong>Review</strong><small>Human approval gate</small></div></div>
     <div className="opclax-agent-workflows">{WORKFLOWS.map(item=><button type="button" key={item.id} className={workflow===item.id?"active":""} onClick={()=>setWorkflow(item.id)}><b>{item.title}</b><small>{item.description}</small></button>)}</div>
     <form className="opclax-playground" onSubmit={run}>
@@ -84,7 +85,7 @@ export default function OPCLAXCodeAgent() {
       <div className="opclax-form-foot"><span>CONTEXT MAX 3,600 CHARS · READ / PROPOSE ONLY</span><button className="ai-run-button" type="submit" disabled={busy||source.trim().length<10||goal.trim().length<5}>{busy?"AGENT WORKING…":"RUN CODE AGENT →"}</button></div>
     </form>
     {error&&<div className="opclax-error" role="alert">{error}</div>}
-    {output&&<div className="ai-output"><div><span>AGENT OUTPUT · {output.provider??"OPCLAX"} / {output.model??"MODEL"}</span>{output.fallbackFrom&&<small>FALLBACK FROM {output.fallbackFrom}</small>}</div><pre>{output.output}</pre></div>}
+    {output&&<div className="ai-output"><div><span>AGENT OUTPUT · {output.provider??"OPCLAX"} / {output.model??"MODEL"}</span><div className="opclax-output-actions">{output.fallbackFrom&&<small>FALLBACK FROM {output.fallbackFrom}</small>}<button type="button" onClick={async()=>{try{await navigator.clipboard.writeText(output.output);setCopyMessage("Output copied.");}catch{setCopyMessage("Clipboard unavailable in this browser.");}}}>COPY OUTPUT</button></div></div><pre>{output.output}</pre>{copyMessage&&<small className="opclax-copy-status" role="status">{copyMessage}</small>}</div>}
     <div className="opclax-agent-safety"><b>SAFE CHANGE POLICY</b><p>Code Agent reads only the explicitly selected files through the authenticated server route. Private repositories require a server-side GITHUB_TOKEN. It does not execute generated code, write commits, push branches, open pull requests or deploy. Review every proposed change, run project checks and explicitly approve any future write-enabled workflow.</p></div>
   </section>;
 }
