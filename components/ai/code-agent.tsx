@@ -72,7 +72,7 @@ export default function OPCLAXCodeAgent() {
           const response=await fetch("/api/ai/code-agent/repository",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({repository,ref:branch,paths:selectedPaths})});
           const payload=await response.json() as {files?:Array<{path:string;content:string;truncated:boolean}>;error?:{message?:string};totalChars?:number;truncated?:boolean};
           if(!response.ok)throw new Error(payload.error?.message||"Repository files could not be loaded.");
-          const joined=(payload.files??[]).map(file=>"// FILE: "+file.path+"\\n"+file.content).join("\\n\\n");
+          const joined=(payload.files??[]).map(file=>"// FILE: "+file.path+"\n"+file.content).join("\n\n");
           setSource(joined.slice(0,3600));
           setRepoMessage("Loaded "+(payload.files?.length??0)+" file(s) · "+(payload.totalChars??0)+" source characters"+(payload.truncated||joined.length>3600?" · context truncated to fit the model prompt":""));
         }catch(reason){setRepoMessage(reason instanceof Error?reason.message:"Repository load failed.");}
