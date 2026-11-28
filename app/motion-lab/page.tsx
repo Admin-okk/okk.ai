@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type CSSProperties } from "react";
 import "./motion-lab.css";
 
 type MotionItem = { id: string; title: string; group: string; description: string; tech: string; angle: string; code: string };
@@ -44,7 +44,7 @@ const angles = ["Front","Orbit","Side"];
 const snippets = (item: MotionItem) => `/* OKK Motion Lab / ${item.title} */\n${item.code}\n\n/* Respect reduced motion */\n@media (prefers-reduced-motion: reduce) {\n  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }\n}`;
 
 function DemoVisual({kind, angle="Front", intensity=65}:{kind:string;angle?:string;intensity?:number}) {
-  return <div className={`ml-visual ml-${kind.replaceAll(" ","-").toLowerCase()} ml-angle-${angle.toLowerCase()}`} style={{"--power":intensity/100} as React.CSSProperties} aria-hidden="true">
+  return <div className={`ml-visual ml-${kind.replaceAll(" ","-").toLowerCase()} ml-angle-${angle.toLowerCase()}`} style={{"--power":intensity/100} as CSSProperties} aria-hidden="true">
     <div className="ml-grid" /><div className="ml-orbit ml-orbit-a" /><div className="ml-orbit ml-orbit-b" />
     <div className="ml-object"><i /><b /><span /><em /></div>
     <div className="ml-scan" /><div className="ml-spark ml-spark-a" /><div className="ml-spark ml-spark-b" />
