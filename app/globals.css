@@ -284,3 +284,38 @@
 .docs-article-footer a{color:var(--accent)}
 @media(max-width:850px){.docs-start-grid,.docs-resource-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.docs-section-heading{display:block}.docs-section-heading>p{margin-top:12px}}
 @media(max-width:560px){.docs-page-meta{gap:12px}.docs-start-section,.docs-library-section{padding:38px 0 44px}.docs-start-grid,.docs-resource-grid{grid-template-columns:1fr}.docs-start-card{min-height:140px}.docs-resource-card{min-height:unset}.docs-section-heading h2{font-size:29px}.docs-topic-heading h3{font-size:18px}.docs-category-nav{gap:6px}.docs-category-nav a{font-size:9px;padding:7px 8px}.docs-article-footer{flex-direction:column}}
+
+
+/* OKK Developer Tools — same Docs tokens, square controls and responsive layout */
+.docs-toolbox{margin:42px 0 60px;border:1px solid var(--line);background:#0b0d0d}
+.docs-tool-tabs{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--line);background:#090b0b}
+.docs-tool-tabs button{min-height:48px;padding:0 16px;border:0;border-right:1px solid var(--line);background:transparent;color:#929a94;font:9px var(--mono);letter-spacing:.07em}
+.docs-tool-tabs button:hover,.docs-tool-tabs button.active{background:#151a15;color:var(--accent)}
+.docs-tool-tabs button.active{box-shadow:inset 0 -2px 0 var(--accent)}
+.docs-tool-panel{padding:25px}
+.docs-tool-heading{display:flex;justify-content:space-between;align-items:start;gap:20px;margin-bottom:24px}
+.docs-tool-heading small{font:9px var(--mono);letter-spacing:.1em;color:var(--accent)}
+.docs-tool-heading h2{font-size:clamp(22px,3vw,30px);letter-spacing:-.05em;margin:7px 0}
+.docs-tool-heading p{color:var(--muted);font-size:12px;margin:0}
+.docs-tool-heading>span{border:1px solid var(--line);padding:7px 9px;color:#9ca49d;font:9px var(--mono);white-space:nowrap}
+.docs-tool-label{display:block;margin:18px 0 8px;color:#9ca49d;font:9px var(--mono);letter-spacing:.09em}
+.docs-tool-panel textarea,.docs-tool-input{display:block;width:100%;min-width:0;background:#070909;border:1px solid #343a35;color:#e6ebe5;padding:13px;font:12px/1.7 var(--mono);border-radius:0;resize:vertical}
+.docs-tool-panel textarea:focus,.docs-tool-input:focus{outline:2px solid var(--accent);outline-offset:2px}
+.docs-tool-panel .actions{margin:14px 0 22px}
+.docs-tool-output{max-height:440px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#070909;border:1px solid var(--line);padding:16px;color:#c9e9a5;font:11px/1.8 var(--mono)}
+.docs-tool-error{border-left:2px solid #e17f7f;padding:9px 12px;background:#1b1010;color:#ffaaaa;font:11px/1.6 var(--mono)}
+.docs-tool-warning{margin:14px 0;color:#d7bd7b;font-size:11px}
+.docs-tool-muted{color:var(--muted);font-size:11px;line-height:1.7}
+.docs-status-result{margin:16px 0;padding:20px;border:1px solid var(--line);background:#101411}
+.docs-status-result small{color:var(--accent);font:10px var(--mono)}
+.docs-status-result h3{font-size:25px;margin:7px 0}
+.docs-status-result p{color:var(--muted);font-size:12px;margin:0}
+.docs-status-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:20px}
+.docs-status-list button{display:flex;gap:10px;align-items:center;text-align:left;padding:12px;border:0;background:#0a0c0c;color:#aaa;font-size:10px}
+.docs-status-list button b{font:11px var(--mono);color:var(--accent)}
+.docs-status-list button.active,.docs-status-list button:hover{background:#151a15;color:#fff}
+.docs-tool-request-line{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-top:16px}
+.docs-tool-request-line code{color:var(--accent);font:11px var(--mono)}
+.docs-tool-request-line .button:disabled{opacity:.45;cursor:not-allowed}
+.docs-tools-note{border-top:1px solid var(--line)}
+@media(max-width:650px){.docs-tool-panel{padding:16px}.docs-tool-heading{display:block}.docs-tool-heading>span{display:inline-block;margin-top:12px}.docs-tool-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.docs-tool-tabs button{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:0 8px}.docs-status-list{grid-template-columns:repeat(2,minmax(0,1fr))}.docs-tool-request-line{align-items:stretch;flex-direction:column}.docs-tool-request-line .button{width:100%}}
