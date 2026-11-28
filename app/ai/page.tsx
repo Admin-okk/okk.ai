@@ -61,7 +61,7 @@ export default function AIConsolePage(){
    browserRows.push({name:"OffscreenCanvas",status:typeof OffscreenCanvas!=="undefined"?"PASS":"UNSUPPORTED",detail:typeof OffscreenCanvas!=="undefined"?"OffscreenCanvas is available":"OffscreenCanvas is not exposed"});
    browserRows.push({name:"IndexedDB",status:typeof indexedDB!=="undefined"?"PASS":"UNSUPPORTED",detail:typeof indexedDB!=="undefined"?"Local browser storage API is available":"IndexedDB is unavailable"});
    const aiApis=["LanguageModel","Translator","LanguageDetector","Summarizer","Writer","Rewriter","Proofreader"];
-   const aiAvailable=aiApis.filter(name=>typeof (globalThis as Record<string,unknown>)[name]!=="undefined");
+   const aiAvailable=aiApis.filter(name=>typeof (globalThis as unknown as Record<string,unknown>)[name]!=="undefined");
    browserRows.push({name:"Built-in AI APIs",status:aiAvailable.length?"PASS":"UNSUPPORTED",detail:aiAvailable.length?aiAvailable.join(", "):"No Chrome Built-in AI API constructors are exposed"});
 
    const apiByTask:Record<AITask,string>={translate:"Translator","detect-language":"LanguageDetector",summarize:"Summarizer",prompt:"LanguageModel",write:"Writer",rewrite:"Rewriter",proofread:"Proofreader"};
