@@ -8,7 +8,6 @@ export const metadata = {
 
 export default function ToolsPage() {
   return <main className="shell">
-    <header className="topbar"><Link className="wordmark" href="/">OKK<span> / TOOLS</span></Link><nav><Link href="/docs">Docs</Link><Link href="/playground">Playground</Link><Link href="/dashboard">Dashboard</Link></nav></header>
     <section className="page-head docs-page-head">
       <div className="eyebrow">DEVELOPER WORKSPACE / UTILITIES</div>
       <h1>Tools for <em>builders.</em></h1>
