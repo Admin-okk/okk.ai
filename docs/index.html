@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#050505"><link rel="icon" type="image/svg+xml" href="okk-mark.svg"><meta name="description" content="OKK developer documentation — getting started, API reference, authentication and deployment.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;450;500;550;600;650;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <title>OKK Docs — Developer Documentation</title>
 <style>
-:root{color-scheme:dark;--bg:#08090b;--surface:#0d0f13;--surface2:#11141a;--line:#252a33;--text:#e8eaf0;--muted:#929aa8;--soft:#bbc1cc;--accent:#b8d2ff;--accent2:#7daeff;--green:#8ed9ad;--yellow:#e6c98c;--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Consolas,monospace;--sans:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+:root{color-scheme:dark;--bg:#08090b;--surface:#0d0f13;--surface2:#11141a;--line:#252a33;--text:#e8eaf0;--muted:#929aa8;--soft:#bbc1cc;--accent:#b8d2ff;--accent2:#7daeff;--green:#8ed9ad;--yellow:#e6c98c;--mono:"Geist Mono",ui-monospace,SFMono-Regular,Consolas,monospace;--sans:"Geist",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:88px}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.75 var(--sans)}a{color:var(--accent);text-decoration:none}a:hover{color:#fff}button,input{font:inherit}button{cursor:pointer;border-radius:0}
 .top{height:62px;position:sticky;top:0;z-index:20;background:#08090bf2;border-bottom:1px solid var(--line);backdrop-filter:blur(14px)}
 .top-inner{height:100%;max-width:1440px;padding:0 28px;margin:auto;display:flex;align-items:center;gap:28px}
@@ -17,7 +18,7 @@
 .nav-link{display:flex;align-items:center;min-height:32px;padding:5px 10px;border-left:1px solid transparent;color:#aeb5c1;font-size:12px}.nav-link:hover{color:white;background:#ffffff07}.nav-link.active{border-left:2px solid var(--accent2);background:#a9caff0c;color:#e9f1ff}
 .main{min-width:0;padding:48px clamp(24px,5vw,76px) 90px;max-width:900px;width:100%;margin:0 auto}
 .crumb{font:10px var(--mono);color:#7e8795;letter-spacing:.5px;margin-bottom:22px}.crumb span{color:#c4d8fa}
-h1{font:600 clamp(32px,4vw,44px)/1.2 var(--sans);letter-spacing:-1.5px;margin:0 0 15px}h2{font:600 23px/1.3 var(--sans);letter-spacing:-.5px;margin:46px 0 14px;scroll-margin-top:90px}h3{font:600 16px/1.4 var(--sans);margin:27px 0 10px;scroll-margin-top:90px}
+h1{font:600 clamp(32px,4vw,44px)/1.2 var(--sans);letter-spacing:-.04em;margin:0 0 15px}h2{font:600 23px/1.3 var(--sans);letter-spacing:-.025em;margin:46px 0 14px;scroll-margin-top:90px}h3{font:600 16px/1.4 var(--sans);letter-spacing:-.015em;margin:27px 0 10px;scroll-margin-top:90px}
 .lead{font-size:16px;color:#aeb6c3;max-width:700px;margin:0 0 28px}.meta{display:flex;align-items:center;gap:12px;color:#798391;font:10px var(--mono);margin:0 0 32px}.pill{border:1px solid #344355;color:#a9c9f5;padding:2px 7px;font:9px var(--mono);letter-spacing:.5px}
 p{color:#b9c0cb;margin:12px 0}ul,ol{padding-left:23px;color:#b9c0cb}li{padding:3px 0}strong{color:#e6eaf1;font-weight:600}
 .callout{margin:20px 0;padding:14px 16px;background:#10151d;border:1px solid #283748;border-left:2px solid var(--accent2);color:#c2cad5}.callout.warn{border-left-color:var(--yellow);border-color:#403827;background:#17140f}.callout.good{border-left-color:var(--green)}
@@ -109,6 +110,18 @@ body{height:100vh;height:100dvh;min-height:0;overflow:hidden;display:flex;flex-d
 /* Prevent accidental horizontal dragging while preserving vertical swipe scrolling. */
 body,.top,.shell,.main{touch-action:pan-y}
 
+
+/* Precision controls — thin bright-white borders and square geometry. */
+button,.search-trigger,.copy,.mobile-menu,.page-nav a,.card{border-radius:0!important;box-shadow:none}
+button,.search-trigger,.copy,.mobile-menu{transition:border-color .16s ease,background-color .16s ease,color .16s ease}
+button:hover,.search-trigger:hover,.copy:hover,.mobile-menu:hover,.page-nav a:hover,.card:hover{border-color:rgba(255,255,255,.9)!important}
+button:focus-visible,.search-trigger:focus-visible,.copy:focus-visible,.mobile-menu:focus-visible,.page-nav a:focus-visible,.card:focus-visible{outline:1px solid #fff;outline-offset:2px}
+.search-trigger{min-width:38px;border:1px solid rgba(255,255,255,.68)!important;background:#111!important;color:#f5f5f5!important;gap:10px}
+.search-icon{width:17px;height:17px;flex:0 0 17px;display:block;overflow:visible;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.search-label{color:#d0d0d0}
+.search-trigger:hover{background:#191919!important;border-color:#fff!important}
+@media(max-width:700px){.search-trigger{width:40px;height:38px;min-width:40px;padding:0;justify-content:center}.search-icon{width:19px;height:19px;flex-basis:19px}.search-label,.search-trigger .key{display:none}}
+
 </style>
 </head>
 <body>
@@ -116,7 +129,7 @@ body,.top,.shell,.main{touch-action:pan-y}
 <button class="mobile-menu" id="menuBtn" aria-label="Open navigation">☰</button>
 <a class="brand" href="#/start/getting-started"><img class="brand-logo" src="okk-mark.svg" alt="" width="30" height="30"> <span class="brand-name">OKK</span> <small>DOCUMENTATION</small></a>
 <nav class="toplinks"><a href="#/start/getting-started">DOCS</a><a href="#/api/overview">API REFERENCE</a><a href="https://github.com/zskbot/okk">GITHUB ↗</a></nav>
-<button class="search-trigger" id="searchBtn">⌕ <span>Search documentation...</span><span class="key">⌘ K</span></button>
+<button class="search-trigger" id="searchBtn" aria-label="Search documentation"><svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg><span class="search-label">Search documentation...</span><span class="key">⌘ K</span></button>
 </div></header>
 <div class="overlay" id="overlay"></div>
 <div class="search-modal" id="searchModal"><input class="search-input" id="searchInput" placeholder="Search docs, endpoints, guides..." autocomplete="off"><div class="results" id="results"><div class="result"><small>SEARCH</small>Type to search documentation</div></div></div>
