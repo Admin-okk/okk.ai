@@ -92,3 +92,18 @@ test("caps repository tree results and preserves GitHub truncation metadata", as
   assert.equal(result.truncated, true);
   assert.equal(filterCodeAgentTree([], true).truncated, true);
 });
+
+test("does not report truncation when only filtered-out paths exceed the cap", async () => {
+  const { filterCodeAgentTree } = await import("../lib/ai/code-agent");
+  const entries = [
+    { path: "src/index.ts", type: "blob", size: 100 },
+    ...Array.from({ length: 520 }, (_, index) => ({
+      path: "node_modules/pkg-" + index + "/index.js",
+      type: "blob",
+      size: 100
+    }))
+  ];
+  const result = filterCodeAgentTree(entries);
+  assert.deepEqual(result.files, [{ path: "src/index.ts", size: 100 }]);
+  assert.equal(result.truncated, false);
+});
