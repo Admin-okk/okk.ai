@@ -28,17 +28,17 @@ The current API surface is intentionally small. The OpenAPI contract is publishe
 
 | Method | Endpoint | Authentication | Purpose |
 | --- | --- | --- | --- |
-| GET | `/api/health` | None | Check application and required dependency readiness |
-| POST | `/api/v1/echo` | Bearer API key with `echo:write` scope | Authenticated sandbox request |
-| GET | `/api/keys` | Developer session | List the signed-in user's API keys |
-| POST | `/api/keys` | Developer session + same-origin request | Create an API key |
-| GET | `/api/docs` | None | List published documentation |
+| GET | \`/api/health\` | None | Check application and required dependency readiness |
+| POST | \`/api/v1/echo\` | Bearer API key with \`echo:write\` scope | Authenticated sandbox request |
+| GET | \`/api/keys\` | Developer session | List the signed-in user's API keys |
+| POST | \`/api/keys\` | Developer session + same-origin request | Create an API key |
+| GET | \`/api/docs\` | None | List published documentation |
 
 The documentation publishing endpoint is administrator-only. It is not a public content submission API.
 
 ## Authentication model
 
-The sandbox endpoint uses an API key created from the developer dashboard. Send it in the `Authorization: Bearer` header over HTTPS. API keys do not grant administrator privileges.
+The sandbox endpoint uses an API key created from the developer dashboard. Send it in the \`Authorization: Bearer\` header over HTTPS. API keys do not grant administrator privileges.
 
 ## Contract boundaries
 
@@ -53,36 +53,36 @@ The echo endpoint is a sandbox example, not a general proxy or a production data
     category: { name: "API reference", slug: "api-reference" },
     content: `# Make your first authenticated API request
 
-This walkthrough uses the implemented `POST /api/v1/echo` sandbox endpoint.
+This walkthrough uses the implemented \`POST /api/v1/echo\` sandbox endpoint.
 
 ## 1. Create an API key
 
 Sign in to the [developer dashboard](/dashboard), create a key with a recognizable name, and copy the raw key immediately. The raw value is returned only once. If you lose it, revoke that key and create another.
 
-The current key creation flow assigns the `echo:write` scope.
+The current key creation flow assigns the \`echo:write\` scope.
 
 ## 2. Send a request
 
 Keep the key in a server-side environment variable. Do not paste a real key into a browser bundle or commit it to source control.
 
-```bash
+\`\`\`bash
 curl -X POST "$OKK_API_BASE/api/v1/echo" \
   -H "Authorization: Bearer $OKK_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{"message":"Hello from OKK","sentAt":"2026-11-28T12:00:00.000Z"}'
-```
+\`\`\`
 
-Set `OKK_API_BASE` to the origin of the environment you are authorized to use. The OpenAPI server entry is a placeholder until an environment host is configured.
+Set \`OKK_API_BASE\` to the origin of the environment you are authorized to use. The OpenAPI server entry is a placeholder until an environment host is configured.
 
 ## 3. Understand the response
 
-A successful response contains `data.echo`, `data.receivedAt`, and `meta` fields for the request ID and rate-limit state. The response also includes `X-Request-Id`, `X-RateLimit-Limit` and `X-RateLimit-Remaining` headers.
+A successful response contains \`data.echo\`, \`data.receivedAt\`, and \`meta\` fields for the request ID and rate-limit state. The response also includes \`X-Request-Id\`, \`X-RateLimit-Limit\` and \`X-RateLimit-Remaining\` headers.
 
 ## Request validation
 
-- `message` is required and must contain 1–2000 characters.
-- `sentAt` is optional and must be a valid ISO date-time.
-- The API key must include `echo:write`.
+- \`message\` is required and must contain 1–2000 characters.
+- \`sentAt\` is optional and must be a valid ISO date-time.
+- The API key must include \`echo:write\`.
 
 ## Common errors
 
@@ -90,10 +90,10 @@ A successful response contains `data.echo`, `data.receivedAt`, and `meta` fields
 | --- | --- |
 | 400 | Invalid JSON payload or message |
 | 401 | Missing or invalid API key |
-| 403 | API key does not include `echo:write` |
+| 403 | API key does not include \`echo:write\` |
 | 429 | Per-minute key limit exceeded |
 
-A 429 response includes `Retry-After: 60`. Respect the limit instead of retrying continuously.`
+A 429 response includes \`Retry-After: 60\`. Respect the limit instead of retrying continuously.`
   },
   {
     id: "resource-api-javascript",
@@ -108,16 +108,16 @@ Use a server-side runtime such as a Node.js route handler, worker or backend job
 
 ## Configure environment variables
 
-```bash
+\`\`\`bash
 OKK_API_BASE=https://your-okk-host.example
 OKK_API_KEY=okk_live_replace_with_your_key
-```
+\`\`\`
 
 The hostname above is a placeholder. Use the exact base URL supplied for your authorized OKK environment.
 
 ## Minimal client
 
-```ts
+\`\`\`ts
 const baseUrl = process.env.OKK_API_BASE;
 const apiKey = process.env.OKK_API_KEY;
 
@@ -128,7 +128,7 @@ if (!baseUrl || !apiKey) {
 const response = await fetch(new URL("/api/v1/echo", baseUrl), {
   method: "POST",
   headers: {
-    authorization: `Bearer ${apiKey}`,
+    authorization: \`Bearer \${apiKey}\`,
     "content-type": "application/json",
   },
   body: JSON.stringify({ message: "Hello from Node.js" }),
@@ -138,12 +138,12 @@ const payload = await response.json();
 
 if (!response.ok) {
   throw new Error(
-    `OKK request failed (${response.status}): ${payload?.error?.message ?? "Unknown error"}`,
+    \`OKK request failed (\${response.status}): \${payload?.error?.message ?? "Unknown error"}\`,
   );
 }
 
 console.log(payload.data.echo);
-```
+\`\`\`
 
 ## Production guidance
 
@@ -168,14 +168,14 @@ The sandbox API returns structured errors with a machine-readable code, message 
 
 | HTTP status | Error code | Recommended action |
 | --- | --- | --- |
-| 400 | `INVALID_ARGUMENT` | Validate the JSON body and message length |
-| 401 | `UNAUTHORIZED` | Check that the key exists, is valid and is sent as a Bearer token |
-| 403 | `INSUFFICIENT_SCOPE` | Create/use a key with the required scope |
-| 429 | `RATE_LIMITED` | Wait for the retry window before sending another request |
+| 400 | \`INVALID_ARGUMENT\` | Validate the JSON body and message length |
+| 401 | \`UNAUTHORIZED\` | Check that the key exists, is valid and is sent as a Bearer token |
+| 403 | \`INSUFFICIENT_SCOPE\` | Create/use a key with the required scope |
+| 429 | \`RATE_LIMITED\` | Wait for the retry window before sending another request |
 
 ## Rate-limit metadata
 
-Successful echo responses include the configured per-key limit, remaining requests and reset time in `meta.rateLimit`. Response headers expose `X-RateLimit-Limit` and `X-RateLimit-Remaining`. A rate-limited response includes `Retry-After: 60` and a reset timestamp in its error payload.
+Successful echo responses include the configured per-key limit, remaining requests and reset time in \`meta.rateLimit\`. Response headers expose \`X-RateLimit-Limit\` and \`X-RateLimit-Remaining\`. A rate-limited response includes \`Retry-After: 60\` and a reset timestamp in its error payload.
 
 The exact per-key limit is configured by the platform. Do not assume a fixed quota in your application.
 
@@ -207,16 +207,16 @@ OKK publishes its initial API contract as [OpenAPI YAML](/openapi.yaml). The con
 - API title: OKK Developer API
 - Contract version: 1.0.0
 - Authentication scheme: HTTP Bearer API key
-- Health check: `GET /api/health`
-- Sandbox operation: `POST /api/v1/echo`
+- Health check: \`GET /api/health\`
+- Sandbox operation: \`POST /api/v1/echo\`
 
 ## Use the contract
 
-You can import `/openapi.yaml` into an OpenAPI-compatible editor or client generator. The server URL is intentionally a placeholder; configure it for the target environment before generating a client.
+You can import \`/openapi.yaml\` into an OpenAPI-compatible editor or client generator. The server URL is intentionally a placeholder; configure it for the target environment before generating a client.
 
 ## Keep it accurate
 
-When an API route changes, update both `openapi/okk.v1.yaml` and the public copy in `public/openapi.yaml`. Include request constraints, authentication requirements, response schemas and error statuses. Do not document planned endpoints as if they were available.`
+When an API route changes, update both \`openapi/okk.v1.yaml\` and the public copy in \`public/openapi.yaml\`. Include request constraints, authentication requirements, response schemas and error statuses. Do not document planned endpoints as if they were available.`
   },
   {
     id: "resource-docs-authoring",
@@ -233,17 +233,17 @@ The Docs index combines published D1-backed pages with the reviewed built-in res
 
 A documentation page includes:
 
-- `title`, `slug`, `summary` and Markdown `content`
-- `version` and an existing `categorySlug`
-- `status`: `DRAFT` or `PUBLISHED`
+- \`title\`, \`slug\`, \`summary\` and Markdown \`content\`
+- \`version\` and an existing \`categorySlug\`
+- \`status\`: \`DRAFT\` or \`PUBLISHED\`
 
 ## Publishing API
 
-`POST /api/docs` requires an authenticated administrator session and a same-origin request. The route validates the payload and category before creating a page. Public listing and article queries expose only records with `PUBLISHED` status.
+\`POST /api/docs\` requires an authenticated administrator session and a same-origin request. The route validates the payload and category before creating a page. Public listing and article queries expose only records with \`PUBLISHED\` status.
 
 Example payload:
 
-```json
+\`\`\`json
 {
   "title": "Deploy an integration",
   "slug": "deploy-an-integration",
@@ -253,7 +253,7 @@ Example payload:
   "status": "DRAFT",
   "content": "# Deploy an integration\n\nWrite reviewed Markdown here."
 }
-```
+\`\`\`
 
 ## Editorial checklist
 
@@ -278,14 +278,14 @@ OKK is a Next.js application deployed through the OpenNext Cloudflare adapter. I
 
 ## Local validation
 
-```bash
+\`\`\`bash
 npm ci
 npm run typecheck
 npm run lint
 npm run test
 npm run db:validate
 npm run cf:build
-```
+\`\`\`
 
 Use Node.js 22.12.0 or newer as declared by the project.
 
@@ -298,11 +298,11 @@ Before a remote deployment:
 3. Confirm that the base and Preview D1 bindings do not point to the same database.
 4. Review migration files before applying them to the isolated Preview database.
 5. Deploy only the Preview environment after the isolation check passes.
-6. Verify `/api/health`, Docs listing, article routes, authentication and API-key lifecycle.
+6. Verify \`/api/health\`, Docs listing, article routes, authentication and API-key lifecycle.
 
 ## Current repository warning
 
-The checked-in Wrangler configuration has used the same D1 database ID in the base and `preview` environment bindings. Treat remote deployment and migrations as blocked until a separate Preview database is provisioned and its ID is configured. This guide deliberately does not provide a deployment command that could write to a shared database.
+The checked-in Wrangler configuration has used the same D1 database ID in the base and \`preview\` environment bindings. Treat remote deployment and migrations as blocked until a separate Preview database is provisioned and its ID is configured. This guide deliberately does not provide a deployment command that could write to a shared database.
 
 Production deployment, DNS changes and database migrations require explicit authorization.`
   },
@@ -321,7 +321,7 @@ An OKK API key is a bearer credential. Anyone who obtains it may be able to call
 
 - Store keys only in trusted server-side secret storage.
 - Send keys only over HTTPS using the Authorization header.
-- Keep the smallest required scope; the current echo sandbox requires `echo:write`.
+- Keep the smallest required scope; the current echo sandbox requires \`echo:write\`.
 - Do not place keys in source files, browser bundles, public environment variables, screenshots, issue reports or chat.
 - Do not log authorization headers or raw key values.
 - Restrict secret access to the smallest set of runtime identities.
@@ -355,23 +355,23 @@ Use different keys for development, Preview and Production. Never reuse a Produc
 ## Docs page is missing
 
 - Confirm the slug is correct.
-- Database-backed pages must have `PUBLISHED` status.
+- Database-backed pages must have \`PUBLISHED\` status.
 - Built-in resources are served from the source-controlled catalogue.
 - If D1 is unavailable, the Docs index may fall back to built-in content; check the application health endpoint and Worker logs.
 
 ## API returns 401
 
-- Confirm the request uses `Authorization: Bearer <key>`.
+- Confirm the request uses \`Authorization: Bearer <key>\`.
 - Check that the key has not been revoked or expired.
 - Do not send a dashboard session cookie in place of an API key.
 
 ## API returns 403
 
-The key may be valid but lack the required `echo:write` scope. Use a key created for the sandbox operation.
+The key may be valid but lack the required \`echo:write\` scope. Use a key created for the sandbox operation.
 
 ## API returns 429
 
-Respect `Retry-After` and inspect `meta.rateLimit`. Avoid aggressive retry loops.
+Respect \`Retry-After\` and inspect \`meta.rateLimit\`. Avoid aggressive retry loops.
 
 ## Health endpoint returns 503
 
@@ -402,20 +402,20 @@ Thanks for helping improve the open developer platform. Keep changes focused, ve
 - npm
 - Git
 
-```bash
+\`\`\`bash
 npm ci
 npm run dev
-```
+\`\`\`
 
 ## Before opening a pull request
 
-```bash
+\`\`\`bash
 npm run typecheck
 npm run lint
 npm run test
 npm run db:validate
 npm run cf:build
-```
+\`\`\`
 
 ## Pull request expectations
 
