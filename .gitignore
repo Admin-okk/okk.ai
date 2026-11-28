@@ -67,3 +67,10 @@ coverage/
 .DS_Store
 *.tsbuildinfo
 next-env.d.ts
+
+# Cloudflare Workers / OpenNext build artifacts
+.open-next/
+.wrangler/
+.dev.vars
+.dev.vars.*
+worker-configuration.d.ts
