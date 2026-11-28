@@ -16,8 +16,8 @@ export default function AIConsolePage(){
  const [selected,setSelected]=useState<AITask>("translate");
  const [input,setInput]=useState("");
  const [instruction,setInstruction]=useState("");
- const [sourceLanguage,setSourceLanguage]=useState("auto");
- const [targetLanguage,setTargetLanguage]=useState("en");
+ const [sourceLanguage,setSourceLanguage]=useState("en");
+ const [targetLanguage,setTargetLanguage]=useState("es");
  const [allowDownload,setAllowDownload]=useState(false);
  const [busy,setBusy]=useState(false);
  const [refreshing,setRefreshing]=useState(false);
@@ -29,7 +29,7 @@ export default function AIConsolePage(){
 
  const refresh=useCallback(async(current:BrowserBuiltInAIProvider)=>{
   setRefreshing(true);
-  try{const rows=await Promise.all(TASKS.map(task=>current.getCapability(task)));setCapabilities(Object.fromEntries(rows.map(row=>[row.task,row])));setLastUpdated(new Date().toLocaleTimeString());}
+  try{const rows=await Promise.all(TASKS.map(task=>current.getCapability(task,task==="translate"?{sourceLanguage:"en",targetLanguage:"es"}:undefined)));setCapabilities(Object.fromEntries(rows.map(row=>[row.task,row])));setLastUpdated(new Date().toLocaleTimeString());}
   finally{setRefreshing(false);}
  },[]);
 
@@ -69,7 +69,7 @@ export default function AIConsolePage(){
   <section className="ai-section" id="model-runtime"><div className="ai-section-title"><div><span>02 / MODEL RUNTIME</span><h2>Sessions & model state</h2></div><span className="ai-section-note">LIVE IN THIS TAB</span></div><div className="ai-metric-grid"><div><small>AVAILABLE TASKS</small><strong>{readyCount}<i> / 5</i></strong></div><div><small>DOWNLOAD REQUIRED</small><strong>{downloadCount}<i> / 5</i></strong></div><div><small>ACTIVE SESSIONS</small><strong>{provider?.activeSessionCount??0}</strong></div><div><small>UNAVAILABLE</small><strong>{unsupportedCount}<i> / 5</i></strong></div></div><div className="ai-runtime-foot"><span>MODEL DOWNLOADS ARE NEVER STARTED AUTOMATICALLY</span><span>{lastUpdated?"LAST CHECK "+lastUpdated:"WAITING FOR FIRST CHECK"}</span></div></section>
 
   <section className="ai-section" id="task-playground"><div className="ai-section-title"><div><span>03 / TASK PLAYGROUND</span><h2>Run a local task</h2></div><span className="ai-section-note">5 TASKS</span></div><div className="ai-playground"><nav className="ai-task-tabs" aria-label="AI tasks">{TASKS.map(task=><button type="button" key={task} className={selected===task?"active":""} onClick={()=>{setSelected(task);setOutput("");setError("");}}>{AI_TASK_DEFINITIONS[task].label}</button>)}</nav><form className="ai-task-form" onSubmit={runTask}><div className="ai-task-intro"><div><b>{AI_TASK_DEFINITIONS[selected].label}</b><span>{AI_TASK_DEFINITIONS[selected].stability.toUpperCase()}</span></div><p>{TASK_HINT[selected]}</p></div>
-  {selected==="translate"&&<div className="ai-language-row"><label>FROM<input value={sourceLanguage} onChange={e=>setSourceLanguage(e.target.value)} placeholder="auto"/></label><label>TO<input value={targetLanguage} onChange={e=>setTargetLanguage(e.target.value)} placeholder="en" required/></label></div>}
+  {selected==="translate"&&<div className="ai-language-row"><label>FROM<input value={sourceLanguage} onChange={e=>setSourceLanguage(e.target.value)} placeholder="en"/></label><label>TO<input value={targetLanguage} onChange={e=>setTargetLanguage(e.target.value)} placeholder="en" required/></label></div>}
   {(selected==="rewrite"||selected==="prompt"||selected==="summarize")&&<label className="ai-field-label">{selected==="rewrite"?"REWRITE INSTRUCTION":selected==="prompt"?"SYSTEM INSTRUCTION (OPTIONAL)":"SUMMARY GUIDANCE (OPTIONAL)"}<input value={instruction} onChange={e=>setInstruction(e.target.value)} placeholder={selected==="rewrite"?"e.g. Make it concise and professional":selected==="prompt"?"Set optional context for the model":"e.g. Focus on key decisions"}/></label>}
   <label className="ai-field-label">INPUT<textarea value={input} onChange={e=>setInput(e.target.value)} rows={7} maxLength={50000} placeholder="Enter text to process on this device…" required/></label><div className="ai-form-foot"><label className="ai-opt-in"><input type="checkbox" checked={allowDownload} onChange={e=>setAllowDownload(e.target.checked)}/> Allow model download if this API reports downloadable</label><button className="ai-run-button" type="submit" disabled={busy||!selectedCapability||!["available","downloadable"].includes(selectedCapability.status)||(!allowDownload&&selectedCapability.status==="downloadable")}>{busy?"RUNNING…":"RUN TASK ↗"}</button></div></form>
   {(output||error)&&<div className={error?"ai-output error":"ai-output"}><div><span>{error?"EXECUTION ERROR":"MODEL OUTPUT"}</span>{elapsed!==null&&<small>{elapsed} ms</small>}</div><pre>{error||output}</pre></div>}</div></section>
