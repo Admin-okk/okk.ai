@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { generateApiKey, hashApiKey } from "../lib/security";
+import { generateApiKey, hashApiKey } from "../lib/keys";
 
 test("generated API keys have the expected prefix and high-entropy payload", () => {
   process.env.API_KEY_PEPPER = "test-only-pepper-with-more-than-32-bytes-long";
@@ -11,7 +11,7 @@ test("generated API keys have the expected prefix and high-entropy payload", () 
   assert.notEqual(first.raw, second.raw);
 });
 
-test("API key fingerprints are deterministic and one-way HMAC values", () => {
+test("API key fingerprints are deterministic HMAC values", () => {
   process.env.API_KEY_PEPPER = "test-only-pepper-with-more-than-32-bytes-long";
   const raw = generateApiKey().raw;
   const digest = hashApiKey(raw);
