@@ -36,7 +36,7 @@
 @media(prefers-reduced-motion:reduce){.ml-page *,.ml-page *::before,.ml-page *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 
 /* Distinct visual signatures for individual motion studies */
-.ml-ar-/-vr-motion-graphics .ml-object{width:42px;height:42px;border-radius:50%;background:#c4f27955;box-shadow:0 0 0 18px #c4f27912,0 0 0 38px #c4f27908}
+.ml-ar-vr-motion-graphics .ml-object{width:42px;height:42px;border-radius:50%;background:#c4f27955;box-shadow:0 0 0 18px #c4f27912,0 0 0 38px #c4f27908}
 .ml-real-time-collaborative-motion .ml-object{width:34px;height:34px;border-radius:50%;background:#c4f279;box-shadow:-52px 26px 0 -8px #8bd6ff,48px -28px 0 -8px #d6b2ff,0 0 36px #c4f27977}
 .ml-ambient-background-motion,.ml-animated-web-background,.ml-dynamic-gradients{background:radial-gradient(ellipse at 25% 35%,#304a36,#101c16 42%,#0a0d0c 80%);background-size:180% 180%;animation:ml-gradient 10s ease infinite}
 .ml-animated-line-art .ml-object,.ml-self-drawing-animation .ml-object,.ml-animated-doodles .ml-object{width:110px;height:70px;border:1px dashed #c4f279;background:transparent;box-shadow:0 0 30px #c4f27915}
