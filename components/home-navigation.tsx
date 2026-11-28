@@ -7,7 +7,7 @@ import { usePathname } from "next/navigation";
 const explore = [
   { label: "Home", href: "/", icon: "⌂" },
   { label: "Documentation", href: "/docs", icon: "▤" },
-  { label: "API Reference", href: "/playground", icon: "</>" },
+  { label: "API Reference", href: "/docs/openapi-contract", icon: "</>" },
   { label: "Developer Tools", href: "/tools", icon: "⌘" }
 ];
 const community = [
