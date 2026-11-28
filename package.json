@@ -17,8 +17,7 @@
     "db:generate": "prisma generate",
     "db:validate": "prisma validate",
     "cf:build": "opennextjs-cloudflare build",
-    "cf:preview": "npm run cf:build && wrangler dev --env preview",
-    "cf:deploy:preview": "npm run cf:build && wrangler deploy --env preview",
+    "cf:preview": "npm run cf:build && wrangler dev",
     "db:migrate:preview": "wrangler d1 migrations apply PREVIEW_DB --remote --config wrangler.preview-migrations.jsonc"
   },
   "dependencies": {
