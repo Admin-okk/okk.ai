@@ -3,7 +3,7 @@ import { hashApiKey } from "@/lib/keys";
 import { cookies } from "next/headers";
 import { SignJWT, jwtVerify } from "jose";
 import { NextResponse } from "next/server";
-import { db } from "@/lib/db";
+import { getDb } from "@/lib/db";
 
 const COOKIE_NAME = "okk_session";
 const SESSION_SECONDS = 60 * 60 * 24 * 7;
@@ -30,7 +30,7 @@ export async function getSession() {
   try {
     const { payload } = await jwtVerify(token, authKey());
     if (!payload.sub) return null;
-    const user = await db.user.findUnique({ where: { id: payload.sub }, select: { id: true, email: true, role: true } });
+    const user = await getDb().user.findUnique({ where: { id: payload.sub }, select: { id: true, email: true, role: true } });
     if (!user) return null;
     return { id: user.id, email: user.email, role: user.role };
   } catch { return null; }
@@ -39,7 +39,7 @@ export async function getSession() {
 export async function requireUser() {
   const session = await getSession();
   if (!session) return null;
-  return db.user.findUnique({ where: { id: session.id }, select: { id: true, email: true, name: true, role: true } });
+  return getDb().user.findUnique({ where: { id: session.id }, select: { id: true, email: true, name: true, role: true } });
 }
 
 export async function sameOrigin(request: Request) {
@@ -58,14 +58,14 @@ export async function getApiKey(request: Request) {
   const auth = request.headers.get("authorization") ?? "";
   const match = /^Bearer (okk_live_[A-Za-z0-9_-]{32,})$/.exec(auth);
   if (!match) return null;
-  const key = await db.apiKey.findUnique({ where: { keyHash: hashApiKey(match[1]) } });
+  const key = await getDb().apiKey.findUnique({ where: { keyHash: hashApiKey(match[1]) } });
   if (!key || key.revokedAt || (key.expiresAt && key.expiresAt <= new Date())) return null;
   return key;
 }
 
 export async function rateLimit(bucketKey: string, limit: number) {
   const windowStart = new Date(Math.floor(Date.now() / 60_000) * 60_000);
-  const bucket = await db.rateLimitBucket.upsert({
+  const bucket = await getDb().rateLimitBucket.upsert({
     where: { bucketKey_windowStart: { bucketKey, windowStart } },
     create: { bucketKey, windowStart, count: 1 },
     update: { count: { increment: 1 } }
@@ -81,7 +81,7 @@ export async function rateLimitRequest(request: Request, scope: string, limit: n
 }
 
 export async function audit(actorId: string | null, action: string, targetType: string, targetId?: string, metadata: Record<string, unknown> = {}) {
-  await db.auditEvent.create({
+  await getDb().auditEvent.create({
     data: { actorId, action, targetType, targetId, metadata: JSON.parse(JSON.stringify(metadata)) }
   });
 }

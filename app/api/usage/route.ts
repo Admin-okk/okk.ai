@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { db } from "@/lib/db";
+import { getDb } from "@/lib/db";
 import { getSession } from "@/lib/security";
 
 export async function GET() {
@@ -8,11 +8,11 @@ export async function GET() {
   const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
   const where = { userId: session.id, occurredAt: { gte: since } };
   const [totalRequests, requests30d, successful30d, latency, activeKeys] = await Promise.all([
-    db.apiUsage.count({ where: { userId: session.id } }),
-    db.apiUsage.count({ where }),
-    db.apiUsage.count({ where: { ...where, statusCode: { lt: 400 } } }),
-    db.apiUsage.aggregate({ where, _avg: { latencyMs: true } }),
-    db.apiKey.count({ where: { userId: session.id, revokedAt: null } })
+    getDb().apiUsage.count({ where: { userId: session.id } }),
+    getDb().apiUsage.count({ where }),
+    getDb().apiUsage.count({ where: { ...where, statusCode: { lt: 400 } } }),
+    getDb().apiUsage.aggregate({ where, _avg: { latencyMs: true } }),
+    getDb().apiKey.count({ where: { userId: session.id, revokedAt: null } })
   ]);
   return NextResponse.json({
     totalRequests,
