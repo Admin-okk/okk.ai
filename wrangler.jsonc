@@ -28,8 +28,8 @@
       "d1_databases": [
         {
           "binding": "DB",
-          "database_name": "okk-preview",
-          "database_id": "17793b30-12c9-4cea-b61c-1840536205be",
+          "database_name": "okk-preview-isolated",
+          "database_id": "e0f817a0-6bd2-47f1-ba6c-fede836f342d",
           "migrations_dir": "migrations"
         }
       ]
