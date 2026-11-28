@@ -675,3 +675,31 @@ input,textarea,select{
   .home-menu-console span{font-size:15px}
 }
 @media(min-width:768px){.home-menu-trigger,.home-menu-layer{display:none!important}}
+
+
+/* Open Console — unified OKK cyan treatment */
+.home-desktop-cta,
+.home-menu-console{
+  border:1px solid rgba(114,202,255,.48);
+  background:linear-gradient(110deg,rgba(114,202,255,.14),rgba(169,160,255,.10));
+  color:#eaf7ff;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.035);
+  transition:background .2s ease,border-color .2s ease,color .2s ease,box-shadow .2s ease;
+}
+.home-desktop-cta span,
+.home-menu-console span{color:#72caff}
+.home-desktop-cta:hover,
+.home-menu-console:hover{
+  border-color:#72caff;
+  background:linear-gradient(110deg,rgba(114,202,255,.22),rgba(169,160,255,.16));
+  color:#fff;
+  box-shadow:0 0 22px rgba(114,202,255,.12);
+}
+.home-desktop-cta:focus-visible,
+.home-menu-console:focus-visible{
+  outline:2px solid #72caff;
+  outline-offset:3px;
+}
+@media(prefers-reduced-motion:reduce){
+  .home-desktop-cta,.home-menu-console{transition:none}
+}
