@@ -1,5 +1,4 @@
 import Link from "next/link";
-import HomeNavigation from "@/components/home-navigation";
 
 const modules = [
   { number: "01", title: "Documentation", description: "Versioned guides, API references and OpenAPI contracts.", href: "/docs", tag: "LEARN" },
@@ -24,7 +23,6 @@ const principles = [
 
 export default function Home() {
   return <main className="shell home-shell">
-    <HomeNavigation />
 
     <section className="home-hero">
       <div className="home-hero-copy">
