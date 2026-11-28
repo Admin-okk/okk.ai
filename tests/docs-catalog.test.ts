@@ -15,7 +15,7 @@ test("built-in documentation catalogue has unique, valid routes", () => {
 });
 
 test("built-in catalogue includes onboarding, docs publishing, API security and Ask OKK", () => {
-  const slugs = new Set(builtInDocs.map((doc) => doc.slug));
+  const slugs = new Set<string>(builtInDocs.map((doc) => doc.slug));
   for (const required of ["getting-started", "publishing-docs", "api-authentication", "ask-okk", "replitlm-inference", "preview-deployment"]) {
     assert.ok(slugs.has(required), "missing built-in docs route: " + required);
   }

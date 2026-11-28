@@ -25,7 +25,7 @@ const help = [
 
 const samples: Record<string, string> = {
   "README.md": "# OKK\n\nDeveloper portal with Docs, Identity, API Keys, Usage and API Playground.\n\nThis terminal is a browser-only educational simulator.",
-  "package.json": '{\n  "name": "okk-developer-platform",\n  "scripts": {\n    "dev": "next dev",\n    "build": "prisma generate && next build",\n    "test": "node --import tsx --test tests/security.test.ts"\n  }\n}'
+  "package.json": '{\n  "name": "okk-developer-platform",\n  "scripts": {\n    "dev": "next dev",\n    "build": "prisma generate && next build",\n    "test": "node --import tsx --test tests/*.test.ts"\n  }\n}'
 };
 
 function execute(raw: string): { value: string; type?: "error" } {
@@ -37,7 +37,7 @@ function execute(raw: string): { value: string; type?: "error" } {
     case "ls": return { value: "README.md  package.json  app/  lib/  prisma/  migrations/  tests/  openapi/" };
     case "cat README.md": return { value: samples["README.md"] };
     case "cat package.json": return { value: samples["package.json"] };
-    case "npm run": return { value: "dev · build · start · lint · typecheck · test · cf:build · cf:preview · cf:deploy:preview\n[Script names read from the project manifest; not executed]" };
+    case "npm run": return { value: "dev · build · start · lint · typecheck · test · db:validate · cf:build · cf:preview · db:migrate:preview\n[Script names read from the project manifest; not executed]" };
     case "git status": return { value: "Browser simulator: repository status is not connected.\nNo Git commands were executed and no files were changed." };
     case "date": return { value: new Date().toString() };
     default: return { value: "Command blocked: this safe preview only accepts commands listed by 'help'.", type: "error" };

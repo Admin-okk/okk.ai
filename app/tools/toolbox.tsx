@@ -132,7 +132,7 @@ export default function Toolbox() {
       <div className="docs-status-list">{Object.entries(statuses).map(([code, item]) => <button type="button" key={code} className={statusCode === code ? "active" : ""} onClick={() => setStatusCode(code)}><b>{code}</b><span>{item.title}</span></button>)}</div>
     </section> : null}
     {active === "api" ? <section className="docs-tool-panel">
-      <div className="docs-tool-heading"><div><small>UTILITY / 04</small><h2>OKK API request builder</h2><p>Send a request to the current origin's authenticated echo sandbox.</p></div><span>LIVE REQUEST</span></div>
+      <div className="docs-tool-heading"><div><small>UTILITY / 04</small><h2>OKK API request builder</h2><p>Send a request to the current origin&apos;s authenticated echo sandbox.</p></div><span>LIVE REQUEST</span></div>
       <label className="docs-tool-label" htmlFor="okk-api-key">API KEY — SESSION ONLY</label>
       <input id="okk-api-key" className="docs-tool-input" type="password" autoComplete="off" value={apiKey} onChange={(event) => setApiKey(event.target.value)} placeholder="Paste an OKK key with echo:write scope"/>
       <label className="docs-tool-label" htmlFor="okk-api-message">MESSAGE</label>
