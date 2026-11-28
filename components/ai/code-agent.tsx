@@ -27,18 +27,17 @@ export default function OPCLAXCodeAgent() {
   async function run(event:FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if(busy || source.trim().length<10 || goal.trim().length<5) return;
-    if(!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repository.trim())) {setError("Repository must use owner/name format.");return;}
+    if(!isValidRepositorySlug(repository)) {setError("Repository must use owner/name format.");return;}
     setBusy(true);setError("");setOutput(null);
     const selected=WORKFLOWS.find(item=>item.id===workflow)!;
-    const prompt=[
-      "Repository: "+repository.trim(),
-      "Branch / ref: "+(branch.trim()||"not specified"),
-      "Relevant paths: "+(paths.trim()||"not specified"),
-      "Developer objective: "+goal.trim(),
-      "Workflow: "+selected.title,
-      "Repository source, diff or logs supplied by developer:",
-      source.trim()
-    ].join("\n\n");
+    let prompt: string;
+    try {
+      prompt = buildCodeAgentPrompt({repository,branch,paths,objective:goal,workflow:selected.title,source});
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Invalid Code Agent context.");
+      setBusy(false);
+      return;
+    }
     try {
       const response=await fetch("/api/ai/gateway",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({provider:route,task:"code",prompt,system:selected.instruction})});
       const payload=await response.json() as {output?:string;provider?:string;model?:string;fallbackFrom?:string;error?:{message?:string}};
