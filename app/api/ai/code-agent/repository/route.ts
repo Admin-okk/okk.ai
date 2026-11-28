@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { apiError, getSession, rateLimitRequest, sameOrigin } from "@/lib/security";
+import { isSafeCodeAgentPath } from "@/lib/ai/code-agent";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -11,19 +12,12 @@ const schema = z.object({
   paths: z.array(z.string().trim().min(1).max(240)).min(1).max(8)
 });
 
-function safePath(path: string): boolean {
-  const parts = path.split("/");
-  return !path.startsWith("/") && !parts.some(part => part === ".." || part === ".") &&
-    !/(^|\/)(\.env(?:\.|$)|id_rsa|id_ed25519|\.npmrc|\.pypirc)(\/|$)/i.test(path) &&
-    !/(^|\/)(node_modules|\.git|\.next|dist|build)(\/|$)/i.test(path);
-}
-
 export async function POST(request: Request) {
   if (!await sameOrigin(request)) return apiError("Cross-origin request rejected.", 403);
   if (!await getSession()) return apiError("Sign in to load repository source into Code Agent.", 401);
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return apiError("Provide a valid owner/repository, ref and up to 8 file paths.", 400);
-  if (!parsed.data.paths.every(safePath)) return apiError("The selected paths include a protected or unsupported location.", 400);
+  if (!parsed.data.paths.every(isSafeCodeAgentPath)) return apiError("The selected paths include a protected or unsupported location.", 400);
 
   try {
     const limit = await rateLimitRequest(request, "opclax-code-agent-repository", 10);
