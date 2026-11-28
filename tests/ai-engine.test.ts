@@ -41,3 +41,12 @@ test("engine emits a reasoned fallback trace when a backup provider succeeds",as
  assert.equal(events.some(event=>event.type==="provider-error"&&event.providerId==="primary"),true);
  assert.equal(events.some(event=>event.type==="fallback"&&event.providerId==="backup"&&event.reason?.includes("temporary browser failure")),true);
 });
+
+test("fallback=false stops when the preferred provider is not ready",async()=>{
+ let backupCalled=false;
+ const registry=new AIProviderRegistry()
+  .register(fake("not-ready",async q=>({providerId:"not-ready",task:q.task,output:q.input}),"downloadable"))
+  .register(fake("backup",async q=>{backupCalled=true;return {providerId:"backup",task:q.task,output:q.input};}));
+ await assert.rejects(()=>new AIEngine(registry).execute({task:"prompt",input:"x"},{fallback:false}),{code:"PROVIDER_NOT_READY"});
+ assert.equal(backupCalled,false);
+});
