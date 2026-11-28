@@ -1,0 +1,15 @@
+import Link from "next/link";
+import { twentyFirstLabsProjects } from "@/lib/integrations/21st-labs";
+const statusLabel = {"reference-only":"REFERENCE ONLY","external-service":"EXTERNAL REGISTRY","requires-credentials":"KEY REQUIRED","compatibility-review":"COMPATIBILITY REVIEW"} as const;
+export const metadata = {title:"21st Labs Integrations · OKK",description:"Integration catalogue for 21st.dev, 21st MCP, Agent SDK, Agent Elements and 1Code."};
+export default function TwentyFirstLabsPage() {
+ return <main className="shell">
+  <header className="topbar"><Link className="wordmark" href="/">OKK<span> / 21ST LABS</span></Link><nav><Link href="/platform">Platform</Link><Link href="/docs">Documentation</Link><Link href="/support">Support</Link><Link href="/">Home</Link></nav></header>
+  <section className="page-head"><div className="eyebrow">ECOSYSTEM / DEVELOPER TOOLS</div><h1>21st Labs integrations.</h1><p>One integration directory for component discovery, remote MCP design tools, agent runtime references and agent UI primitives. External projects remain isolated from OKK identity, data and deployment infrastructure.</p><div className="actions"><a className="button primary" href="https://21st.dev" target="_blank" rel="noreferrer">Explore 21st.dev ↗</a><a className="button" href="https://21st.dev/mcp" target="_blank" rel="noreferrer">Configure 21st MCP ↗</a></div></section>
+  <section className="section"><div className="section-title"><div><div className="eyebrow">INTEGRATION CATALOGUE</div><h2>Five projects. Clear boundaries.</h2></div><p>OKK links to upstream services and documents integration requirements. It does not claim an external API is connected until credentials and runtime checks are completed.</p></div>
+   <div className="module-grid">{twentyFirstLabsProjects.map((project,index)=><article className="module" key={project.slug}><small>{String(index+1).padStart(2,"0")} / {project.category.toUpperCase()}</small><h3>{project.name}</h3><p>{project.description}</p><p><strong>{statusLabel[project.status]}</strong></p><p>{project.integration}</p><ul>{project.requirements.map((item)=><li key={item}>{item}</li>)}</ul><div className="actions"><a className="button" href={project.url} target="_blank" rel="noreferrer">Open project ↗</a><a className="button" href={project.repository} target="_blank" rel="noreferrer">Source ↗</a></div>{project.notes.map((note)=><p className="hint" key={note}>{note}</p>)}</article>)}</div>
+  </section>
+  <section className="section"><div className="eyebrow">SECURITY CONTRACT</div><h2>Credentials stay outside the browser.</h2><p className="hint">When a user explicitly configures 21st MCP, the API key must be stored as an encrypted server-side secret. Never commit it, expose it to client components, write it to logs, or paste it into a public issue. Remote MCP tool execution must be allowlisted and approval-gated.</p></section>
+  <footer><span>OKK · INTEGRATION CATALOGUE</span><span>External services · not yet authenticated</span></footer>
+ </main>;
+}

@@ -160,6 +160,15 @@ wrangler.jsonc        Preview-only Worker and D1 binding
 index.html            Static GitHub Pages review surface
 ```
 
+## Platform workstreams and 21st Labs
+
+- Six-workstream delivery tracker: `/platform` and `docs/implementation-roadmap-1-6.md`.
+- 21st Labs integration directory: `/integrations/21st-labs` and `docs/21st-labs-integration.md`.
+- The integration directory covers 1Code, 21st.dev, 21st MCP (formerly Magic MCP), the 21st Agent SDK and Agent Elements.
+- These are integration references and safety contracts, not claims that external credentials or hosted runtimes are connected.
+- 1Code's GitHub repository is archived; 21st MCP requires a fresh user-owned API key; Agent Elements requires a Tailwind v4 compatibility review before installation.
+
+
 ## Release policy
 
 All changes remain on the feature branch and the pull request remains Draft until CI, Workers-runtime preview, D1 migrations, health, registration/login, API key lifecycle and the sample API have been verified. Production, DNS and PR merge are separate explicit release decisions.
