@@ -23,12 +23,12 @@ export default async function SupportDetailPage({ params }: { params: Promise<{ 
       <p className="support-detail-lead">{entry.summary}</p>
       <div className="support-detail-layout">
         <section className="support-detail-content">
-          <h2>Overview</h2>
+          <h2 id="overview">Overview</h2>
           <p>This resource is part of the OKK Support Center information architecture. The production workflow will connect this page to reviewed documentation, product APIs and account-aware support where those integrations are available.</p>
-          <h2>What this area will include</h2>
+          <h2 id="capabilities">What this area will include</h2>
           <ul>{entry.capabilities.map((capability) => <li key={capability}>{capability}</li>)}</ul>
           <div className="support-notice"><strong>Implementation status: planned</strong><p>This route establishes the navigation and content contract. It does not claim access to Cloudflare account data, billing records, live incidents or a real support queue.</p></div>
-          <h2>Related support</h2>
+          <h2 id="related">Related support</h2>
           <p>Use the support workflows to provide context and request assistance. Do not include passwords, API secrets or private keys in case descriptions.</p>
           <div className="actions"><Link className="button primary" href="/support/submit-a-case">Submit a case</Link><Link className="button" href="/support">Browse all resources</Link></div>
         </section>
