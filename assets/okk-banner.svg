@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="560" viewBox="0 0 1600 560" role="img" aria-labelledby="title desc">
+  <title id="title">OKK — Open developer infrastructure</title>
+  <desc id="desc">Dark technical banner for the OKK developer platform, API documentation, developer tooling and experimental ReplitLM code completion.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#05070f"/>
+      <stop offset="1" stop-color="#10182b"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3b82f6"/>
+      <stop offset=".55" stop-color="#6366f1"/>
+      <stop offset="1" stop-color="#a78bfa"/>
+    </linearGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M48 0H0V48" fill="none" stroke="#94a3b8" stroke-opacity=".09" stroke-width="1"/>
+    </pattern>
+    <radialGradient id="glow">
+      <stop offset="0" stop-color="#3b82f6" stop-opacity=".24"/>
+      <stop offset="1" stop-color="#3b82f6" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1600" height="560" fill="url(#bg)"/>
+  <rect width="1600" height="560" fill="url(#grid)"/>
+  <ellipse cx="1260" cy="250" rx="440" ry="340" fill="url(#glow)"/>
+  <g fill="none" stroke="url(#accent)" stroke-opacity=".42">
+    <path d="M980 0V560M1100 0V560M1220 0V560M1340 0V560M1460 0V560" />
+    <path d="M900 120H1600M900 240H1600M900 360H1600M900 480H1600"/>
+    <circle cx="1260" cy="280" r="188" stroke-width="1.5"/>
+    <circle cx="1260" cy="280" r="142" stroke-width="1"/>
+    <circle cx="1260" cy="280" r="96" stroke-width="1"/>
+  </g>
+  <g transform="translate(1040 140)" fill="none" stroke="url(#accent)" stroke-width="3">
+    <path d="M0 0h440v280H0z" stroke-opacity=".55"/>
+    <path d="M36 54h150M36 90h248M36 126h202" stroke-linecap="square"/>
+    <path d="M36 184h368" stroke-opacity=".35"/>
+    <path d="M36 220h112" stroke-opacity=".7"/>
+    <circle cx="370" cy="54" r="9" fill="#60a5fa" stroke="none"/>
+    <circle cx="402" cy="54" r="9" fill="#a78bfa" stroke="none"/>
+  </g>
+  <g transform="translate(112 112)">
+    <rect x="0" y="0" width="54" height="54" fill="none" stroke="url(#accent)" stroke-width="2"/>
+    <path d="M13 40V14h8l9 14 9-14h8v26h-8V27l-9 13-9-13v13z" fill="#f8fafc"/>
+    <text x="0" y="176" fill="#f8fafc" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="106" font-weight="750" letter-spacing="-5">OKK</text>
+    <rect x="2" y="202" width="420" height="4" fill="url(#accent)"/>
+    <text x="2" y="258" fill="#cbd5e1" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="30" letter-spacing="2">OPEN DEVELOPER INFRASTRUCTURE</text>
+    <text x="2" y="318" fill="#94a3b8" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="22">API docs · Developer tools · Experimental code completion</text>
+  </g>
+  <text x="1488" y="520" text-anchor="end" fill="#64748b" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="15" letter-spacing="3">BUILD / TEST / SHIP</text>
+</svg>
