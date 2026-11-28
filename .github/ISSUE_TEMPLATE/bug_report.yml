@@ -1,0 +1,88 @@
+name: Bug report
+description: Report a reproducible problem in OKK.
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve OKK. Search existing Issues first.
+        **Never include passwords, API keys, cookies, tokens, private user data or unredacted logs.**
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected area
+      options:
+        - Documentation / navigation
+        - Developer portal / UI
+        - Authentication / sessions
+        - API keys / API
+        - Usage / rate limiting
+        - Admin / documentation editor
+        - Cloudflare Worker / Preview
+        - ReplitLM / AI integration
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version, commit or Preview URL
+      description: Provide a commit SHA or a public Preview URL. Do not share private URLs containing credentials.
+      placeholder: "commit SHA or https://..."
+    validations:
+      required: false
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Describe the problem and its impact.
+      placeholder: A concise description of the unexpected behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Provide the smallest reliable sequence of steps.
+      placeholder: |
+        1. Open ...
+        2. Select ...
+        3. Observe ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Browser, OS, device and relevant runtime versions.
+      placeholder: "Safari on iOS ..."
+    validations:
+      required: false
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Screenshots or sanitized logs
+      description: Remove secrets, personal data, cookies, authorization headers and private identifiers before attaching.
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched for an existing report.
+          required: true
+        - label: I removed credentials and personal data from this report.
+          required: true
