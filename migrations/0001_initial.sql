@@ -16,7 +16,7 @@ CREATE TABLE "ApiKey" (
   "name" TEXT NOT NULL,
   "prefix" TEXT NOT NULL,
   "keyHash" TEXT NOT NULL UNIQUE,
-  "scopes" JSONB NOT NULL DEFAULT '[]',
+  "scopes" TEXT NOT NULL DEFAULT '[]',
   "rateLimitPerMinute" INTEGER NOT NULL DEFAULT 60,
   "expiresAt" DATETIME,
   "revokedAt" DATETIME,
@@ -80,7 +80,7 @@ CREATE TABLE "AuditEvent" (
   "action" TEXT NOT NULL,
   "targetType" TEXT NOT NULL,
   "targetId" TEXT,
-  "metadata" JSONB NOT NULL DEFAULT '{}',
+  "metadata" TEXT NOT NULL DEFAULT '{}',
   "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
