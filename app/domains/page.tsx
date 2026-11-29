@@ -49,7 +49,7 @@ export default function DomainRegistryPage() {
 
   useEffect(() => { void refresh(); }, [refresh]);
 
-  const zones = inventory?.zones ?? [];
+  const zones = useMemo(() => inventory?.zones ?? [], [inventory?.zones]);
   const filtered = useMemo(() => zones.filter(zone => {
     const matchesQuery = zone.name.toLowerCase().includes(query.toLowerCase());
     const matchesFilter = filter === "all" || zone.status.toLowerCase() === filter;
@@ -100,7 +100,7 @@ export default function DomainRegistryPage() {
 
     <section className="domain-lower-grid">
       <article className="domain-panel"><div className="eyebrow">02 / WORKER INVENTORY</div><h2>Compute scripts</h2><p>Worker scripts visible to the configured Cloudflare account.</p>{inventory?.workers.length ? inventory.workers.map(worker => <div className="domain-worker-row" key={worker.id}><div><strong>{worker.id}</strong><small>{worker.usage_model || "Standard"} runtime · updated {dateLabel(worker.modified_on)}</small></div><span className="domain-status is-good">DISCOVERED</span></div>) : <div className="domain-subtle">{loading ? "Loading scripts…" : "No Worker scripts returned."}</div>}</article>
-      <article className="domain-panel"><div className="eyebrow">03 / CONTROL BOUNDARIES</div><h2>Safe by default</h2><ul className="domain-boundaries"><li><span>✓</span> GET-only Cloudflare requests</li><li><span>✓</span> No DNS record writes</li><li><span>✓</span> No nameserver changes</li><li><span>✓</span> No Worker deployment or routing writes</li><li><span>✓</span> No database migration</li></ul><p className="domain-note">Registrar-level delegation is a separate verification step. Cloudflare's assigned nameservers do not prove that the registrar is already pointing to them.</p></article>
+      <article className="domain-panel"><div className="eyebrow">03 / CONTROL BOUNDARIES</div><h2>Safe by default</h2><ul className="domain-boundaries"><li><span>✓</span> GET-only Cloudflare requests</li><li><span>✓</span> No DNS record writes</li><li><span>✓</span> No nameserver changes</li><li><span>✓</span> No Worker deployment or routing writes</li><li><span>✓</span> No database migration</li></ul><p className="domain-note">Registrar-level delegation is a separate verification step. Cloudflare&apos;s assigned nameservers do not prove that the registrar is already pointing to them.</p></article>
     </section>
     <footer className="domain-footer"><span>OPECLAX DOMAIN MANAGER / REGISTRY 0.1</span><Link href="/">BACK TO PLATFORM ↗</Link></footer>
   </main>;
