@@ -1,5 +1,10 @@
 import Link from "next/link";
 
+// Keep the App Router not-found route statically renderable so Next.js does not
+// fall back to prerendering the Pages Router /_error document for /404.
+export const dynamic = "force-static";
+export const revalidate = false;
+
 export default function NotFound() {
   return (
     <main className="shell">
