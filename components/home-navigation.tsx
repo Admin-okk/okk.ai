@@ -8,13 +8,12 @@ const explore = [
   { label: "Home", href: "/", icon: "⌂" },
   { label: "Documentation", href: "/docs", icon: "▤" },
   { label: "API Reference", href: "/docs/openapi-contract", icon: "</>" },
-  { label: "Developer Tools", href: "/tools", icon: "⌘" },
-  { label: "AI Control Center", href: "/ai", icon: "◎" }
+  { label: "Developer Tools", href: "/tools", icon: "⌘" }
 ];
 const community = [
   { label: "Community", href: "/community" },
   { label: "Support", href: "/support" },
-  { label: "GitHub", href: "https://github.com/zskbot/okk.ai", external: true }
+  { label: "GitHub", href: "https://github.com/zskbot/okk", external: true }
 ];
 
 export default function HomeNavigation() {
@@ -40,13 +39,10 @@ export default function HomeNavigation() {
   return (
     <div className="shell home-shell">
     <header className="topbar home-topbar">
-      <Link className="wordmark brand-wordmark" href="/" aria-label="OKK home"><img src="/brand/okk-mark.svg" alt="" /> <span>OKK</span><small>/ OPEN INFRA</small></Link>
+      <Link className="wordmark" href="/" aria-label="OKK home">OKK<span> / DEVELOPER PLATFORM</span></Link>
       <nav className="home-desktop-nav" aria-label="Main navigation">
         <Link href="/docs">Docs</Link>
-        <Link href="/platform">Platform</Link>
-        <Link href="/brand">Brand</Link>
         <Link href="/community">Community</Link>
-        <Link href="/ai">AI</Link>
         <Link href="/dashboard">Dashboard</Link>
         <Link href="/support">Support</Link>
         <a href="https://github.com/zskbot/okk" target="_blank" rel="noreferrer">GitHub ↗</a>

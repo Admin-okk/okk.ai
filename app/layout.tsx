@@ -3,15 +3,13 @@ import "./globals.css";
 import HomeNavigation from "@/components/home-navigation";
 
 export const metadata: Metadata = {
-  title: { default: "OKK — Open Developer Infrastructure", template: "%s · OKK" },
-  description: "An open developer portal and API platform for documentation, identity, API keys, usage metering and observable workflows.",
+  title: { default: "OKK — Open Developer Platform", template: "%s · OKK" },
+  description: "A focused developer platform for API documentation, developer tools and open collaboration.",
   applicationName: "OKK",
-  icons: { icon: "/brand/okk-favicon.svg", shortcut: "/brand/okk-favicon.svg" },
   openGraph: {
-    title: "OKK — Open Developer Infrastructure",
-    description: "Read the contract. Ship with signals.",
-    type: "website",
-    images: ["/brand/okk-social-banner.svg"]
+    title: "OKK — Open Developer Platform",
+    description: "Build the web. Make it better.",
+    type: "website"
   }
 };
 

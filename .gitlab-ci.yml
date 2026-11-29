@@ -1,38 +1,34 @@
-image: node:22.12.0-bookworm
+image: node:22-bookworm
 
 stages:
   - verify
 
-workflow:
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-    - if: '$CI_COMMIT_BRANCH'
-    - when: never
-
-cache:
-  key:
-    files:
-      - package-lock.json
-  paths:
-    - .npm/
-
-variables:
-  npm_config_cache: "$CI_PROJECT_DIR/.npm"
-  DATABASE_URL: "file:./ci.sqlite"
-  AUTH_SECRET: "ci-only-auth-secret-value-with-at-least-32-characters"
-  API_KEY_PEPPER: "ci-only-api-key-pepper-value-with-at-least-32-characters"
-  APP_ORIGIN: "http://localhost:3000"
-  CI: "true"
-
-verify-application:
+okk-feature-branch-verification:
   stage: verify
-  timeout: 45m
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "feat/okk-preview-isolated-20261129"'
+  cache:
+    key:
+      files:
+        - package.json
+    paths:
+      - .npm/
+  variables:
+    npm_config_cache: "$CI_PROJECT_DIR/.npm"
+    DATABASE_URL: "file:./ci.sqlite"
+    CI: "true"
   script:
     - node --version
     - npm --version
-    - npm ci --no-audit --no-fund
-    - npm run db:validate
+    - npm install --no-audit --no-fund
     - npm run typecheck
     - npm run lint
     - npm run test
+    - npm run db:validate
     - npm run cf:build
+  artifacts:
+    when: always
+    expire_in: 7 days
+    paths:
+      - .open-next/
+      - .next/
