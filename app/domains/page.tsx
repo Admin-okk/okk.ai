@@ -43,6 +43,7 @@ export default function DomainRegistryPage() {
   const [error, setError] = useState("");
   const [selectedId, setSelectedId] = useState("");
   const [recordFilter, setRecordFilter] = useState("all");
+  const [recordQuery, setRecordQuery] = useState("");
   const [draft, setDraft] = useState<Draft>({ type: "A", name: "", content: "", ttl: "3600", proxied: false });
   const [dryRun, setDryRun] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
@@ -68,7 +69,11 @@ export default function DomainRegistryPage() {
     return matchesQuery && matchesFilter;
   }), [zones, query, filter]);
   const selectedZone = zones.find(zone => zone.id === selectedId) ?? zones[0] ?? null;
-  const records = useMemo(() => (selectedZone?.dnsRecords ?? []).filter(record => recordFilter === "all" || record.type === recordFilter), [selectedZone, recordFilter]);
+  const records = useMemo(() => (selectedZone?.dnsRecords ?? []).filter(record => {
+    const matchesType = recordFilter === "all" || record.type === recordFilter;
+    const haystack = `${record.type} ${record.name} ${record.content}`.toLowerCase();
+    return matchesType && haystack.includes(recordQuery.trim().toLowerCase());
+  }), [selectedZone, recordFilter, recordQuery]);
   const active = zones.filter(zone => zone.status === "active").length;
   const pending = zones.filter(zone => zone.status === "pending").length;
   const workerCount = inventory?.workers.length ?? 0;
@@ -116,7 +121,7 @@ export default function DomainRegistryPage() {
         error ? <div className="domain-empty"><strong>Inventory unavailable</strong><p>{error}</p></div> :
         filtered.length === 0 ? <div className="domain-empty">No domains match this view.</div> :
         <div className="domain-table-wrap"><table className="domain-table"><thead><tr><th>DOMAIN</th><th>ZONE STATUS</th><th>DNS RECORDS</th><th>SSL MODE</th><th>WORKER ROUTES</th><th>LAST UPDATED</th><th></th></tr></thead><tbody>
-          {filtered.map(zone => <tr key={zone.id} className={selectedZone?.id === zone.id ? "is-current" : ""}><td><strong>{zone.name}</strong><small>{zone.plan?.name || "Cloudflare zone"}</small></td><td><span className={`domain-status ${statusTone(zone.status)}`}>{zone.status}</span></td><td>{zone.dnsRecordCount ?? "—"}</td><td><span className="domain-mono">{zone.ssl?.mode?.toUpperCase() || "—"}</span></td><td>{zone.routes?.length ?? 0} routes</td><td>{dateLabel(zone.modified_on)}</td><td><button className="domain-view-button" onClick={() => { setSelectedId(zone.id); setRecordFilter("all"); }}>Inspect ↗</button></td></tr>)}
+          {filtered.map(zone => <tr key={zone.id} className={selectedZone?.id === zone.id ? "is-current" : ""}><td><strong>{zone.name}</strong><small>{zone.plan?.name || "Cloudflare zone"}</small></td><td><span className={`domain-status ${statusTone(zone.status)}`}>{zone.status}</span></td><td>{zone.dnsRecordCount ?? "—"}</td><td><span className="domain-mono">{zone.ssl?.mode?.toUpperCase() || "—"}</span></td><td>{zone.routes?.length ?? 0} routes</td><td>{dateLabel(zone.modified_on)}</td><td><button className="domain-view-button" onClick={() => { setSelectedId(zone.id); setRecordFilter("all"); setRecordQuery(""); }}>Inspect ↗</button></td></tr>)}
         </tbody></table></div>}
       <div className="domain-table-foot"><span>READ-ONLY · NO DNS MUTATIONS</span><span>LAST CHECK: {inventory?.checkedAt ? new Date(inventory.checkedAt).toLocaleString() : "—"}</span></div>
     </section>
