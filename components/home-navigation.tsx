@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 
 const explore = [
@@ -19,18 +19,56 @@ const community = [
 export default function HomeNavigation() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     if (!open) return;
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
+
+    const getFocusable = () => {
+      const root = dialogRef.current;
+      if (!root) return [];
+      return Array.from(root.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      )).filter(element => element.getAttribute("aria-hidden") !== "true");
     };
-    window.addEventListener("keydown", closeOnEscape);
+
+    getFocusable()[0]?.focus();
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setOpen(false);
+        return;
+      }
+      if (event.key !== "Tab") return;
+
+      const focusable = getFocusable();
+      if (focusable.length === 0) {
+        event.preventDefault();
+        dialogRef.current?.focus();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement;
+      if (event.shiftKey && (active === first || !dialogRef.current?.contains(active))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (active === last || !dialogRef.current?.contains(active))) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
     return () => {
       document.body.style.overflow = previous;
-      window.removeEventListener("keydown", closeOnEscape);
+      window.removeEventListener("keydown", handleKeyDown);
+      triggerRef.current?.focus();
     };
   }, [open]);
 
@@ -48,13 +86,13 @@ export default function HomeNavigation() {
         <a href="https://github.com/zskbot/okk.ai" target="_blank" rel="noreferrer">GitHub ↗</a>
       </nav>
       <Link className="topbar-cta home-desktop-cta" href="/dashboard">Open console <span>↗</span></Link>
-      <button className="home-menu-trigger" type="button" aria-label="Open navigation menu" aria-expanded={open} aria-controls="okk-mobile-menu" onClick={() => setOpen(true)}>
+      <button ref={triggerRef} className="home-menu-trigger" type="button" aria-label="Open navigation menu" aria-expanded={open} aria-controls="okk-mobile-menu" onClick={() => setOpen(true)}>
         <span></span><span></span><span></span>
       </button>
 
       {open && <div className="home-menu-layer">
         <button className="home-menu-backdrop" type="button" aria-label="Close navigation menu" onClick={() => setOpen(false)} />
-        <section className="home-menu-sheet" id="okk-mobile-menu" role="dialog" aria-modal="true" aria-label="Navigation menu">
+        <section ref={dialogRef} className="home-menu-sheet" id="okk-mobile-menu" role="dialog" aria-modal="true" aria-label="Navigation menu" tabIndex={-1}>
           <div className="home-menu-head">
             <Link className="wordmark" href="/" onClick={() => setOpen(false)}>OPECLAX.AI</Link>
             <button className="home-menu-close" type="button" aria-label="Close menu" onClick={() => setOpen(false)}>×</button>
