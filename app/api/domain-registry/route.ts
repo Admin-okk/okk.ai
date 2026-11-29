@@ -43,11 +43,13 @@ async function readRdapNameservers(domain: string): Promise<{ nameservers: strin
       signal: AbortSignal.timeout(6500)
     });
     if (!response.ok) return { nameservers: [], registrar: null, source: "RDAP unavailable", status: "unavailable" };
-    const data = await response.json() as { nameservers?: { ldhName?: string }[] };
+    const data = await response.json() as { nameservers?: { ldhName?: string }[]; entities?: { roles?: string[]; vcardArray?: [string, Array<[string, unknown, string, unknown]>] }[] };
     const nameservers = (data.nameservers ?? []).map(item => item.ldhName?.toLowerCase().replace(/\.$/, "")).filter((value): value is string => Boolean(value)).sort();
-    return { nameservers, source: "Public RDAP", status: nameservers.length ? "unavailable" : "unavailable" };
+    const registrarEntity = data.entities?.find(entity => entity.roles?.includes("registrar"));
+    const registrarName = registrarEntity?.vcardArray?.[1]?.find(([key]) => key === "fn")?.[3];
+    return { nameservers, registrar: typeof registrarName === "string" ? registrarName : null, source: "Public RDAP", status: nameservers.length ? "matched" : "unavailable" };
   } catch {
-    return { nameservers: [], source: "RDAP unavailable", status: "unavailable" };
+    return { nameservers: [], registrar: null, source: "RDAP unavailable", status: "unavailable" };
   }
 }
 
@@ -107,7 +109,8 @@ export async function GET() {
         dnsRecordCount: records.length,
         routes,
         ssl: { mode: ssl, minTlsVersion, alwaysUseHttps, certificates },
-        registrar: registrarNs.registrar,\n        nameserverMonitor: { assigned, registrar: registered, registrarSource: registrarNs.source, status: nameserverStatus }
+        registrar: registrarNs.registrar,
+        nameserverMonitor: { assigned, registrar: registered, registrarSource: registrarNs.source, status: nameserverStatus }
       };
     }));
 
