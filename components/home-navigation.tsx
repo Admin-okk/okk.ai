@@ -8,7 +8,8 @@ const explore = [
   { label: "Home", href: "/", icon: "⌂" },
   { label: "Documentation", href: "/docs", icon: "▤" },
   { label: "API Reference", href: "/docs/openapi-contract", icon: "</>" },
-  { label: "Developer Tools", href: "/tools", icon: "⌘" }
+  { label: "Developer Tools", href: "/tools", icon: "⌘" },
+  { label: "Domain Manager", href: "/domains", icon: "◎" }
 ];
 const community = [
   { label: "Community", href: "/community" },
