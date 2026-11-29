@@ -48,10 +48,10 @@ export async function GET() {
       let ssl: { value?: string; id?: string } | null = null;
       let routes: { id: string; pattern: string; script?: string | null }[] = [];
       try {
-        const settings = await cfGet<{ id: string; value?: string }[]>(
+        const setting = await cfGet<{ id: string; value?: string }>(
           `/zones/${encodeURIComponent(zone.id)}/settings/ssl`, token
         );
-        ssl = settings.find(item => item.id === "ssl") ?? null;
+        ssl = setting?.id === "ssl" ? setting : null;
       } catch { /* Keep the zone visible when SSL read permission is missing. */ }
       try {
         routes = await cfGet<typeof routes>(
