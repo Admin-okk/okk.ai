@@ -1,5 +1,5 @@
 export { AIEngine } from "./engine";
-export type { AIEnginePolicy, AIEngineEvent } from "./engine";
+export type { AIEnginePolicy } from "./engine";
 export { BrowserBuiltInAIProvider } from "./browser-builtins";
 export { AIProviderRegistry } from "./registry";
 export { AISessionManager } from "./session-manager";

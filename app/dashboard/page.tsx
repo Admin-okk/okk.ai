@@ -21,7 +21,7 @@ export default function Dashboard() {
     const [k,u]=await Promise.all([fetch("/api/keys"),fetch("/api/usage")]);
     const kj=await k.json();const uj=await u.json();if(k.ok)setKeys(kj.keys);if(u.ok)setUsage(uj);
   }
-  useEffect(()=>{ if(window.location.hostname==="feat-okk-preview-isolated-20261128-okk.huynhthuongg2505-f9b.workers.dev"){setPreviewMode(true);setMessage("Public Preview demo · sample data only · no account required.");setReady(true);return;} void load().finally(()=>setReady(true)); },[]);
+  useEffect(()=>{ if(window.location.hostname==="feat-okk-preview-isolated-20261129-okk.huynhthuongg2505-f9b.workers.dev"){setPreviewMode(true);setMessage("Public Preview demo · sample data only · no account required.");setReady(true);return;} void load().finally(()=>setReady(true)); },[]);
   async function submitAuth(e:React.FormEvent) {
     e.preventDefault();setMessage("Working…");
     const r=await fetch("/api/auth/"+mode,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,password,name})});

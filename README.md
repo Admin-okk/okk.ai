@@ -61,7 +61,7 @@ flowchart TB
 | Static review surface | Root `index.html` for GitHub Pages |
 | Production | Not configured by this Preview workflow |
 
-The Cloudflare Worker script is named `okk`. Its Workers Builds Preview for branch `feat/okk-preview-isolated-20261128` uses the dedicated D1 database `okk-preview-isolated` (APAC), bound as `DB`. The Preview binding overrides the default Wrangler D1 binding; it does not point the deployed Preview at the shared `okk-preview` database. GitHub Pages can serve the static review page; it cannot run Next.js server routes, authentication or database queries.
+The target Cloudflare Worker script is named `okk`. The isolated Preview configuration for branch `feat/okk-preview-isolated-20261129` is set to use the dedicated D1 database `okk-preview-isolated` (APAC), bound as `DB`. The Preview binding overrides the default Wrangler D1 binding; it does not point Preview at the shared `okk-preview` database. The D1 database exists, but its migrations have not been run. Cloudflare Workers Builds linkage and a deployed OKK Preview Worker are still pending verification; do not treat the remote runtime as live until its health endpoint is checked. GitHub Pages can serve the static review page; it cannot run Next.js server routes, authentication or database queries.
 
 Prisma's D1 adapter is a Preview feature, and D1 does not provide PostgreSQL-equivalent transaction guarantees. Critical write paths require additional review and integration testing before Production.
 
@@ -144,8 +144,6 @@ npm run cf:build
 npm run cf:preview
 ```
 
-The local `wrangler dev` preview uses local development storage by default. It does not deploy a remote Worker or apply migrations to a remote D1 database.
-
 ### Preview D1 migrations
 
 The schema is represented by the Prisma model and Wrangler migration files under `migrations/`.
@@ -154,19 +152,19 @@ The schema is represented by the Prisma model and Wrangler migration files under
 npm run db:migrate:preview
 ```
 
-This command explicitly targets the dedicated Preview D1 database through `wrangler.preview-migrations.jsonc`. Run migrations only against that database. Do not run PostgreSQL migrations or `prisma migrate deploy` against D1.
+Run migrations only against the dedicated Preview database. Do not run PostgreSQL migrations or `prisma migrate deploy` against D1.
 
 ### Remote Preview deployment
 
 Remote Preview builds are created by Cloudflare Workers Builds from the configured feature branch. The Preview build command runs `npm run build && npm run cf:build`, then the Preview deploy command runs `npx wrangler preview`. Do not use `wrangler deploy` or a CLI `--env preview` alias for this workflow; those commands are not the configured Workers Builds Preview deployment path.
 
-Required encrypted Worker Preview secrets:
+Required encrypted Worker secrets:
 
 - `AUTH_SECRET` — independent random value of at least 32 bytes.
 - `API_KEY_PEPPER` — a different random value of at least 32 bytes.
-- `APP_ORIGIN` — configured Preview origin.
+- `APP_ORIGIN` — verified Preview origin.
 
-Never commit secrets, `.dev.vars`, API tokens or credentials. Add secrets only through the provider's encrypted Preview secret interface.
+Never commit secrets, `.dev.vars`, API tokens or credentials. Add secrets only through the provider's encrypted secret interface.
 
 ## Terminal security boundary
 
