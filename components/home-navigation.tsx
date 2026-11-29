@@ -39,7 +39,7 @@ export default function HomeNavigation() {
   return (
     <div className="shell home-shell">
     <header className="topbar home-topbar">
-      <Link className="wordmark" href="/" aria-label="OPECLAX.AI home" >OPECLAX.AI<span> / OPEN DEVELOPER PLATFORM</span></Link>
+      <Link className="wordmark" href="/" aria-label="OPECLAX.AI home">OPECLAX.AI<span> / OPEN DEVELOPER PLATFORM</span></Link>
       <nav className="home-desktop-nav" aria-label="Main navigation">
         <Link href="/docs">Docs</Link>
         <Link href="/community">Community</Link>
