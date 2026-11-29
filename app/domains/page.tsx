@@ -10,7 +10,7 @@ type DnsRecord = {
   proxied?: boolean; priority?: number; comment?: string | null;
 };
 type Zone = {
-  id: string; name: string; status: string; paused: boolean;
+  id: string; name: string; status: string; paused: boolean; registrar?: string | null;
   name_servers?: string[]; original_name_servers?: string[] | null;
   activated_on?: string | null; modified_on?: string; plan?: { name?: string };
   dnsRecords?: DnsRecord[]; dnsRecordCount?: number | null;
@@ -120,8 +120,8 @@ export default function DomainRegistryPage() {
         inventory?.status === "not_configured" ? <div className="domain-empty domain-setup"><div className="eyebrow">CONNECTION REQUIRED</div><h3>Read-only Cloudflare connection is not configured.</h3><p>{inventory.message}</p><div className="domain-secret-list"><code>CLOUDFLARE_API_TOKEN</code><code>CLOUDFLARE_ACCOUNT_ID</code></div><small>No authentication secret or API-key pepper is required for the UI shell. Live account inventory stays private and requires the existing administrator session plus a Cloudflare token scoped to Zone:Read, DNS:Read, Zone Settings:Read and Workers Routes:Read.</small></div> :
         error ? <div className="domain-empty"><strong>Inventory unavailable</strong><p>{error}</p></div> :
         filtered.length === 0 ? <div className="domain-empty">No domains match this view.</div> :
-        <div className="domain-table-wrap"><table className="domain-table"><thead><tr><th>DOMAIN</th><th>ZONE STATUS</th><th>DNS RECORDS</th><th>SSL MODE</th><th>WORKER ROUTES</th><th>LAST UPDATED</th><th></th></tr></thead><tbody>
-          {filtered.map(zone => <tr key={zone.id} className={selectedZone?.id === zone.id ? "is-current" : ""}><td><strong>{zone.name}</strong><small>{zone.plan?.name || "Cloudflare zone"}</small></td><td><span className={`domain-status ${statusTone(zone.status)}`}>{zone.status}</span></td><td>{zone.dnsRecordCount ?? "—"}</td><td><span className="domain-mono">{zone.ssl?.mode?.toUpperCase() || "—"}</span></td><td>{zone.routes?.length ?? 0} routes</td><td>{dateLabel(zone.modified_on)}</td><td><button className="domain-view-button" onClick={() => { setSelectedId(zone.id); setRecordFilter("all"); setRecordQuery(""); }}>Inspect ↗</button></td></tr>)}
+        <div className="domain-table-wrap"><table className="domain-table"><thead><tr><th>DOMAIN</th><th>REGISTRAR</th><th>ZONE STATUS</th><th>DNS RECORDS</th><th>SSL MODE</th><th>WORKER ROUTES</th><th>LAST UPDATED</th><th></th></tr></thead><tbody>
+          {filtered.map(zone => <tr key={zone.id} className={selectedZone?.id === zone.id ? "is-current" : ""}><td><strong>{zone.name}</strong><small>{zone.plan?.name || "Cloudflare zone"}</small></td><td><span className="domain-mono">{zone.registrar || "RDAP unavailable"}</span></td><td><span className={`domain-status ${statusTone(zone.status)}`}>{zone.status}</span></td><td>{zone.dnsRecordCount ?? "—"}</td><td><span className="domain-mono">{zone.ssl?.mode?.toUpperCase() || "—"}</span></td><td>{zone.routes?.length ?? 0} routes</td><td>{dateLabel(zone.modified_on)}</td><td><button className="domain-view-button" onClick={() => { setSelectedId(zone.id); setRecordFilter("all"); setRecordQuery(""); }}>Inspect ↗</button></td></tr>)}
         </tbody></table></div>}
       <div className="domain-table-foot"><span>READ-ONLY · NO DNS MUTATIONS</span><span>LAST CHECK: {inventory?.checkedAt ? new Date(inventory.checkedAt).toLocaleString() : "—"}</span></div>
     </section>
@@ -138,7 +138,7 @@ export default function DomainRegistryPage() {
             {records.length ? <div className="domain-table-wrap"><table className="domain-table domain-dns-table"><thead><tr><th>TYPE</th><th>NAME</th><th>CONTENT / VALUE</th><th>TTL</th><th>PROXY</th></tr></thead><tbody>{records.map(record => <tr key={record.id}><td><span className="domain-record-type">{record.type}</span></td><td className="domain-mono">{record.name}</td><td className="domain-mono domain-record-content">{record.content}{record.priority !== undefined ? ` · priority ${record.priority}` : ""}</td><td>{record.ttl === 1 ? "Auto" : record.ttl}</td><td>{record.proxied ? <span className="domain-status is-good">PROXIED</span> : <span className="domain-status is-muted">DNS ONLY</span>}</td></tr>)}</tbody></table></div> : <div className="domain-subtle domain-empty-inline">No records found for this filter, or DNS:Read permission is unavailable.</div>}
           </article>
           <article className="domain-panel">
-            <div className="eyebrow">NAMESERVER MONITOR</div><h3>Registrar delegation</h3>
+            <div className="eyebrow">NAMESERVER MONITOR</div><h3>Registrar delegation</h3><div className="domain-kv"><span>Registrar</span><strong>{selectedZone.registrar || "Not published by RDAP"}</strong></div>
             <span className={`domain-status ${statusTone(selectedZone.nameserverMonitor?.status ?? "unavailable")}`}>{(selectedZone.nameserverMonitor?.status ?? "unavailable").toUpperCase()}</span>
             <div className="domain-ns-group"><small>REGISTRAR / PUBLIC RDAP</small>{selectedZone.nameserverMonitor?.registrar.length ? selectedZone.nameserverMonitor.registrar.map(ns => <code key={ns}>{ns}</code>) : <span className="domain-subtle">No RDAP nameservers returned.</span>}</div>
             <div className="domain-ns-group"><small>CLOUDFLARE ASSIGNED</small>{selectedZone.nameserverMonitor?.assigned.length ? selectedZone.nameserverMonitor.assigned.map(ns => <code key={ns}>{ns}</code>) : <span className="domain-subtle">No assigned nameservers returned.</span>}</div>
