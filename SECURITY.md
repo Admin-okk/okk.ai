@@ -1,6 +1,6 @@
 # Security Policy
 
-OKK is an open-source API documentation and developer platform. We take reports about vulnerabilities in the application, API, authentication, API-key handling, documentation pipeline and deployment configuration seriously.
+OPECLAX.AI is an open-source API documentation and developer platform, evolved from the OKK project. We take reports about vulnerabilities in the application, API, authentication, API-key handling, documentation pipeline and deployment configuration seriously.
 
 ## Supported versions
 
