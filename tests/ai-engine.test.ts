@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { AIEngine } from "../lib/ai/engine";
+import { AIEngine,type AIEngineEvent } from "../lib/ai/engine";
 import { AIProviderRegistry } from "../lib/ai/registry";
 import { AIProviderError,AI_TASKS,type AICapability,type AIExecutionRequest,type AIExecutionResult,type AIProvider } from "../lib/ai/types";
 function fake(id:string,run:(r:AIExecutionRequest)=>Promise<AIExecutionResult>,status:AICapability["status"]="available"):AIProvider {
@@ -30,3 +30,11 @@ test("preferred provider and fallback=false are respected",async()=>{
  assert.equal((await new AIEngine(r).execute({task:"prompt",input:"x"},{preferredProviderId:"b"})).providerId,"b");
 });
 test("aborted operation is rejected",async()=>{const c=new AbortController();c.abort();await assert.rejects(()=>new AIEngine(new AIProviderRegistry()).execute({task:"prompt",input:"x"},{},c.signal),{code:"ABORTED"});});
+test("engine emits skipped, fallback and completion events",async()=>{
+ const events:AIEngineEvent[]=[];
+ const r=new AIProviderRegistry().register(fake("off",async()=>({providerId:"off",task:"prompt",output:"unused"}),"unsupported")).register(fake("backup",async q=>({providerId:"backup",task:q.task,output:q.input})));
+ const result=await new AIEngine(r,event=>events.push(event)).execute({task:"prompt",input:"x"});
+ assert.equal(result.providerId,"backup");
+ assert.deepEqual(events.map(event=>event.type),["provider-skipped","fallback","provider-completed"]);
+ assert.equal(events[1].providerId,"backup");
+});
