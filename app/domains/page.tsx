@@ -11,6 +11,7 @@ type Zone = {
   activated_on?: string | null; modified_on?: string; plan?: { name?: string };
   ssl?: { value?: string } | null;
   routes?: { id: string; pattern: string; script?: string | null }[];
+  dnsRecordCount?: number | null;
 };
 type Worker = { id: string; modified_on?: string; created_on?: string; usage_model?: string };
 type Inventory = {
@@ -88,11 +89,11 @@ export default function DomainRegistryPage() {
         </div>
       </div>
       {loading ? <div className="domain-empty"><span className="domain-loader" />Reading Cloudflare inventory…</div> :
-        inventory?.status === "not_configured" ? <div className="domain-empty domain-setup"><div className="eyebrow">CONNECTION REQUIRED</div><h3>Connect Cloudflare in read-only mode.</h3><p>{inventory.message}</p><div className="domain-secret-list"><code>CLOUDFLARE_API_TOKEN</code><code>CLOUDFLARE_ACCOUNT_ID</code></div><small>Use a token scoped to Zone:Read, Zone Settings:Read and Workers Scripts:Read / Workers Routes:Read. Store it as an encrypted Worker Secret — never in source code or chat.</small></div> :
+        inventory?.status === "not_configured" ? <div className="domain-empty domain-setup"><div className="eyebrow">CONNECTION REQUIRED</div><h3>Connect Cloudflare in read-only mode.</h3><p>{inventory.message}</p><div className="domain-secret-list"><code>CLOUDFLARE_API_TOKEN</code><code>CLOUDFLARE_ACCOUNT_ID</code></div><small>Use a token scoped to Zone:Read, DNS:Read, Zone Settings:Read, Workers Scripts:Read and Workers Routes:Read. Store CLOUDFLARE_API_TOKEN as an encrypted Worker Secret and CLOUDFLARE_ACCOUNT_ID as a Worker variable — never put the token in source code or chat. Administrator sign-in is required to read account inventory.</small></div> :
         error ? <div className="domain-empty"><strong>Inventory unavailable</strong><p>{error}</p></div> :
         filtered.length === 0 ? <div className="domain-empty">No domains match this view.</div> :
-        <div className="domain-table-wrap"><table className="domain-table"><thead><tr><th>DOMAIN</th><th>ZONE STATUS</th><th>NAMESERVERS</th><th>SSL MODE</th><th>WORKER ROUTES</th><th>LAST UPDATED</th></tr></thead><tbody>
-          {filtered.map(zone => <tr key={zone.id}><td><strong>{zone.name}</strong><small>{zone.plan?.name || "Cloudflare zone"}</small></td><td><span className={`domain-status ${statusTone(zone.status)}`}>{zone.status}</span></td><td><span className="domain-mono">{zone.name_servers?.length ? zone.name_servers.join(" · ") : "Not returned"}</span><small>{zone.original_name_servers?.length ? "Original NS recorded" : "Registrar delegation unverified"}</small></td><td><span className="domain-mono">{zone.ssl?.value?.toUpperCase() || "NOT AVAILABLE"}</span></td><td>{zone.routes?.length ?? 0} routes</td><td>{dateLabel(zone.modified_on)}</td></tr>)}
+        <div className="domain-table-wrap"><table className="domain-table"><thead><tr><th>DOMAIN</th><th>ZONE STATUS</th><th>NAMESERVERS</th><th>DNS RECORDS</th><th>SSL MODE</th><th>WORKER ROUTES</th><th>LAST UPDATED</th></tr></thead><tbody>
+          {filtered.map(zone => <tr key={zone.id}><td><strong>{zone.name}</strong><small>{zone.plan?.name || "Cloudflare zone"}</small></td><td><span className={`domain-status ${statusTone(zone.status)}`}>{zone.status}</span></td><td><span className="domain-mono">{zone.name_servers?.length ? zone.name_servers.join(" · ") : "Not returned"}</span><small>{zone.original_name_servers?.length ? "Original NS recorded" : "Registrar delegation unverified"}</small></td><td>{zone.dnsRecordCount === null || zone.dnsRecordCount === undefined ? "—" : zone.dnsRecordCount}</td><td><span className="domain-mono">{zone.ssl?.value?.toUpperCase() || "NOT AVAILABLE"}</span></td><td>{zone.routes?.length ?? 0} routes</td><td>{dateLabel(zone.modified_on)}</td></tr>)}
         </tbody></table></div>}
       <div className="domain-table-foot"><span>READ-ONLY · NO DNS MUTATIONS</span><span>LAST CHECK: {inventory?.checkedAt ? new Date(inventory.checkedAt).toLocaleString() : "—"}</span></div>
     </section>
