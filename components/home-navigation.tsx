@@ -13,7 +13,7 @@ const explore = [
 const community = [
   { label: "Community", href: "/community" },
   { label: "Support", href: "/support" },
-  { label: "GitHub", href: "https://github.com/zskbot/okk", external: true }
+  { label: "GitHub", href: "https://github.com/zskbot/okk.ai", external: true }
 ];
 
 export default function HomeNavigation() {
@@ -39,13 +39,13 @@ export default function HomeNavigation() {
   return (
     <div className="shell home-shell">
     <header className="topbar home-topbar">
-      <Link className="wordmark" href="/" aria-label="OKK home">OKK<span> / DEVELOPER PLATFORM</span></Link>
+      <Link className="wordmark" href="/" aria-label="OPECLAX.AI home" >OPECLAX.AI<span> / OPEN DEVELOPER PLATFORM</span></Link>
       <nav className="home-desktop-nav" aria-label="Main navigation">
         <Link href="/docs">Docs</Link>
         <Link href="/community">Community</Link>
         <Link href="/dashboard">Dashboard</Link>
         <Link href="/support">Support</Link>
-        <a href="https://github.com/zskbot/okk" target="_blank" rel="noreferrer">GitHub ↗</a>
+        <a href="https://github.com/zskbot/okk.ai" target="_blank" rel="noreferrer">GitHub ↗</a>
       </nav>
       <Link className="topbar-cta home-desktop-cta" href="/dashboard">Open console <span>↗</span></Link>
       <button className="home-menu-trigger" type="button" aria-label="Open navigation menu" aria-expanded={open} aria-controls="okk-mobile-menu" onClick={() => setOpen(true)}>
@@ -56,7 +56,7 @@ export default function HomeNavigation() {
         <button className="home-menu-backdrop" type="button" aria-label="Close navigation menu" onClick={() => setOpen(false)} />
         <section className="home-menu-sheet" id="okk-mobile-menu" role="dialog" aria-modal="true" aria-label="Navigation menu">
           <div className="home-menu-head">
-            <Link className="wordmark" href="/" onClick={() => setOpen(false)}>OKK</Link>
+            <Link className="wordmark" href="/" onClick={() => setOpen(false)}>OPECLAX.AI</Link>
             <button className="home-menu-close" type="button" aria-label="Close menu" onClick={() => setOpen(false)}>×</button>
           </div>
           <div className="home-menu-content">
