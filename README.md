@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/okk-banner.svg" alt="OKK — Open Developer Infrastructure" width="100%" />
+  <img src="assets/opeclax-banner.svg" alt="OPECLAX.AI — Open Developer Infrastructure" width="100%" />
 </p>
 
 <p align="center">
@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/zskbot/okk">GitHub repository</a> ·
+  <a href="https://github.com/zskbot/okk.ai">GitHub repository</a> ·
   <a href="openapi/okk.v1.yaml">OpenAPI 3.1</a> ·
   <a href="CONTRIBUTING.md">Contributing</a> ·
   <a href="SECURITY.md">Security</a>
@@ -15,9 +15,11 @@
 
 ---
 
-## What is OKK?
+## What is OPECLAX.AI?
 
-OKK is an open-source developer portal and API platform. The repository contains a Next.js application, a static GitHub Pages review surface, Cloudflare Workers Preview configuration, API documentation and security-focused developer workflows.
+OPECLAX.AI is the forward-facing product identity. The repository and existing Cloudflare Worker are retained as `okk` during this staged transition so current Preview infrastructure remains isolated and stable. The `opeclax.ai` domain has not been registered or connected yet; no DNS, custom-domain route, or Production deployment is implied.
+
+OPECLAX.AI is the next brand evolution of the OKK open-source developer portal and API platform. The repository contains a Next.js application, a static GitHub Pages review surface, Cloudflare Workers Preview configuration, API documentation and security-focused developer workflows.
 
 The application code includes:
 
@@ -82,7 +84,7 @@ Prisma's D1 adapter is a Preview feature, and D1 does not provide PostgreSQL-equ
 
 ## ReplitLM and ZeroGPU experiment
 
-OKK also contains a separate, experimental Gradio Space implementation for Replit's `replit-code-v1-3b` model.
+The platform also contains a separate, experimental Gradio Space implementation for Replit's `replit-code-v1-3b` model.
 
 - Space source: [`services/replitlm/space/`](services/replitlm/space/)
 - Model: [`replit/replit-code-v1-3b`](https://huggingface.co/replit/replit-code-v1-3b)
@@ -93,7 +95,7 @@ OKK also contains a separate, experimental Gradio Space implementation for Repli
 
 ZeroGPU is shared and quota-limited; it is not a dedicated or always-on GPU. The Space must be created under an eligible personal Hugging Face account and tested before it can be called live. A Community GPU Grant is only a request until Hugging Face explicitly approves and allocates hardware.
 
-The ReplitLM Gradio Space does **not** directly implement OKK's separate private FastAPI gateway contract (`GET /health` and `POST /v1/completions`). Do not connect it to the gateway until a reviewed server-side Gradio adapter is implemented and tested. ReplitLM is a code-completion model, not an instruction-tuned support chatbot; OKK's documentation assistant remains a separate feature.
+The ReplitLM Gradio Space does **not** directly implement the platform's separate private FastAPI gateway contract (`GET /health` and `POST /v1/completions`). Do not connect it to the gateway until a reviewed server-side Gradio adapter is implemented and tested. ReplitLM is a code-completion model, not an instruction-tuned support chatbot; the platform documentation assistant remains a separate feature.
 
 Planning and grant documents:
 
