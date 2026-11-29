@@ -1,6 +1,6 @@
-# Contributing to OKK
+# Contributing to OPECLAX.AI
 
-Thanks for helping improve OKK. Contributions are welcome across the developer portal, API documentation, security, accessibility, tests and integrations.
+Thanks for helping improve OPECLAX.AI. Contributions are welcome across the developer portal, API documentation, security, accessibility, tests and integrations.
 
 ## Before you start
 
@@ -20,8 +20,8 @@ Requirements:
 Set up the project:
 
 ```bash
-git clone https://github.com/zskbot/okk.git
-cd okk
+git clone https://github.com/zskbot/okk.ai.git
+cd okk.ai
 npm install
 cp .env.example .env
 npm run db:validate
