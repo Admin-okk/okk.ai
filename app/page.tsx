@@ -36,14 +36,14 @@ export default function Home() {
         <div className="home-proof"><span>OPEN SOURCE</span><i /> <span>API FIRST</span><i /> <span>BUILT FOR DEVELOPERS</span></div>
       </div>
       <aside className="hero-console" aria-label="Platform workflow overview">
-        <div className="hero-console-head"><span>OKK / WORKSPACE</span><span className="console-live">● PLATFORM OVERVIEW</span></div>
+        <div className="hero-console-head"><span>OPECLAX.AI / WORKSPACE</span><span className="console-live">● PLATFORM OVERVIEW</span></div>
         <div className="console-intro"><small>YOUR WORKFLOW</small><strong>From docs<br />to deployment.</strong><p>One clear path through your developer stack.</p></div>
         <div className="console-flow">
           <div><b>01</b><span><strong>Discover</strong><small>Guides · API reference</small></span><i>↗</i></div>
           <div><b>02</b><span><strong>Build</strong><small>Keys · Playground · Tools</small></span><i>↗</i></div>
           <div><b>03</b><span><strong>Collaborate</strong><small>Community · Support</small></span><i>↗</i></div>
         </div>
-        <div className="console-foot"><span>DESIGNED FOR OPEN WORK</span><span>OKK_0.4</span></div>
+        <div className="console-foot"><span>DESIGNED FOR OPEN WORK</span><span>OPECLAX_0.4</span></div>
       </aside>
     </section>
 
@@ -71,6 +71,6 @@ export default function Home() {
     </section>
 
     <section className="home-bottom-cta"><div><div className="eyebrow">START BUILDING</div><h2>Clarity at every step.</h2><p>Start with the docs, explore the tools, and help shape an open developer ecosystem.</p></div><div className="actions"><Link className="button primary" href="/docs">Read the docs ↗</Link><Link className="button" href="/dashboard">Open dashboard</Link></div></section>
-    <footer className="home-footer"><span>OKK · OPEN DEVELOPER PLATFORM</span><div><Link href="/community">Community</Link><Link href="/support">Support</Link><a href="https://github.com/zskbot/okk" target="_blank" rel="noreferrer">GitHub ↗</a></div><span>BUILT FOR THE OPEN WEB</span></footer>
+    <footer className="home-footer"><span>OPECLAX.AI · OPEN DEVELOPER PLATFORM</span><div><Link href="/community">Community</Link><Link href="/support">Support</Link><a href="https://github.com/zskbot/okk" target="_blank" rel="noreferrer">GitHub ↗</a></div><span>BUILT FOR THE OPEN WEB</span></footer>
   </main>;
 }
