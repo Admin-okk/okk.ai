@@ -1,5 +1,7 @@
 "use client";
 
+import "./domain-manager.css";
+
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
