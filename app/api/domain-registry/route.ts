@@ -27,20 +27,26 @@ async function cfGet<T>(path: string, token: string): Promise<T> {
 }
 
 export async function GET() {
-  const session = await getSession();
-  if (!session || session.role !== "ADMIN") return apiError("Administrator access required", 403);
   try {
     const { env } = getCloudflareContext();
     const bindings = env as unknown as { CLOUDFLARE_API_TOKEN?: string; CLOUDFLARE_ACCOUNT_ID?: string };
     const token = bindings.CLOUDFLARE_API_TOKEN;
     const accountId = bindings.CLOUDFLARE_ACCOUNT_ID;
+
+    // The dashboard shell is public. Without a Cloudflare connection, return
+    // an empty, non-sensitive state and do not require application auth.
     if (!token || !accountId) {
       return NextResponse.json({
         status: "not_configured",
-        message: "Cloudflare read-only credentials are not configured. Add encrypted Worker Secrets to enable live inventory.",
+        message: "Cloudflare read-only connection is not configured yet. The registry UI is available; live inventory will appear after a scoped Cloudflare connection is authorized.",
         zones: [], workers: [], checkedAt: new Date().toISOString()
-      });
+      }, { headers: { "Cache-Control": "no-store" } });
     }
+
+    // Live account inventory is private: require an administrator only after
+    // a Cloudflare credential exists. No auth secrets are created by this route.
+    const session = await getSession();
+    if (!session || session.role !== "ADMIN") return apiError("Administrator access required for live Cloudflare inventory", 403);
 
     const [zones, workers] = await Promise.all([
       cfGet<Zone[]>(`/zones?account.id=${encodeURIComponent(accountId)}&per_page=50&order=name`, token),
@@ -52,22 +58,16 @@ export async function GET() {
       let routes: { id: string; pattern: string; script?: string | null }[] = [];
       let dnsRecordCount: number | null = null;
       try {
-        const setting = await cfGet<{ id: string; value?: string }>(
-          `/zones/${encodeURIComponent(zone.id)}/settings/ssl`, token
-        );
+        const setting = await cfGet<{ id: string; value?: string }>(`/zones/${encodeURIComponent(zone.id)}/settings/ssl`, token);
         ssl = setting?.id === "ssl" ? setting : null;
-      } catch { /* Keep the zone visible when SSL read permission is missing. */ }
+      } catch { /* Zone remains visible when SSL read permission is missing. */ }
       try {
-        routes = await cfGet<typeof routes>(
-          `/zones/${encodeURIComponent(zone.id)}/workers/routes`, token
-        );
-      } catch { /* Keep the zone visible when Workers Routes read permission is missing. */ }
+        routes = await cfGet<typeof routes>(`/zones/${encodeURIComponent(zone.id)}/workers/routes`, token);
+      } catch { /* Zone remains visible when Workers Routes read permission is missing. */ }
       try {
-        const records = await cfGet<{ id: string }[]>(
-          `/zones/${encodeURIComponent(zone.id)}/dns_records?per_page=100`, token
-        );
+        const records = await cfGet<{ id: string }[]>(`/zones/${encodeURIComponent(zone.id)}/dns_records?per_page=100`, token);
         dnsRecordCount = records.length;
-      } catch { /* DNS inventory remains unavailable without DNS:Read permission. */ }
+      } catch { /* DNS count remains unavailable without DNS:Read permission. */ }
       return { ...zone, ssl, routes, dnsRecordCount };
     }));
 
