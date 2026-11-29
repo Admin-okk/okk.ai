@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
+import { apiError, getSession } from "@/lib/security";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -26,6 +27,8 @@ async function cfGet<T>(path: string, token: string): Promise<T> {
 }
 
 export async function GET() {
+  const session = await getSession();
+  if (!session || session.role !== "ADMIN") return apiError("Administrator access required", 403);
   try {
     const { env } = getCloudflareContext();
     const bindings = env as unknown as { CLOUDFLARE_API_TOKEN?: string; CLOUDFLARE_ACCOUNT_ID?: string };
@@ -47,6 +50,7 @@ export async function GET() {
     const enrichedZones = await Promise.all(zones.map(async zone => {
       let ssl: { value?: string; id?: string } | null = null;
       let routes: { id: string; pattern: string; script?: string | null }[] = [];
+      let dnsRecordCount: number | null = null;
       try {
         const setting = await cfGet<{ id: string; value?: string }>(
           `/zones/${encodeURIComponent(zone.id)}/settings/ssl`, token
@@ -58,7 +62,13 @@ export async function GET() {
           `/zones/${encodeURIComponent(zone.id)}/workers/routes`, token
         );
       } catch { /* Keep the zone visible when Workers Routes read permission is missing. */ }
-      return { ...zone, ssl, routes };
+      try {
+        const records = await cfGet<{ id: string }[]>(
+          `/zones/${encodeURIComponent(zone.id)}/dns_records?per_page=100`, token
+        );
+        dnsRecordCount = records.length;
+      } catch { /* DNS inventory remains unavailable without DNS:Read permission. */ }
+      return { ...zone, ssl, routes, dnsRecordCount };
     }));
 
     return NextResponse.json({
