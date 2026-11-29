@@ -35,14 +35,14 @@ async function cfGet<T>(path: string, token: string): Promise<T> {
   return payload.result;
 }
 
-async function readRdapNameservers(domain: string): Promise<{ nameservers: string[]; source: string; status: "matched" | "mismatch" | "unavailable" }> {
+async function readRdapNameservers(domain: string): Promise<{ nameservers: string[]; registrar: string | null; source: string; status: "matched" | "mismatch" | "unavailable" }> {
   try {
     const response = await fetch(`https://rdap.org/domain/${encodeURIComponent(domain)}`, {
       headers: { Accept: "application/rdap+json, application/json" },
       cache: "no-store",
       signal: AbortSignal.timeout(6500)
     });
-    if (!response.ok) return { nameservers: [], source: "RDAP unavailable", status: "unavailable" };
+    if (!response.ok) return { nameservers: [], registrar: null, source: "RDAP unavailable", status: "unavailable" };
     const data = await response.json() as { nameservers?: { ldhName?: string }[] };
     const nameservers = (data.nameservers ?? []).map(item => item.ldhName?.toLowerCase().replace(/\.$/, "")).filter((value): value is string => Boolean(value)).sort();
     return { nameservers, source: "Public RDAP", status: nameservers.length ? "unavailable" : "unavailable" };
@@ -94,7 +94,7 @@ export async function GET() {
       const minTlsVersion = tlsResult.status === "fulfilled" ? tlsResult.value.value ?? null : null;
       const alwaysUseHttps = httpsResult.status === "fulfilled" ? httpsResult.value.value ?? null : null;
       const certificates = certsResult.status === "fulfilled" ? certsResult.value : [];
-      const registrarNs = rdap.status === "fulfilled" ? rdap.value : { nameservers: [], source: "RDAP unavailable", status: "unavailable" as const };
+      const registrarNs = rdap.status === "fulfilled" ? rdap.value : { nameservers: [], registrar: null, source: "RDAP unavailable", status: "unavailable" as const };
       const assigned = normalize(zone.name_servers);
       const registered = normalize(registrarNs.nameservers);
       const nameserverStatus = registered.length && assigned.length
@@ -107,7 +107,7 @@ export async function GET() {
         dnsRecordCount: records.length,
         routes,
         ssl: { mode: ssl, minTlsVersion, alwaysUseHttps, certificates },
-        nameserverMonitor: { assigned, registrar: registered, registrarSource: registrarNs.source, status: nameserverStatus }
+        registrar: registrarNs.registrar,\n        nameserverMonitor: { assigned, registrar: registered, registrarSource: registrarNs.source, status: nameserverStatus }
       };
     }));
 
