@@ -1,6 +1,6 @@
 import { createHmac, randomBytes } from "node:crypto";
 
-export const API_KEY_SCOPES = ["echo:write", "ai:execute", "docs:read", "usage:read"] as const;
+export const API_KEY_SCOPES = ["echo:write", "ai:execute"] as const;
 export type ApiKeyScope = typeof API_KEY_SCOPES[number];
 
 export function isValidApiKeyScopes(value: unknown): value is ApiKeyScope[] {
