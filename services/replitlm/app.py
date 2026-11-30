@@ -11,7 +11,7 @@ MODEL_ID = os.getenv("REPLITLM_MODEL_ID", "replit/replit-code-v1-3b")
 MODEL_REVISION = os.getenv("REPLITLM_MODEL_REVISION") or "cc0a4f17a8d72b71d62ea53cb0e23e4dac352067"
 API_TOKEN = os.environ["INFERENCE_API_TOKEN"]
 
-app = FastAPI(title="OKK ReplitLM Inference", version="0.1.0")
+app = FastAPI(title="OPECLAX.AI ReplitLM Inference", version="0.1.0")
 tokenizer = None
 model = None
 

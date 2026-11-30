@@ -131,6 +131,6 @@ export default function AIConsolePage(){
   <UnifiedModelGateway />
   <AICodingStudio />
   <OPCLAXCodeAgent />
-  <footer className="ai-footer"><span>OKK AI ENGINE / PREVIEW ONLY</span><span>LOCAL RUNTIME + EXPLICIT REMOTE GATEWAY · PREVIEW ONLY</span></footer>
+  <footer className="ai-footer"><span>OPECLAX.AI AI ENGINE / PREVIEW ONLY</span><span>LOCAL RUNTIME + EXPLICIT REMOTE GATEWAY · PREVIEW ONLY</span></footer>
  </main>;
 }
