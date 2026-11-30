@@ -2,7 +2,7 @@
 
 Date: 2026-11-30
 
-## Scope and current evidence
+## Canonical execution scope\n\nThe active delivery contract is [OPECLAX.AI — Ten parallel delivery workstreams](opeclax-10-workstreams.md). This older six-workstream view remains useful for support and account-system planning, but it does not replace the ten-group product and engineering scope.\n\n## Scope and current evidence
 
 | Workstream | Repository state | Remaining delivery |
 |---|---|---|
