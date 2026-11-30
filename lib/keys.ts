@@ -9,6 +9,10 @@ export function isValidApiKeyScopes(value: unknown): value is ApiKeyScope[] {
     value.every((scope): scope is ApiKeyScope => typeof scope === "string" && (API_KEY_SCOPES as readonly string[]).includes(scope));
 }
 
+export function hasApiKeyScope(scopes: unknown, requiredScope: ApiKeyScope): boolean {
+  return Array.isArray(scopes) && scopes.some((scope) => scope === requiredScope);
+}
+
 export function generateApiKey() {
   const secret = randomBytes(32).toString("base64url");
   return { raw: `okk_live_${secret}`, prefix: `okk_live_${secret.slice(0, 8)}` };
