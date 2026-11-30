@@ -1,4 +1,4 @@
-# GitHub Pages deployment for the OKK static site.
+# GitHub Pages deployment for the OPECLAX.AI static site.
 name: Deploy static content to Pages
 
 on:
@@ -29,7 +29,7 @@ jobs:
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
-      # OKK currently publishes its static site from the repository root.
+      # OPECLAX.AI currently publishes its static site from the repository root.
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:

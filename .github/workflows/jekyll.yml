@@ -6,4 +6,4 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Explain deployment boundary
-        run: echo "Disabled for OKK. The repository serves root index.html as static GitHub Pages content; no Jekyll Gemfile exists."
+        run: echo "Disabled for OPECLAX.AI. The repository serves root index.html as static GitHub Pages content; no Jekyll Gemfile exists."
