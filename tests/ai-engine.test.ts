@@ -19,6 +19,20 @@ test("engine stops on non-retryable errors",async()=>{
  const r=new AIProviderRegistry().register(fake("primary",async()=>{throw new AIProviderError("bad input",{code:"INVALID",providerId:"primary"});})).register(fake("backup",async q=>{called=true;return {providerId:"backup",task:q.task,output:q.input};}));
  await assert.rejects(()=>new AIEngine(r).execute({task:"prompt",input:"x"}),{code:"INVALID"}); assert.equal(called,false);
 });
+test("capability check failures only fall back when explicitly retryable",async()=>{
+ let backupCalled=false;
+ const primary=fake("primary",async q=>({providerId:"primary",task:q.task,output:q.input}));
+ primary.getCapability=async()=>{throw new Error("configuration is invalid");};
+ const backup=fake("backup",async q=>{backupCalled=true;return {providerId:"backup",task:q.task,output:q.input};});
+ await assert.rejects(()=>new AIEngine(new AIProviderRegistry().register(primary).register(backup)).execute({task:"prompt",input:"x"}),/configuration is invalid/);
+ assert.equal(backupCalled,false);
+});
+test("retryable capability check failures may use a fallback provider",async()=>{
+ const primary=fake("primary",async q=>({providerId:"primary",task:q.task,output:q.input}));
+ primary.getCapability=async()=>{throw new AIProviderError("temporary capability outage",{code:"CAPABILITY_TEMPORARY",providerId:"primary",retryable:true});};
+ const backup=fake("backup",async q=>({providerId:"backup",task:q.task,output:q.input}));
+ assert.equal((await new AIEngine(new AIProviderRegistry().register(primary).register(backup)).execute({task:"prompt",input:"x"})).providerId,"backup");
+});
 test("downloadable models require explicit opt-in",async()=>{
  const r=new AIProviderRegistry().register(fake("local",async q=>({providerId:"local",task:q.task,output:"ready"}),"downloadable"));
  await assert.rejects(()=>new AIEngine(r).execute({task:"prompt",input:"x"}),{code:"PROVIDER_NOT_READY"});

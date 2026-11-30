@@ -13,6 +13,9 @@ variables:
   GIT_DEPTH: "1"
   NEXT_TELEMETRY_DISABLED: "1"
   DATABASE_URL: "file:./ci.sqlite"
+  AUTH_SECRET: "ci-dummy-auth-secret-minimum-32-bytes-long"
+  API_KEY_PEPPER: "ci-dummy-api-key-pepper-minimum-32-bytes"
+  APP_ORIGIN: "http://localhost:3000"
 
 okk-validate-and-build:
   stage: verify
@@ -26,6 +29,7 @@ okk-validate-and-build:
     - npm run typecheck
     - npm run lint
     - npm test
+    - npm run build
     - npm run cf:build
   artifacts:
     when: always

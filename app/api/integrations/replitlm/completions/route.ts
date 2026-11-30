@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { apiError, audit, getApiKey, getSession, rateLimitRequest, sameOrigin } from "@/lib/security";
+import { hasApiKeyScope } from "@/lib/keys";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -15,8 +16,12 @@ export async function POST(request: Request) {
   if (!(await sameOrigin(request))) return apiError("Cross-origin request rejected", 403);
   const session = await getSession();
   const apiKey = await getApiKey(request);
+  if (!session && !apiKey) return apiError("Sign in or provide a valid OPECLAX.AI API key to use ReplitLM", 401);
+  if (!session && !hasApiKeyScope(apiKey?.scopes, "ai:execute")) {
+    return apiError("This API key does not have the ai:execute scope required for ReplitLM", 403);
+  }
   const actorId = session?.id ?? apiKey?.userId ?? null;
-  if (!actorId) return apiError("Sign in or provide an OPECLAX.AI API key to use ReplitLM", 401);
+  if (!actorId) return apiError("Authentication required", 401);
 
   const limit = await rateLimitRequest(request, "replitlm:completion", 10);
   if (!limit.allowed) return apiError("Rate limit exceeded. Try again in one minute.", 429);

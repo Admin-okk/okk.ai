@@ -72,3 +72,17 @@ test("OPCLAX Fusion refuses to run if any model profile is missing", async () =>
     /Fusion needs all three model profiles/
   );
 });
+
+
+test("remote provider requests receive a bounded timeout and return a safe timeout error", async () => {
+  const fetcher: typeof fetch = async (_input, init) => await new Promise<Response>((_resolve, reject) => {
+    const signal = init?.signal;
+    assert.ok(signal);
+    if (signal.aborted) reject(signal.reason);
+    else signal.addEventListener("abort", () => reject(signal.reason), { once: true });
+  });
+  await assert.rejects(
+    executeUnifiedAI({ provider: "openai", task: "chat", prompt: "Wait safely" }, { env, fetcher, timeoutMs: 5 }),
+    /openai request timed out after 5ms/
+  );
+});
