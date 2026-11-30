@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { generateApiKey, hashApiKey } from "../lib/keys";
+import { generateApiKey, hashApiKey, isValidApiKeyScopes } from "../lib/keys";
 
 test("generated API keys have the expected prefix and high-entropy payload", () => {
   process.env.API_KEY_PEPPER = "test-only-pepper-with-more-than-32-bytes-long";
@@ -18,4 +18,13 @@ test("API key fingerprints are deterministic HMAC values", () => {
   assert.match(digest, /^[a-f0-9]{64}$/);
   assert.equal(hashApiKey(raw), digest);
   assert.notEqual(digest, raw);
+});
+
+test("API key scopes enforce least privilege and reject duplicates or unknown values", () => {
+  assert.equal(isValidApiKeyScopes(["echo:write"]), true);
+  assert.equal(isValidApiKeyScopes(["ai:execute", "usage:read"]), true);
+  assert.equal(isValidApiKeyScopes([]), false);
+  assert.equal(isValidApiKeyScopes(["echo:write", "echo:write"]), false);
+  assert.equal(isValidApiKeyScopes(["admin:*"]), false);
+  assert.equal(isValidApiKeyScopes("echo:write"), false);
 });
