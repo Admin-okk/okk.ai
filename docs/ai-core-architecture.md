@@ -1,4 +1,4 @@
-# OKK AI Core
+# OPECLAX.AI AI Core
 The AI core is provider-neutral. Product surfaces, including a future `/ai` workspace, depend on `AIEngine`, not provider-specific browser APIs.
 
 ## Execution and fallback
@@ -8,7 +8,7 @@ The AI core is provider-neutral. Product surfaces, including a future `/ai` work
 The adapter wraps Translator, LanguageDetector, Summarizer, LanguageModel, Writer, Rewriter and Proofreader. Tests inject mock APIs and do not download models.
 
 ## Privacy and cost
-The browser adapter does not send prompts to OKK servers or remote providers. No hosted model, paid API, secret, database migration or production binding is introduced.
+The browser adapter does not send prompts to OPECLAX.AI servers or remote providers. No hosted model, paid API, secret, database migration or production binding is introduced.
 
 ## Extension
 Implement `AIProvider`, declare task support and capability accurately, register it, and add adapter contract tests. Keep UI independent of providers.
