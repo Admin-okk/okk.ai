@@ -97,11 +97,6 @@ jobs:
                 core.notice("PR #" + number + " has no readable commits.");
                 continue;
               }
-              const latestCommit = commits[commits.length - 1];
-              const latestCommitDate = new Date(
-                latestCommit.commit.committer?.date || latestCommit.commit.author?.date || 0
-              );
-
               const reviews = await github.paginate(github.rest.pulls.listReviews, {
                 owner, repo, pull_number: number, per_page: 100
               });
@@ -114,7 +109,7 @@ jobs:
                 }
               }
               const currentReviews = [...latestByReviewer.values()].filter(
-                review => new Date(review.submitted_at) >= latestCommitDate
+                review => review.commit_id === pr.head.sha
               );
               const approved = currentReviews.some(
                 review => review.state === "APPROVED" && review.user.login !== pr.user.login &&
