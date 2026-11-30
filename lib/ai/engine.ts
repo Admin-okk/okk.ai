@@ -9,11 +9,13 @@ export type AIEnginePolicy = {
  allowDownload?:boolean;
 };
 
-export type AIEngineEvent =
- | { type:"provider-skipped"; providerId:string; task:AITask; reason:string }
- | { type:"fallback"; providerId:string; task:AITask; reason:string; elapsedMs?:number }
- | { type:"provider-error"; providerId:string; task:AITask; reason:string; elapsedMs:number }
- | { type:"provider-completed"; providerId:string; task:AITask; elapsedMs:number };
+export type AIEngineEvent = {
+ type:"provider-skipped"|"fallback"|"provider-error"|"provider-completed";
+ providerId:string;
+ task:AITask;
+ reason?:string;
+ elapsedMs?:number;
+};
 
 export class AIEngine {
  constructor(
@@ -41,9 +43,7 @@ export class AIEngine {
 
   for(let index=0;index<candidates.length;index++) {
    const provider=candidates[index];
-   if(index>0) {
-    this.emit({type:"fallback",providerId:provider.id,task:request.task,reason:fallbackReason??"The previous provider was not ready."});
-   }
+   if(index>0) this.emit({type:"fallback",providerId:provider.id,task:request.task,reason:fallbackReason??"The previous provider was not ready."});
    if(signal?.aborted) throw new AIProviderError("The AI operation was cancelled.",{code:"ABORTED",providerId:provider.id,task:request.task});
 
    let capability;
