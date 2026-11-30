@@ -26,6 +26,7 @@ okk-validate-and-build:
     - npm run typecheck
     - npm run lint
     - npm test
+    - npm run build
     - npm run cf:build
   artifacts:
     when: always
