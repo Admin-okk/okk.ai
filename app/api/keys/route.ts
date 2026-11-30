@@ -27,9 +27,8 @@ export async function POST(request: Request) {
   const session = await getSession();
   if (!session) return apiError("Authentication required", 401);
   const parsed = schema.safeParse(await request.json().catch(() => null));
-  if (!parsed.success || !isValidApiKeyScopes(parsed.data?.scopes)) {
-    return apiError("Provide a key name and one or more unique supported scopes.", 400);
-  }
+  if (!parsed.success) return apiError("Provide a key name and one or more unique supported scopes.", 400);
+  if (!isValidApiKeyScopes(parsed.data.scopes)) return apiError("Provide one or more unique supported scopes.", 400);
   const generated = generateApiKey();
   const key = await getDb().apiKey.create({
     data: {
