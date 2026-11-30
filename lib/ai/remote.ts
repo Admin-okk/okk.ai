@@ -110,7 +110,7 @@ export async function executeUnifiedAI(input: { provider: "auto" | "fusion" | Ga
     const missing = fusionProviders.filter((provider) => provider === "claude" ? !env.ANTHROPIC_API_KEY : !env.OPENAI_API_KEY);
     if (missing.length) throw new RemoteProviderError("Fusion needs all three model profiles configured: " + missing.join(", ") + ".", missing[0]);
     const results = await Promise.all(fusionProviders.map((provider) => callRemote(provider, input.prompt, input.system, env, fetcher, timeoutMs)));
-    const output = results.map((item) => "### " + item.provider.toUpperCase() + " / " + item.model + "\\n\\n" + item.output).join("\\n\\n---\\n\\n");
+    const output = results.map((item) => "### " + item.provider.toUpperCase() + " / " + item.model + "\n\n" + item.output).join("\n\n---\n\n");
     return { provider: "fusion", model: "OPCLAX-FUSION / 3-MODEL PANEL", output };
   }
   const order: GatewayProvider[] = input.provider === "auto" ? input.task === "code" ? ["codex", "openai", "claude"] : ["openai", "claude"] : [input.provider];
@@ -119,7 +119,7 @@ export async function executeUnifiedAI(input: { provider: "auto" | "fusion" | Ga
   let lastError: unknown, fallbackFrom: GatewayProvider | undefined;
   for (const provider of available) {
     try {
-      const result = await callRemote(provider, input.prompt, input.system, env, fetcher);
+      const result = await callRemote(provider, input.prompt, input.system, env, fetcher, timeoutMs);
       return { ...result, ...(fallbackFrom ? { fallbackFrom } : {}) };
     } catch (error) {
       lastError = error;
