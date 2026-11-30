@@ -79,6 +79,10 @@ export class BrowserBuiltInAIProvider implements AIProvider {
     this.sessions = options.sessions ?? new AISessionManager();
   }
 
+  get activeSessionCount(): number {
+    return this.sessions.size;
+  }
+
   async getCapability(task: AITask, options: Record<string, unknown> = {}): Promise<AICapability> {
     const apiName = API_BY_TASK[task];
     const candidate = this.runtime[apiName];
