@@ -29,6 +29,10 @@ Eligible PRs are merged with **Squash**. This automation does not push directly 
 
 This workflow only becomes active after its bootstrap PR is reviewed and merged into `main`. If CI is unavailable, fails to start, or reports a failure, automatic merging stops. Do not weaken checks to force a merge.
 
+## Cross-repository coordination
+
+OPECLAX and OKK are one ecosystem, but each repository has its own source of truth, CI, review, and `main` branch. A PR in one repository never auto-merges the other repository. For a coordinated change, cross-link the companion PRs and require each repository to pass its own gates independently.
+
 ## Ecosystem alignment
 
 For OPECLAX and OKK, follow the shared rules: [OPECLAX Pages Preview — ECOSYSTEM-RULES.md](https://github.com/zskbot/OPECLAX-PAGES-PREVIEW/blob/preview/pages-foundation/ECOSYSTEM-RULES.md).
