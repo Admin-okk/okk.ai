@@ -30,7 +30,7 @@ The application code includes:
 - An administrator-protected documentation editor and category APIs.
 - A browser-only terminal simulator for safe, predefined examples.
 
-**Important:** feature presence in the repository is not the same as a verified live service. CI and runtime checks must pass before any feature is described as production-ready. The current release policy is Preview-first; no Production deployment, custom domain or DNS route is part of this work.
+**Current execution map:** the active delivery contract is [the ten-workstream plan](docs/opeclax-10-workstreams.md), with the [Preview verification matrix](docs/preview-verification-matrix.md). The earlier seven-project document is retained as the initial foundation grouping; it does not replace the current ten-workstream scope.\n\n**Important:** feature presence in the repository is not the same as a verified live service. CI and runtime checks must pass before any feature is described as production-ready. The current release policy is Preview-first; no Production deployment, custom domain or DNS route is part of this work.
 
 ## Architecture
 
