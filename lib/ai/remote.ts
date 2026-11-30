@@ -12,7 +12,7 @@ export type GatewayEnv = {
   ANTHROPIC_VERSION?: string;
 };
 export type GatewayResult = { provider: GatewayProvider | "fusion"; model: string; output: string; fallbackFrom?: GatewayProvider };
-type GatewayOptions = { env?: GatewayEnv; fetcher?: typeof fetch };
+type GatewayOptions = { env?: GatewayEnv; fetcher?: typeof fetch; timeoutMs?: number };
 
 const DEFAULT_MODELS = { openai: "gpt-6.2-sol", claude: "claude-opus-5-5", codex: "gpt-5.3-codex" } as const;
 
@@ -59,7 +59,7 @@ function extractOpenAIText(payload: unknown): string {
     .map((part) => part.text).join("\n").trim();
 }
 
-async function callRemote(provider: GatewayProvider, prompt: string, system: string | undefined, env: GatewayEnv, fetcher: typeof fetch): Promise<GatewayResult> {
+async function callRemote(provider: GatewayProvider, prompt: string, system: string | undefined, env: GatewayEnv, fetcher: typeof fetch, timeoutMs = 30_000): Promise<GatewayResult> {
   const isClaude = provider === "claude";
   const apiKey = isClaude ? env.ANTHROPIC_API_KEY : env.OPENAI_API_KEY;
   if (!apiKey) throw new RemoteProviderError(provider + " is not configured on this Preview.", provider);
@@ -98,13 +98,13 @@ async function callRemote(provider: GatewayProvider, prompt: string, system: str
 
 export async function executeUnifiedAI(input: { provider: "auto" | "fusion" | GatewayProvider; task: GatewayTask; prompt: string; system?: string }, options: GatewayOptions = {}): Promise<GatewayResult> {
   const env = options.env ?? readGatewayEnv();
-  const fetcher = options.fetcher ?? fetch;
+  const fetcher = options.fetcher ?? fetch;\n  const timeoutMs = Math.max(1, Math.min(options.timeoutMs ?? 30_000, 120_000));
   if (env.OPCLAX_AI_ENABLED !== "true") throw new RemoteProviderError("The OPCLAX.AI remote gateway is disabled for this Preview.", input.provider === "claude" ? "claude" : "openai");
   if (input.provider === "fusion") {
     const fusionProviders: GatewayProvider[] = ["openai", "claude", "codex"];
     const missing = fusionProviders.filter((provider) => provider === "claude" ? !env.ANTHROPIC_API_KEY : !env.OPENAI_API_KEY);
     if (missing.length) throw new RemoteProviderError("Fusion needs all three model profiles configured: " + missing.join(", ") + ".", missing[0]);
-    const results = await Promise.all(fusionProviders.map((provider) => callRemote(provider, input.prompt, input.system, env, fetcher)));
+    const results = await Promise.all(fusionProviders.map((provider) => callRemote(provider, input.prompt, input.system, env, fetcher, timeoutMs)));
     const output = results.map((item) => "### " + item.provider.toUpperCase() + " / " + item.model + "\\n\\n" + item.output).join("\\n\\n---\\n\\n");
     return { provider: "fusion", model: "OPCLAX-FUSION / 3-MODEL PANEL", output };
   }
