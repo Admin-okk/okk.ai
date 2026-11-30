@@ -11,7 +11,7 @@ Date: 2026-11-30
 | AI Support | Retrieval-only documentation assistant and AI core foundations exist | Grounded answer generation, citations, quotas, provider policy and prompt-injection defenses |
 | Abuse & Community | Community and support UI surfaces exist | Abuse intake, moderation queue, redaction, rate limits and audited community actions |
 | Account & Billing | Registration, login, sessions, API keys and usage foundations exist | Verification, recovery, stronger admin auth, plans and billing webhooks |
-| Cloudflare Preview | Wrangler Preview configuration exists; latest runtime deployment is not verified here | CI, OpenNext build, isolated Preview health and authenticated smoke tests |
+| Cloudflare Preview | The isolated Preview deployment is recorded as completed; HTTP route verification remains pending | CI, OpenNext build, isolated Preview health and authenticated smoke tests |
 
 ## Existing implementation evidence
 
@@ -21,7 +21,7 @@ Date: 2026-11-30
 - The Support Center has a 12-category / 55-resource catalogue; those catalogue entries are not equivalent to a persisted case-management backend.
 - wrangler.jsonc configures the default D1 binding okk-preview and overrides the Preview binding with the dedicated okk-preview-isolated database. The Preview database has a different database ID from the default binding.
 - The repository includes a Preview-only migration config. No migration is run by this roadmap change.
-- A configured Preview target is not proof of a successful remote build or live runtime. Verify the latest build and /api/health before claiming availability.
+- The platform tracker records a successful isolated Preview build from commit 92e56e1. This is not proof that all application routes or authenticated flows are healthy; verify /api/health and route smoke tests before claiming runtime readiness.
 
 ## Security and data boundaries
 
