@@ -8,7 +8,7 @@ This repository uses a guarded PR-to-main workflow. It merges eligible pull requ
 2. PR comes from this same repository; fork PRs are excluded.
 3. The primary CI workflow completed successfully for the exact current PR head SHA.
 4. Every check run and commit status on that SHA is completed successfully (`success`, `neutral`, or `skipped`).
-5. At least one reviewer other than the PR author approved after the latest commit; a current `CHANGES_REQUESTED` review blocks merging.
+5. At least one human reviewer other than the PR author approved after the latest commit; a current `CHANGES_REQUESTED` review blocks merging.
 6. GitHub confirms the PR is mergeable, and the merge API pins the exact reviewed head SHA.
 
 The workflow checks when CI completes and when a review is submitted. A new push invalidates the old CI run and requires fresh validation and approval.
