@@ -59,10 +59,10 @@ A release candidate must have all of the following evidence attached to the same
 | Browser adapter mock contracts | Added to PR #73 | Real browser checks are not yet recorded |
 | Cloudflare Preview build at `8c5d335` | Successful | Precedes expanded adapter test gate |
 | Cloudflare Preview build at `70bc043` | Successful | Precedes current test-gated build |
-| Cloudflare Preview build at `9c2140b` | Running/queued at last observation | Must be rechecked; no success claim |
-| GitHub Actions runner | Failing before steps start | Job reports runner_id 0 and zero steps; investigate runner service before treating as source failure |
+| Cloudflare Preview build at `5055672` | Successful | 76/76 tests, Prisma validation, ESLint (7 warnings), TypeScript, Next.js build and OpenNext build passed; Preview deployed at 2026-11-30T09:40:37Z |
+| GitHub Actions runner | Failing before steps start | Latest workflow still has no executed steps; investigate runner allocation separately from source validation |
 | GitHub main protection | Not verified active | Do not merge or enable auto-merge |
-| Production / DNS / D1 migration | Not touched | Explicitly outside this scope |
+| Direct HTTP route smoke | Pending | Preview deployment URL is recorded in PR #73; direct HTTP probes were unavailable from the current execution network |\n| Dependency audit | Warning | Cloudflare dependency install reported 6 npm audit advisories (1 moderate, 5 high); inspect exact advisory tree before applying upgrades |\n| Production / DNS / D1 migration | Not touched | Explicitly outside this scope |
 
 ## Delivery rule
 
