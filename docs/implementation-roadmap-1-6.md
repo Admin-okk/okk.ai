@@ -1,4 +1,4 @@
-# OKK — Six platform workstreams and 21st Labs integration
+# OPECLAX.AI — Six platform workstreams and 21st Labs integration
 
 Date: 2026-11-28
 
@@ -19,7 +19,7 @@ Date: 2026-11-28
 - Registration/login/session and API-key/usage foundations exist.
 - Documentation listing reads published DocPage records from D1.
 - The Support Center currently has a 12-category / 55-resource catalogue; case, AI, abuse, billing and community destinations are not real backend systems.
-- Wrangler has an OKK Preview environment, but it currently references the same D1 database ID as the base config. Do not deploy until a separate Preview database is provisioned and verified.
+- Wrangler has an OPECLAX.AI Preview environment, but it currently references the same D1 database ID as the base config. Do not deploy until a separate Preview database is provisioned and verified.
 - CI for the current PR branch is failing; no local build or test result is claimed.
 
 ## Security and data boundaries
@@ -50,4 +50,4 @@ See the 21st Labs integration catalogue at /integrations/21st-labs.
 - 21st Agent SDK: product reference only until official package details, Cloudflare compatibility, isolation and pricing are reviewed.
 - Agent Elements: registry reference only until Tailwind v4 and dependency compatibility are reviewed.
 
-No upstream repository is copied into OKK. No external API key is committed or requested in chat.
+No upstream repository is copied into OPECLAX.AI. No external API key is committed or requested in chat.
