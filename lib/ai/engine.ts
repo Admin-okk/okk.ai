@@ -43,7 +43,6 @@ export class AIEngine {
 
   for(let index=0;index<candidates.length;index++) {
    const provider=candidates[index];
-   if(index>0) this.emit({type:"fallback",providerId:provider.id,task:request.task,reason:fallbackReason??"The previous provider was not ready."});
    if(signal?.aborted) throw new AIProviderError("The AI operation was cancelled.",{code:"ABORTED",providerId:provider.id,task:request.task});
 
    let capability;
@@ -65,6 +64,7 @@ export class AIEngine {
     continue;
    }
 
+   if(index>0) this.emit({type:"fallback",providerId:provider.id,task:request.task,reason:fallbackReason??"The previous provider was not ready."});
    const startedAt=Date.now();
    try {
     const result=await provider.execute(request,signal);
