@@ -52,7 +52,8 @@ export class AIEngine {
     lastError=error;
     fallbackReason=error instanceof Error?error.message:"Provider capability check failed.";
     this.emit({type:"provider-error",providerId:provider.id,task:request.task,reason:fallbackReason,elapsedMs:0});
-    if(policy.fallback===false) throw error;
+    const eligible=error instanceof AIProviderError&&error.retryable;
+    if(policy.fallback===false||!eligible) throw error;
     continue;
    }
 
