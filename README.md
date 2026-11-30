@@ -9,6 +9,7 @@
 <p align="center">
   <a href="https://github.com/zskbot/OPECLAX.AI">GitHub repository</a> ·
   <a href="openapi/opeclax.v1.yaml">OpenAPI 3.1</a> ·
+  <a href="wiki/README.md">Project Wiki</a> ·
   <a href="CONTRIBUTING.md">Contributing</a> ·
   <a href="SECURITY.md">Security</a>
 </p>
@@ -202,6 +203,7 @@ openapi/                   OpenAPI 3.1 contract
 public/                    Static API contract
 services/replitlm/space/   Experimental Gradio ReplitLM Space
 docs/                      Architecture, roadmap and deployment plans
+wiki/                      Project Wiki: development, architecture and operations handbook
 tests/                     Security utility tests
 wrangler.jsonc             Worker and Preview binding configuration
 wrangler.preview-migrations.jsonc
