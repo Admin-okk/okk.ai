@@ -65,7 +65,7 @@ function normalizeAvailability(value: string): AICapabilityStatus {
 
 /**
  * Adapter for Chrome's built-in on-device AI APIs.
- * This module is browser-only: it never sends prompts to an OKK server or a remote provider.
+ * This module is browser-only: it never sends prompts to an OPECLAX.AI server or a remote provider.
  */
 export class BrowserBuiltInAIProvider implements AIProvider {
   readonly id = "chrome-built-in";

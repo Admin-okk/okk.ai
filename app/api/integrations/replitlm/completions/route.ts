@@ -16,7 +16,7 @@ export async function POST(request: Request) {
   const session = await getSession();
   const apiKey = await getApiKey(request);
   const actorId = session?.id ?? apiKey?.userId ?? null;
-  if (!actorId) return apiError("Sign in or provide an OKK API key to use ReplitLM", 401);
+  if (!actorId) return apiError("Sign in or provide an OPECLAX.AI API key to use ReplitLM", 401);
 
   const limit = await rateLimitRequest(request, "replitlm:completion", 10);
   if (!limit.allowed) return apiError("Rate limit exceeded. Try again in one minute.", 429);

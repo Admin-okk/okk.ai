@@ -1,8 +1,8 @@
 openapi: 3.1.0
 info:
-  title: OKK Developer API
+  title: OPECLAX.AI Developer API
   version: 1.0.0
-  description: Initial authenticated sandbox contract for the OKK developer platform.
+  description: Initial authenticated sandbox contract for the OPECLAX.AI developer platform.
 servers:
   - url: https://YOUR-APP-HOST
     description: Configure this value for a verified Preview deployment.

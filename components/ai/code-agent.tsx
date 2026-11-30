@@ -13,7 +13,7 @@ const WORKFLOWS: Array<{id:Workflow;title:string;description:string;instruction:
 ];
 
 export default function OPCLAXCodeAgent() {
-  const [repository,setRepository]=useState("zskbot/okk.ai");
+  const [repository,setRepository]=useState("zskbot/opeclax.ai");
   const [branch,setBranch]=useState("feat/okk-preview-isolated-20261128");
   const [paths,setPaths]=useState("");
   const [workflow,setWorkflow]=useState<Workflow>("analyze");
