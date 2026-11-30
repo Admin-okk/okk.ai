@@ -20,8 +20,8 @@ Requirements:
 Set up the project:
 
 ```bash
-git clone https://github.com/zskbot/okk.ai.git
-cd okk.ai
+git clone https://github.com/zskbot/OPECLAX.AI.git
+cd opeclax.ai
 npm install
 cp .env.example .env
 npm run db:validate

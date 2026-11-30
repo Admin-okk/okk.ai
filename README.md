@@ -7,8 +7,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/zskbot/okk.ai">GitHub repository</a> ·
-  <a href="openapi/okk.v1.yaml">OpenAPI 3.1</a> ·
+  <a href="https://github.com/zskbot/OPECLAX.AI">GitHub repository</a> ·
+  <a href="openapi/opeclax.v1.yaml">OpenAPI 3.1</a> ·
   <a href="CONTRIBUTING.md">Contributing</a> ·
   <a href="SECURITY.md">Security</a>
 </p>
@@ -17,9 +17,9 @@
 
 ## What is OPECLAX.AI?
 
-OPECLAX.AI is the forward-facing product identity. The repository and existing Cloudflare Worker are retained as `okk` during this staged transition so current Preview infrastructure remains isolated and stable. The `opeclax.ai` domain has not been registered or connected yet; no DNS, custom-domain route, or Production deployment is implied.
+OPECLAX.AI is the product identity and `https://opeclax.ai` is the selected public domain. DNS records and custom-domain routing are intentionally unchanged by this repository rebrand. Existing Cloudflare Worker names, D1 resource identifiers, API-key prefixes and other `okk`-prefixed runtime identifiers remain compatibility names until a separately reviewed infrastructure migration; no database schema or Production resource is changed here.
 
-OPECLAX.AI is the next brand evolution of the OKK open-source developer portal and API platform. The repository contains a Next.js application, a static GitHub Pages review surface, Cloudflare Workers Preview configuration, API documentation and security-focused developer workflows.
+OPECLAX.AI is the next brand evolution of the OPECLAX.AI open-source developer portal and API platform. The repository contains a Next.js application, a static GitHub Pages review surface, Cloudflare Workers Preview configuration, API documentation and security-focused developer workflows.
 
 The application code includes:
 
@@ -59,7 +59,7 @@ flowchart TB
 | Edge runtime | Cloudflare Workers through OpenNext |
 | Preview database | Dedicated Cloudflare D1 database |
 | ORM / adapter | Prisma 6.19.0 with D1 adapter |
-| API contract | OpenAPI 3.1 at `openapi/okk.v1.yaml` |
+| API contract | OpenAPI 3.1 at `openapi/opeclax.v1.yaml` |
 | Static review surface | Root `index.html` for GitHub Pages |
 | Production | Not configured by this Preview workflow |
 
@@ -121,7 +121,7 @@ Planning and grant documents:
 | GET / POST | `/api/admin/categories` | Admin session |
 | POST | `/api/v1/echo` | API key with `echo:write` scope |
 
-The OpenAPI contract is maintained in [`openapi/okk.v1.yaml`](openapi/okk.v1.yaml).
+The OpenAPI contract is maintained in [`openapi/opeclax.v1.yaml`](openapi/opeclax.v1.yaml).
 
 ## Local development
 
