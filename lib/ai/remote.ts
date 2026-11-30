@@ -98,7 +98,8 @@ async function callRemote(provider: GatewayProvider, prompt: string, system: str
 
 export async function executeUnifiedAI(input: { provider: "auto" | "fusion" | GatewayProvider; task: GatewayTask; prompt: string; system?: string }, options: GatewayOptions = {}): Promise<GatewayResult> {
   const env = options.env ?? readGatewayEnv();
-  const fetcher = options.fetcher ?? fetch;\n  const timeoutMs = Math.max(1, Math.min(options.timeoutMs ?? 30_000, 120_000));
+  const fetcher = options.fetcher ?? fetch;
+  const timeoutMs = Math.max(1, Math.min(options.timeoutMs ?? 30_000, 120_000));
   if (env.OPCLAX_AI_ENABLED !== "true") throw new RemoteProviderError("The OPCLAX.AI remote gateway is disabled for this Preview.", input.provider === "claude" ? "claude" : "openai");
   if (input.provider === "fusion") {
     const fusionProviders: GatewayProvider[] = ["openai", "claude", "codex"];
