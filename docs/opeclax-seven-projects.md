@@ -1,6 +1,6 @@
-# OPECLAX.AI — Seven-project delivery plan
+# OPECLAX.AI — Initial seven-project foundation map
 
-This plan defines seven coordinated projects inside this repository. It is a delivery map, not a claim that every feature is already implemented or deployed.
+This is the initial foundation grouping retained for historical traceability. The canonical current scope is the [ten-workstream delivery plan](opeclax-10-workstreams.md), which separates Provider Registry, Security & Observability and QA/CI/CD into their own workstreams. This seven-project grouping is not the complete current scope and is not a claim that every feature is implemented or deployed.
 
 ## Repository boundary
 
