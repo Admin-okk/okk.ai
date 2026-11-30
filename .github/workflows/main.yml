@@ -1,0 +1,86 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, "feat/**"]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.12"
+          cache: npm
+
+      - id: install
+        run: npm ci
+        continue-on-error: true
+
+      - id: env
+        run: cp .env.example .env
+        continue-on-error: true
+
+      - id: prisma
+        run: npm run db:validate
+        continue-on-error: true
+
+      - id: lint
+        run: npm run lint --if-present
+        continue-on-error: true
+
+      - id: types
+        run: npx tsc --noEmit
+        continue-on-error: true
+
+      - id: test
+        run: npm test --if-present
+        continue-on-error: true
+
+      - id: build
+        run: npm run build && npm run cf:build
+        continue-on-error: true
+
+      - name: Checklist
+        if: always()
+        uses: actions/github-script@v7
+        env:
+          R: ${{ toJSON(steps) }}
+        with:
+          script: |
+            const r = JSON.parse(process.env.R);
+            const items = [
+              ["Cài dependencies", "install"],
+              ["Tạo .env", "env"],
+              ["Prisma validate", "prisma"],
+              ["Lint", "lint"],
+              ["TypeScript", "types"],
+              ["Test", "test"],
+              ["Build + Workers build", "build"],
+            ];
+            const mark = k => r[k].outcome === "success" ? "[x]" : "[ ]";
+            const body = "## Kết quả CI\n" +
+              items.map(([n, k]) => `- ${mark(k)} ${n}`).join("\n") +
+              "\n\n- [ ] Review code thủ công\n- [ ] Migration D1 Preview đã chạy\n- [ ] `/api/health` trả về OK";
+            await core.summary.addRaw(body).write();
+            if (context.payload.pull_request) {
+              await github.rest.issues.createComment({
+                ...context.repo,
+                issue_number: context.payload.pull_request.number,
+                body,
+              });
+            }
+            if (items.some(([, k]) => r[k].outcome === "failure")) {
+              core.setFailed("Có bước thất bại, xem checklist.");
+            }
