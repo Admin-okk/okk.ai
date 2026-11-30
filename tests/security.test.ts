@@ -24,7 +24,8 @@ test("API key scopes enforce least privilege and reject duplicates or unknown va
   assert.equal(isValidApiKeyScopes(["echo:write"]), true);
   assert.equal(isValidApiKeyScopes(["ai:execute", "echo:write"]), true);
   assert.equal(isValidApiKeyScopes([]), false);
-  assert.equal(isValidApiKeyScopes(["echo:write", "echo:write"]), false);\n  assert.equal(isValidApiKeyScopes(["docs:read"]), false);
+  assert.equal(isValidApiKeyScopes(["echo:write", "echo:write"]), false);
+  assert.equal(isValidApiKeyScopes(["docs:read"]), false);
   assert.equal(isValidApiKeyScopes(["admin:*"]), false);
   assert.equal(isValidApiKeyScopes("echo:write"), false);
 });
