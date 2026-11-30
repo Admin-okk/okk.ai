@@ -29,16 +29,15 @@ export async function POST(request: Request) {
     "x-github-api-version": "2022-11-28",
     "user-agent": "OPCLAX-Code-Agent"
   };
-  if (process.env.GITHUB_TOKEN) headers.authorization = "Bearer " + process.env.GITHUB_TOKEN;
 
   const { repository, ref } = parsed.data;
   const url = "https://api.github.com/repos/" + repository + "/git/trees/" + encodeURIComponent(ref) + "?recursive=1";
   const response = await fetch(url, { headers, cache: "no-store" });
   if (!response.ok) {
     const message = response.status === 404
-      ? "Repository or ref not found, or the configured GitHub token cannot access it."
+      ? "Repository or file not found, or the repository is not public."
       : response.status === 401 || response.status === 403
-        ? "GitHub denied repository access. Check GITHUB_TOKEN permissions and rate limits."
+        ? "GitHub denied repository access. Check GitHub public API availability and rate limits."
         : "GitHub repository tree request failed (" + response.status + ").";
     return apiError(message, response.status === 404 ? 404 : response.status === 401 || response.status === 403 ? 403 : 502);
   }

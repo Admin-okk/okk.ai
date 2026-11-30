@@ -77,7 +77,7 @@ demo = gr.Interface(
         gr.Slider(0, 1.2, value=0.2, step=0.1, label="Temperature"),
     ],
     outputs=gr.Textbox(lines=12, label="Completion"),
-    title="OKK · ReplitLM Preview",
+    title="OPECLAX.AI · ReplitLM Preview",
     description=(
         "Experimental code-completion demo powered by Replit replit-code-v1-3b. "
         "GPU is allocated per request by Hugging Face ZeroGPU; it is shared, "

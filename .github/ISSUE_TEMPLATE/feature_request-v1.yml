@@ -1,5 +1,5 @@
 name: Đề xuất tính năng (Feature Request)
-description: Đề xuất tính năng mới cho OKK Portal hoặc API
+description: Đề xuất tính năng mới cho OPECLAX.AI Portal hoặc API
 labels: ["enhancement"]
 body:
   - type: dropdown

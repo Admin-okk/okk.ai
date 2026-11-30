@@ -7,8 +7,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/zskbot/okk.ai">GitHub repository</a> ·
-  <a href="openapi/okk.v1.yaml">OpenAPI 3.1</a> ·
+  <a href="https://github.com/zskbot/OPECLAX.AI">GitHub repository</a> ·
+  <a href="openapi/opeclax.v1.yaml">OpenAPI 3.1</a> ·
+  <a href="wiki/README.md">Project Wiki</a> ·
   <a href="CONTRIBUTING.md">Contributing</a> ·
   <a href="SECURITY.md">Security</a>
 </p>
@@ -17,9 +18,9 @@
 
 ## What is OPECLAX.AI?
 
-OPECLAX.AI is the forward-facing product identity. The repository and existing Cloudflare Worker are retained as `okk` during this staged transition so current Preview infrastructure remains isolated and stable. The `opeclax.ai` domain has not been registered or connected yet; no DNS, custom-domain route, or Production deployment is implied.
+OPECLAX.AI is the product identity and `https://opeclax.ai` is the selected public domain. DNS records and custom-domain routing are intentionally unchanged by this repository rebrand. Existing Cloudflare Worker names, D1 resource identifiers, API-key prefixes and other `okk`-prefixed runtime identifiers remain compatibility names until a separately reviewed infrastructure migration; no database schema or Production resource is changed here.
 
-OPECLAX.AI is the next brand evolution of the OKK open-source developer portal and API platform. The repository contains a Next.js application, a static GitHub Pages review surface, Cloudflare Workers Preview configuration, API documentation and security-focused developer workflows.
+OPECLAX.AI is the next brand evolution of the OPECLAX.AI open-source developer portal and API platform. The repository contains a Next.js application, a static GitHub Pages review surface, Cloudflare Workers Preview configuration, API documentation and security-focused developer workflows.
 
 The application code includes:
 
@@ -30,7 +31,7 @@ The application code includes:
 - An administrator-protected documentation editor and category APIs.
 - A browser-only terminal simulator for safe, predefined examples.
 
-**Important:** feature presence in the repository is not the same as a verified live service. CI and runtime checks must pass before any feature is described as production-ready. The current release policy is Preview-first; no Production deployment, custom domain or DNS route is part of this work.
+**Current execution map:** the active delivery contract is [the ten-workstream plan](docs/opeclax-10-workstreams.md), with the [Preview verification matrix](docs/preview-verification-matrix.md). The earlier seven-project document is retained as the initial foundation grouping; it does not replace the current ten-workstream scope.\n\n**Important:** feature presence in the repository is not the same as a verified live service. CI and runtime checks must pass before any feature is described as production-ready. The current release policy is Preview-first; no Production deployment, custom domain or DNS route is part of this work.
 
 ## Architecture
 
@@ -59,11 +60,11 @@ flowchart TB
 | Edge runtime | Cloudflare Workers through OpenNext |
 | Preview database | Dedicated Cloudflare D1 database |
 | ORM / adapter | Prisma 6.19.0 with D1 adapter |
-| API contract | OpenAPI 3.1 at `openapi/okk.v1.yaml` |
+| API contract | OpenAPI 3.1 at `openapi/opeclax.v1.yaml` |
 | Static review surface | Root `index.html` for GitHub Pages |
 | Production | Not configured by this Preview workflow |
 
-The target Cloudflare Worker script is named `okk`. The isolated Preview configuration for branch `feat/okk-preview-isolated-20261129` is set to use the dedicated D1 database `okk-preview-isolated` (APAC), bound as `DB`. The Preview binding overrides the default Wrangler D1 binding; it does not point Preview at the shared `okk-preview` database. The D1 database exists, but its migrations have not been run. Cloudflare Workers Builds is connected to GitHub with Previews enabled. The branch Preview has been registered and its first build is pending; the application runtime is not verified live until the build succeeds and its health endpoint responds. The isolated Worker has workers.dev disabled and no custom routes; Production deploy is explicitly disabled. GitHub Pages can serve the static review page; it cannot run Next.js server routes, authentication or database queries.
+The target Cloudflare Worker script is named `okk`. The isolated Preview configuration for branch `feat/okk-preview-isolated-20261129` is set to use the dedicated D1 database `okk-preview-isolated` (APAC), bound as `DB`. The Preview binding overrides the default Wrangler D1 binding; it does not point Preview at the shared `okk-preview` database. The D1 database exists, but its migrations have not been run. Cloudflare Workers Builds is connected to GitHub with Previews enabled. The platform tracker records a successful isolated Preview build from commit 92e56e1. The application runtime and route behavior still require independent HTTP verification, including /api/health. The isolated Worker has workers.dev disabled and no custom routes; Production deploy is explicitly disabled. GitHub Pages can serve the static review page; it cannot run Next.js server routes, authentication or database queries.
 
 Prisma's D1 adapter is a Preview feature, and D1 does not provide PostgreSQL-equivalent transaction guarantees. Critical write paths require additional review and integration testing before Production.
 
@@ -121,7 +122,7 @@ Planning and grant documents:
 | GET / POST | `/api/admin/categories` | Admin session |
 | POST | `/api/v1/echo` | API key with `echo:write` scope |
 
-The OpenAPI contract is maintained in [`openapi/okk.v1.yaml`](openapi/okk.v1.yaml).
+The OpenAPI contract is maintained in [`openapi/opeclax.v1.yaml`](openapi/opeclax.v1.yaml).
 
 ## Local development
 
@@ -202,6 +203,7 @@ openapi/                   OpenAPI 3.1 contract
 public/                    Static API contract
 services/replitlm/space/   Experimental Gradio ReplitLM Space
 docs/                      Architecture, roadmap and deployment plans
+wiki/                      Project Wiki: development, architecture and operations handbook
 tests/                     Security utility tests
 wrangler.jsonc             Worker and Preview binding configuration
 wrangler.preview-migrations.jsonc

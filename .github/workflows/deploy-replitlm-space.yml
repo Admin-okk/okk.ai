@@ -6,7 +6,7 @@ on:
       hf_username:
         description: Hugging Face username or organization namespace
         required: true
-        default: OKK
+        default: OPECLAX.AI
         type: string
       space_name:
         description: New Space repository name
@@ -72,7 +72,7 @@ jobs:
               repo_type="space",
               folder_path="services/replitlm/space",
               ignore_patterns=["__pycache__/**", "*.pyc"],
-              commit_message="Create OKK ReplitLM ZeroGPU demo",
+              commit_message="Create OPECLAX.AI ReplitLM ZeroGPU demo",
           )
           print(f"Created public ZeroGPU Space: https://huggingface.co/spaces/{repo_id}")
           PY

@@ -1,4 +1,4 @@
-# OKK GitHub Pages documentation
+# OPECLAX.AI GitHub Pages documentation
 
 This directory is a static documentation bundle intended for GitHub Pages publication from the `gh-pages` branch using the `/docs` folder.
 

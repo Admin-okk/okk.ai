@@ -15,12 +15,12 @@ export type OkkResourceDoc = {
 export const resourceDocs = [
   {
     id: "resource-api-overview",
-    title: "OKK API overview",
+    title: "OPECLAX.AI API overview",
     slug: "api-overview",
     summary: "Understand the public health endpoint, authenticated sandbox API and OpenAPI contract.",
     version: "v1",
     category: { name: "API reference", slug: "api-reference" },
-    content: `# OKK API overview
+    content: `# OPECLAX.AI API overview
 
 The current API surface is intentionally small. The OpenAPI contract is published at [openapi.yaml](/openapi.yaml).
 
@@ -48,7 +48,7 @@ The echo endpoint is a sandbox example, not a general proxy or a production data
     id: "resource-api-echo",
     title: "Make your first authenticated API request",
     slug: "first-api-request",
-    summary: "Create an API key and send a validated JSON request to the OKK echo sandbox.",
+    summary: "Create an API key and send a validated JSON request to the OPECLAX.AI echo sandbox.",
     version: "v1",
     category: { name: "API reference", slug: "api-reference" },
     content: `# Make your first authenticated API request
@@ -66,13 +66,13 @@ The current key creation flow assigns the \`echo:write\` scope.
 Keep the key in a server-side environment variable. Do not paste a real key into a browser bundle or commit it to source control.
 
 \`\`\`bash
-curl -X POST "$OKK_API_BASE/api/v1/echo" \
-  -H "Authorization: Bearer $OKK_API_KEY" \
+curl -X POST "$OPECLAX.AI_API_BASE/api/v1/echo" \
+  -H "Authorization: Bearer $OPECLAX.AI_API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{"message":"Hello from OKK","sentAt":"2026-11-28T12:00:00.000Z"}'
+  -d '{"message":"Hello from OPECLAX.AI","sentAt":"2026-11-28T12:00:00.000Z"}'
 \`\`\`
 
-Set \`OKK_API_BASE\` to the origin of the environment you are authorized to use. The OpenAPI server entry is a placeholder until an environment host is configured.
+Set \`OPECLAX.AI_API_BASE\` to the origin of the environment you are authorized to use. The OpenAPI server entry is a placeholder until an environment host is configured.
 
 ## 3. Understand the response
 
@@ -97,32 +97,32 @@ A 429 response includes \`Retry-After: 60\`. Respect the limit instead of retryi
   },
   {
     id: "resource-api-javascript",
-    title: "Call the OKK API from Node.js",
+    title: "Call the OPECLAX.AI API from Node.js",
     slug: "nodejs-api-client",
     summary: "Use native fetch from a trusted Node.js runtime without exposing credentials in client-side code.",
     version: "v1",
     category: { name: "Framework guides", slug: "framework-guides" },
-    content: `# Call the OKK API from Node.js
+    content: `# Call the OPECLAX.AI API from Node.js
 
-Use a server-side runtime such as a Node.js route handler, worker or backend job. Never expose an OKK API key in a React client component, static HTML or public environment variable.
+Use a server-side runtime such as a Node.js route handler, worker or backend job. Never expose an OPECLAX.AI API key in a React client component, static HTML or public environment variable.
 
 ## Configure environment variables
 
 \`\`\`bash
-OKK_API_BASE=https://your-okk-host.example
-OKK_API_KEY=okk_live_replace_with_your_key
+OPECLAX.AI_API_BASE=https://your-okk-host.example
+OPECLAX.AI_API_KEY=okk_live_replace_with_your_key
 \`\`\`
 
-The hostname above is a placeholder. Use the exact base URL supplied for your authorized OKK environment.
+The hostname above is a placeholder. Use the exact base URL supplied for your authorized OPECLAX.AI environment.
 
 ## Minimal client
 
 \`\`\`ts
-const baseUrl = process.env.OKK_API_BASE;
-const apiKey = process.env.OKK_API_KEY;
+const baseUrl = process.env.OPECLAX.AI_API_BASE;
+const apiKey = process.env.OPECLAX.AI_API_KEY;
 
 if (!baseUrl || !apiKey) {
-  throw new Error("OKK_API_BASE and OKK_API_KEY are required");
+  throw new Error("OPECLAX.AI_API_BASE and OPECLAX.AI_API_KEY are required");
 }
 
 const response = await fetch(new URL("/api/v1/echo", baseUrl), {
@@ -138,7 +138,7 @@ const payload = await response.json();
 
 if (!response.ok) {
   throw new Error(
-    \`OKK request failed (\${response.status}): \${payload?.error?.message ?? "Unknown error"}\`,
+    \`OPECLAX.AI request failed (\${response.status}): \${payload?.error?.message ?? "Unknown error"}\`,
   );
 }
 
@@ -199,12 +199,12 @@ Include the returned request ID when reporting an issue. It helps correlate a cl
     category: { name: "API reference", slug: "api-reference" },
     content: `# Explore the OpenAPI contract
 
-OKK publishes its initial API contract as [OpenAPI YAML](/openapi.yaml). The contract currently describes the health endpoint and authenticated echo sandbox.
+OPECLAX.AI publishes its initial API contract as [OpenAPI YAML](/openapi.yaml). The contract currently describes the health endpoint and authenticated echo sandbox.
 
 ## Contract contents
 
 - OpenAPI version: 3.1.0
-- API title: OKK Developer API
+- API title: OPECLAX.AI Developer API
 - Contract version: 1.0.0
 - Authentication scheme: HTTP Bearer API key
 - Health check: \`GET /api/health\`
@@ -220,12 +220,12 @@ When an API route changes, update both \`openapi/okk.v1.yaml\` and the public co
   },
   {
     id: "resource-docs-authoring",
-    title: "Write and publish OKK documentation",
+    title: "Write and publish OPECLAX.AI documentation",
     slug: "docs-authoring",
     summary: "Follow the existing D1-backed Markdown documentation workflow and administrator publishing boundary.",
     version: "v1",
     category: { name: "Documentation", slug: "documentation" },
-    content: `# Write and publish OKK documentation
+    content: `# Write and publish OPECLAX.AI documentation
 
 The Docs index combines published D1-backed pages with the reviewed built-in resource catalogue. Public article routes render Markdown using the existing Docs article layout.
 
@@ -274,7 +274,7 @@ Built-in resources are maintained in source control and do not require a databas
     category: { name: "Platform operations", slug: "platform-operations" },
     content: `# Cloudflare Preview deployment safety
 
-OKK is a Next.js application deployed through the OpenNext Cloudflare adapter. It is not a static-only site: server routes and a D1 database binding are part of the runtime.
+OPECLAX.AI is a Next.js application deployed through the OpenNext Cloudflare adapter. It is not a static-only site: server routes and a D1 database binding are part of the runtime.
 
 ## Local validation
 
@@ -315,7 +315,7 @@ Production deployment, DNS changes and database migrations require explicit auth
     category: { name: "Security", slug: "security" },
     content: `# API key security checklist
 
-An OKK API key is a bearer credential. Anyone who obtains it may be able to call the operations granted by its scopes.
+An OPECLAX.AI API key is a bearer credential. Anyone who obtains it may be able to call the operations granted by its scopes.
 
 ## Required controls
 
@@ -345,12 +345,12 @@ Use different keys for development, Preview and Production. Never reuse a Produc
   },
   {
     id: "resource-platform-troubleshooting",
-    title: "Troubleshoot common OKK issues",
+    title: "Troubleshoot common OPECLAX.AI issues",
     slug: "troubleshooting",
     summary: "Diagnose common Docs, API authentication, rate-limit and Preview configuration problems.",
     version: "v1",
     category: { name: "Troubleshooting", slug: "troubleshooting" },
-    content: `# Troubleshoot common OKK issues
+    content: `# Troubleshoot common OPECLAX.AI issues
 
 ## Docs page is missing
 
@@ -387,12 +387,12 @@ Include the route, HTTP status, request ID, environment and minimal reproduction
   },
   {
     id: "resource-contributing",
-    title: "Contribute to OKK",
+    title: "Contribute to OPECLAX.AI",
     slug: "contributing",
     summary: "Prepare focused changes with tests, documentation updates and a Preview-first pull request.",
     version: "v1",
     category: { name: "Open source", slug: "open-source" },
-    content: `# Contribute to OKK
+    content: `# Contribute to OPECLAX.AI
 
 Thanks for helping improve the open developer platform. Keep changes focused, verifiable and safe to review.
 
@@ -429,7 +429,7 @@ npm run cf:build
 
 ## Scope and licensing
 
-OKK is licensed under CC0-1.0. Verify the license of any third-party source, asset or dependency before copying it into the repository. Prefer linking to upstream projects when redistribution rights or compatibility are unclear.`
+OPECLAX.AI is licensed under CC0-1.0. Verify the license of any third-party source, asset or dependency before copying it into the repository. Prefer linking to upstream projects when redistribution rights or compatibility are unclear.`
   },
   {
     id: "resource-21st-integrations",

@@ -3,7 +3,7 @@ import test from "node:test";
 import { buildCodeAgentPrompt, isSafeCodeAgentPath, isValidRepositorySlug } from "../lib/ai/code-agent";
 
 test("accepts owner/repository slugs and trims surrounding whitespace", () => {
-  assert.equal(isValidRepositorySlug(" zskbot/okk.ai "), true);
+  assert.equal(isValidRepositorySlug(" zskbot/opeclax.ai "), true);
   assert.equal(isValidRepositorySlug("owner/repo_name-2"), true);
 });
 
@@ -15,14 +15,14 @@ test("rejects malformed repository identifiers and URL input", () => {
 
 test("builds a bounded prompt with explicit repository scope", () => {
   const prompt = buildCodeAgentPrompt({
-    repository: " zskbot/okk.ai ",
+    repository: " zskbot/opeclax.ai ",
     branch: " feature/preview ",
     paths: " app/ai/page.tsx ",
     objective: "Review the AI page",
     workflow: "Repository analysis",
     source: "export default function Page() {}"
   });
-  assert.ok(prompt.includes("Repository: zskbot/okk.ai"));
+  assert.ok(prompt.includes("Repository: zskbot/opeclax.ai"));
   assert.ok(prompt.includes("Branch / ref: feature/preview"));
   assert.ok(prompt.includes("app/ai/page.tsx"));
   assert.ok(prompt.length <= 6000);

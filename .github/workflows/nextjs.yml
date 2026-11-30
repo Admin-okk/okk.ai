@@ -6,4 +6,4 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Explain deployment boundary
-        run: echo "Disabled for OKK. The Next.js application uses server routes, Prisma and PostgreSQL; it cannot be exported as a static GitHub Pages site."
+        run: echo "Disabled for OPECLAX.AI. The Next.js application uses server routes, Prisma and PostgreSQL; it cannot be exported as a static GitHub Pages site."
