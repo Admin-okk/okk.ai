@@ -35,7 +35,7 @@ export async function POST(request: Request) {
   const response = await fetch(url, { headers, cache: "no-store" });
   if (!response.ok) {
     const message = response.status === 404
-      ? Repository or file not found, or the repository is not public.
+      ? "Repository or file not found, or the repository is not public."
       : response.status === 401 || response.status === 403
         ? "GitHub denied repository access. Check GitHub public API availability and rate limits."
         : "GitHub repository tree request failed (" + response.status + ").";
