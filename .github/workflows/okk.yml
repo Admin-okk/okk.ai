@@ -1,4 +1,4 @@
-name: Legacy OKK sample workflow (disabled)
+name: Legacy OPECLAX.AI sample workflow (disabled)
 on:
   workflow_dispatch:
 jobs:
