@@ -1,8 +1,8 @@
 openapi: 3.1.0
 info:
-  title: OKK Developer API
+  title: OPECLAX.AI Developer API
   version: 1.0.0
-  description: Initial authenticated sandbox contract for the OKK developer platform.
+  description: Initial authenticated sandbox contract for the OPECLAX.AI developer platform.
 servers:
   - url: https://YOUR-APP-HOST
     description: Replace with your deployed application origin.
@@ -44,7 +44,7 @@ paths:
         - SessionCookie: []
       responses:
         "200": { description: Connection readiness. Secret values are never returned. }
-        "401": { description: OKK session required. }
+        "401": { description: OPECLAX.AI session required. }
   /api/integrations/21st/mcp/approval:
     post:
       operationId: issueTwentyFirstMcpToolApproval
@@ -63,7 +63,7 @@ paths:
       responses:
         "200": { description: Two-minute approval token bound to the current user and exact tool name. }
         "400": { description: Invalid tool name. }
-        "401": { description: OKK session required. }
+        "401": { description: OPECLAX.AI session required. }
         "429": { description: Approval request rate limit exceeded. }
         "503": { description: Signing secret is not configured. }
   /api/integrations/21st/mcp:
@@ -82,7 +82,7 @@ paths:
           description: Server-sent event stream.
           content:
             text/event-stream: { schema: { type: string } }
-        "401": { description: OKK session required. }
+        "401": { description: OPECLAX.AI session required. }
         "503": { description: 21st MCP secret is not configured. }
     post:
       operationId: callTwentyFirstMcp
@@ -108,7 +108,7 @@ paths:
       responses:
         "200": { description: MCP JSON-RPC response or event stream. }
         "400": { description: Invalid JSON-RPC request. }
-        "401": { description: OKK session required. }
+        "401": { description: OPECLAX.AI session required. }
         "403": { description: MCP method is not allowlisted. }
         "428": { description: Explicit approval required for this tool call. }
         "429": { description: Rate limit exceeded. }
@@ -124,7 +124,7 @@ paths:
         - { in: header, name: Mcp-Protocol-Version, schema: { type: string } }
       responses:
         "200": { description: Session termination response. }
-        "401": { description: OKK session required. }
+        "401": { description: OPECLAX.AI session required. }
         "400": { description: MCP session ID is required. }
         "502": { description: Upstream session termination failed. }
   /api/integrations/21st/registry:
@@ -148,7 +148,7 @@ components:
       type: apiKey
       in: cookie
       name: okk_session
-      description: Authenticated OKK browser session cookie.
+      description: Authenticated OPECLAX.AI browser session cookie.
     BearerApiKey:
       type: http
       scheme: bearer

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>OKK Docs</title>
+<title>OPECLAX.AI Docs</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=IBM+Plex+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
 <style>
@@ -86,7 +86,7 @@ footer{margin-top:40px;color:var(--mut);font-size:14px}
 <body>
 <header>
 <button class="ib" id="mb" aria-label="Open menu">☰</button>
-<b>OKK Docs</b>
+<b>OPECLAX.AI Docs</b>
 <button class="ib" id="tg" aria-label="Switch light or dark theme">◐</button>
 </header>
 <div id="scrim"></div>
@@ -94,8 +94,8 @@ footer{margin-top:40px;color:var(--mut);font-size:14px}
 <main>
 
 <section class="page" id="p-home">
-<h1>Build on OKK</h1>
-<p class="lead">OKK is an open-source developer platform foundation: a documented API, a Worker runtime and a static docs site. Run it on your machine, then call it in minutes.</p>
+<h1>Build on OPECLAX.AI</h1>
+<p class="lead">OPECLAX.AI is an open-source developer platform foundation: a documented API, a Worker runtime and a static docs site. Run it on your machine, then call it in minutes.</p>
 <div class="term" aria-label="Animated replay of the local setup commands">
 <div class="bar"><i></i><i></i><i></i><span>replay: your first five minutes</span></div>
 <pre id="tl"></pre>
@@ -113,7 +113,7 @@ footer{margin-top:40px;color:var(--mut);font-size:14px}
 
 <section class="page" id="p-start">
 <h1>Getting started</h1>
-<p class="lead">Run OKK locally and make your first authenticated request. You need about five minutes.</p>
+<p class="lead">Run OPECLAX.AI locally and make your first authenticated request. You need about five minutes.</p>
 <ol class="steps">
 <li><h3>Check your tools</h3>
 <p>You need Git, Node.js 22.12 or newer (the version is pinned in <code>package.json</code>) and npm, which ships with Node. A Cloudflare account is only needed if you want to test the Worker adapter.</p></li>
@@ -160,10 +160,10 @@ footer{margin-top:40px;color:var(--mut);font-size:14px}
 <p class="lead">Callers prove who they are with a bearer credential in the <code>Authorization</code> header.</p>
 <h2>Send a credential</h2>
 <pre><button class="cp">Copy</button><code><span class="c"># put the credential in your shell, not in a file you commit</span>
-export OKK_TOKEN="&lt;your-credential&gt;"
+export OPECLAX.AI_TOKEN="&lt;your-credential&gt;"
 
 curl -i -X POST &lt;local-url&gt;/api/v1/echo \
-  -H "Authorization: Bearer $OKK_TOKEN"</code></pre>
+  -H "Authorization: Bearer $OPECLAX.AI_TOKEN"</code></pre>
 <p>A request without a valid credential is rejected. A request with one is accepted and echoed back, which makes this the quickest way to test that auth works.</p>
 <h2>Keep credentials safe</h2>
 <ul>
@@ -230,7 +230,7 @@ paths:
 </section>
 
 <div class="pager" id="pg"></div>
-<footer>OKK developer documentation · <a href="#home">Back to overview</a></footer>
+<footer>OPECLAX.AI developer documentation · <a href="#home">Back to overview</a></footer>
 </main>
 
 <script>
@@ -251,7 +251,7 @@ P.forEach(function(p){document.getElementById("p-"+p).classList.toggle("on",p===
 Array.prototype.forEach.call(nav.querySelectorAll("a"),function(a){a.classList.toggle("on",a.getAttribute("data-p")===h)});
 var i=P.indexOf(h),pv=P[i-1],nx=P[i+1];
 document.getElementById("pg").innerHTML=(pv?'<a href="#'+pv+'"><small>Previous</small>'+T[pv]+'</a>':'<span></span>')+(nx?'<a href="#'+nx+'"><small>Next</small>'+T[nx]+'</a>':'<span></span>');
-document.title=(h==="home"?"":T[h]+" · ")+"OKK Docs";
+document.title=(h==="home"?"":T[h]+" · ")+"OPECLAX.AI Docs";
 menu(false);window.scrollTo(0,0)}
 window.addEventListener("hashchange",show);show();
 document.addEventListener("click",function(e){

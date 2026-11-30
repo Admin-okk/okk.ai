@@ -1,11 +1,11 @@
 name: Bug report
-description: Report a reproducible problem in OKK.
+description: Report a reproducible problem in OPECLAX.AI.
 title: "[Bug]: "
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for helping improve OKK. Search existing Issues first.
+        Thanks for helping improve OPECLAX.AI. Search existing Issues first.
         **Never include passwords, API keys, cookies, tokens, private user data or unredacted logs.**
   - type: dropdown
     id: area

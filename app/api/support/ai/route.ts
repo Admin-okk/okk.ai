@@ -20,7 +20,7 @@ export async function POST(request: Request) {
     const limit = await rateLimitRequest(request, "ask-okk", 8);
     if (!limit.allowed) return apiError("Question limit reached. Try again in one minute.", 429);
   } catch {
-    return apiError("Ask OKK needs the D1 database and AUTH_SECRET configured.", 503);
+    return apiError("Ask OPECLAX.AI needs the D1 database and AUTH_SECRET configured.", 503);
   }
 
   let liveDocs: Doc[] = [];
@@ -50,7 +50,7 @@ export async function POST(request: Request) {
   }).filter((item) => item.score > 0).sort((a, b) => b.score - a.score).slice(0, 3);
 
   if (!ranked.length) return NextResponse.json({
-    answer: "I couldn't find a reviewed OKK article that answers this yet. Try a product name, API endpoint, error code or workflow. I won't guess about unpublished features or account-specific state.",
+    answer: "I couldn't find a reviewed OPECLAX.AI article that answers this yet. Try a product name, API endpoint, error code or workflow. I won't guess about unpublished features or account-specific state.",
     sources: [],
     mode: "documentation-search"
   });
@@ -61,8 +61,8 @@ export async function POST(request: Request) {
     summary: doc.summary,
     category: doc.category.name
   }));
-  const answer = "I found these OKK documentation pages that best match your question:\n\n" +
+  const answer = "I found these OPECLAX.AI documentation pages that best match your question:\n\n" +
     ranked.map(({ doc }) => "- " + doc.title + ": " + doc.summary).join("\n\n") +
-    "\n\nOpen a source below to read the full guide. Ask OKK currently uses retrieval-only mode; it does not generate or guess answers.";
+    "\n\nOpen a source below to read the full guide. Ask OPECLAX.AI currently uses retrieval-only mode; it does not generate or guess answers.";
   return NextResponse.json({ answer, sources, mode: "documentation-search" });
 }

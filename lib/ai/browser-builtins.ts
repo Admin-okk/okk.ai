@@ -65,7 +65,7 @@ function normalizeAvailability(value: string): AICapabilityStatus {
 
 /**
  * Adapter for Chrome's built-in on-device AI APIs.
- * This module is browser-only: it never sends prompts to an OKK server or a remote provider.
+ * This module is browser-only: it never sends prompts to an OPECLAX.AI server or a remote provider.
  */
 export class BrowserBuiltInAIProvider implements AIProvider {
   readonly id = "chrome-built-in";
@@ -77,6 +77,10 @@ export class BrowserBuiltInAIProvider implements AIProvider {
   constructor(options: { runtime?: BrowserRuntime; sessions?: AISessionManager } = {}) {
     this.runtime = options.runtime ?? globalThis as unknown as BrowserRuntime;
     this.sessions = options.sessions ?? new AISessionManager();
+  }
+
+  get activeSessionCount(): number {
+    return this.sessions.size;
   }
 
   async getCapability(task: AITask, options: Record<string, unknown> = {}): Promise<AICapability> {

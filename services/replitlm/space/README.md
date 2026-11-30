@@ -1,5 +1,5 @@
 ---
-title: OKK ReplitLM Preview
+title: OPECLAX.AI ReplitLM Preview
 emoji: 🧪
 colorFrom: gray
 colorTo: blue
@@ -10,9 +10,9 @@ pinned: false
 license: cc-by-sa-4.0
 ---
 
-# OKK ReplitLM Preview
+# OPECLAX.AI ReplitLM Preview
 
-A public, experimental code-completion demo for OKK, powered by Replit's replit-code-v1-3b model.
+A public, experimental code-completion demo for OPECLAX.AI, powered by Replit's replit-code-v1-3b model.
 
 ## Compute and budget
 
@@ -39,13 +39,13 @@ The app pins an immutable revision because the model requires trust_remote_code=
 - The app limits input context to 2,048 tokens and generated output to 256 tokens.
 - The Space uses the PyTorch path and disables the model's Triton attention implementation.
 
-## API and OKK gateway
+## API and OPECLAX.AI gateway
 
-The Space exposes the Gradio generate API. It does not implement the private FastAPI /health and /v1/completions contract used by the separate OKK gateway. Do not connect it directly to that gateway until a reviewed server-side Gradio client adapter has been implemented and tested.
+The Space exposes the Gradio generate API. It does not implement the private FastAPI /health and /v1/completions contract used by the separate OPECLAX.AI gateway. Do not connect it directly to that gateway until a reviewed server-side Gradio client adapter has been implemented and tested.
 
 ## Limitations and safety
 
 - Public prompts may be processed by the model. Do not submit secrets, private source code or personal data.
 - Generated code is untrusted and must be reviewed before execution.
 - GPU allocation, queue time and free quota are controlled by Hugging Face.
-- ReplitLM is a code-completion model, not an instruction-tuned support chatbot. Ask OKK remains a separate documentation retrieval feature.
+- ReplitLM is a code-completion model, not an instruction-tuned support chatbot. Ask OPECLAX.AI remains a separate documentation retrieval feature.

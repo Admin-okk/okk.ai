@@ -1,4 +1,4 @@
-# OKK ReplitLM — Community GPU Grant application pack
+# OPECLAX.AI ReplitLM — Community GPU Grant application pack
 
 Status: preparation only. No application has been submitted and no GPU has been allocated.
 
@@ -13,7 +13,7 @@ Status: preparation only. No application has been submitted and no GPU has been 
 
 - Hugging Face namespace: [CONFIRM USERNAME]
 - Public Space URL: [ADD AFTER SPACE CREATION]
-- GitHub project: https://github.com/zskbot/okk
+- GitHub project: https://github.com/zskbot/OPECLAX.AI
 - Space name: okk-replitlm
 - Model: replit/replit-code-v1-3b
 - Immutable model revision: cc0a4f17a8d72b71d62ea53cb0e23e4dac352067
@@ -23,9 +23,9 @@ Status: preparation only. No application has been submitted and no GPU has been 
 
 ## Draft application narrative
 
-OKK is an open-source developer platform and documentation workspace. This Space is a public, reproducible demonstration of ReplitLM code completion for developers exploring Python, JavaScript, TypeScript, SQL, HTML and related programming workflows.
+OPECLAX.AI is an open-source developer platform and documentation workspace. This Space is a public, reproducible demonstration of ReplitLM code completion for developers exploring Python, JavaScript, TypeScript, SQL, HTML and related programming workflows.
 
-The project uses Replit's 2.7B-parameter replit-code-v1-3b model, pinned to an immutable repository revision. The demo is deliberately separated from OKK's documentation-support assistant: ReplitLM is used for code completion and is not represented as an instruction-tuned support chatbot.
+The project uses Replit's 2.7B-parameter replit-code-v1-3b model, pinned to an immutable repository revision. The demo is deliberately separated from OPECLAX.AI's documentation-support assistant: ReplitLM is used for code completion and is not represented as an instruction-tuned support chatbot.
 
 We are operating under a strict USD 0 budget and cannot pay for dedicated GPU hardware or prepaid inference credits. Hugging Face ZeroGPU is the initial no-cost validation path, but it is shared, quota-limited and not suitable for reliable continuous availability. We are therefore requesting consideration for a community GPU grant to support a dedicated, grant-funded demonstration endpoint if the project meets Hugging Face's criteria.
 

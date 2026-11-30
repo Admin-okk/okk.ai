@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { SignJWT, jwtVerify } from "jose";
 import { NextResponse } from "next/server";
 import { getDb } from "@/lib/db";
+import { isAllowedOrigin } from "@/lib/origin";
 
 const COOKIE_NAME = "okk_session";
 const SESSION_SECONDS = 60 * 60 * 24 * 7;
@@ -43,11 +44,7 @@ export async function requireUser() {
 }
 
 export async function sameOrigin(request: Request) {
-  const origin = request.headers.get("origin");
-  if (!origin) return true;
-  const configured = process.env.APP_ORIGIN;
-  const expected = configured ? new URL(configured).origin : new URL(request.url).origin;
-  return origin === expected;
+  return isAllowedOrigin(request.url, request.headers.get("origin"), process.env.APP_ORIGIN);
 }
 
 export function apiError(message: string, status: number) {

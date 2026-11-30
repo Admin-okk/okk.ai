@@ -1,8 +1,8 @@
-# OKK brand system, guidelines và landing page
+# OPECLAX.AI brand system, guidelines và landing page
 
 ## Sản phẩm đã xác nhận từ repository
 
-OKK là open-source developer portal và API platform. Các năng lực đang có trong mã nguồn gồm catalogue tài liệu Markdown/OpenAPI, đăng ký và đăng nhập developer bằng signed HTTP-only session, tạo/liệt kê/thu hồi API key với raw key chỉ hiện một lần, scope-protected API routes, rate limiting, usage metrics, audit events, admin documentation editor, health endpoint và browser-only terminal simulator cho các lệnh định sẵn. ReplitLM là một thử nghiệm riêng, chưa được mô tả như dịch vụ production.
+OPECLAX.AI là open-source developer portal và API platform. Các năng lực đang có trong mã nguồn gồm catalogue tài liệu Markdown/OpenAPI, đăng ký và đăng nhập developer bằng signed HTTP-only session, tạo/liệt kê/thu hồi API key với raw key chỉ hiện một lần, scope-protected API routes, rate limiting, usage metrics, audit events, admin documentation editor, health endpoint và browser-only terminal simulator cho các lệnh định sẵn. ReplitLM là một thử nghiệm riêng, chưa được mô tả như dịch vụ production.
 
 ## Implementation approach
 
@@ -19,12 +19,12 @@ OKK là open-source developer portal và API platform. Các năng lực đang c�
 - **Core principles:** rõ ngữ cảnh, open by default, bảo mật có thể kiểm tra, chuyển động vừa đủ.
 - **Color philosophy:** nền ink-black giúp API/code nổi bật; cobalt là năng lượng của platform; violet là lớp API/automation; mint là trạng thái sẵn sàng và hành động.
 - **Layout paradigm:** asymmetric split hero và stacked modules; tránh một lưới card đều tăm tắp ở phần mở đầu.
-- **Signature elements:** `OKK / SYSTEM` micro-label, đường kẻ 1px, code/API panels với status dot.
+- **Signature elements:** `OPECLAX.AI / SYSTEM` micro-label, đường kẻ 1px, code/API panels với status dot.
 - **Interaction:** hover reveal nhẹ, focus ring rõ, reduced-motion friendly, CTA luôn đưa tới route thật.
 - **Typography:** Manrope cho display/body và JetBrains Mono cho metadata/code.
 - **Brand essence:** hạ tầng developer mở giúp đội ngũ đọc, bảo vệ và vận hành API trong một workflow minh bạch. Tính cách: precise, open, capable.
 - **Brand voice:** trực tiếp, kỹ thuật nhưng không lạnh; nói rõ điều đã có và điều chưa có. Ví dụ: “Read the contract before you ship.” và “Keys once. Signals always.”
-- **Wordmark & logo:** hình hộp mở tạo cảm giác repository/container, tia 4 cánh ở lõi là intelligence/signal; nhịp ba khối tạo ký ức cho OKK.
+- **Wordmark & logo:** hình hộp mở tạo cảm giác repository/container, tia 4 cánh ở lõi là intelligence/signal; nhịp ba khối tạo ký ức cho OPECLAX.AI.
 - **Signature brand color:** cobalt `#2B5BFF`, dùng làm nhận diện hành động và đường dữ liệu.
 
 ## Project structure

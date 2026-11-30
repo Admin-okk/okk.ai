@@ -12,7 +12,7 @@ export type GatewayEnv = {
   ANTHROPIC_VERSION?: string;
 };
 export type GatewayResult = { provider: GatewayProvider | "fusion"; model: string; output: string; fallbackFrom?: GatewayProvider };
-type GatewayOptions = { env?: GatewayEnv; fetcher?: typeof fetch };
+type GatewayOptions = { env?: GatewayEnv; fetcher?: typeof fetch; timeoutMs?: number };
 
 const DEFAULT_MODELS = { openai: "gpt-6.2-sol", claude: "claude-opus-5-5", codex: "gpt-5.3-codex" } as const;
 
@@ -59,7 +59,7 @@ function extractOpenAIText(payload: unknown): string {
     .map((part) => part.text).join("\n").trim();
 }
 
-async function callRemote(provider: GatewayProvider, prompt: string, system: string | undefined, env: GatewayEnv, fetcher: typeof fetch): Promise<GatewayResult> {
+async function callRemote(provider: GatewayProvider, prompt: string, system: string | undefined, env: GatewayEnv, fetcher: typeof fetch, timeoutMs = 30_000): Promise<GatewayResult> {
   const isClaude = provider === "claude";
   const apiKey = isClaude ? env.ANTHROPIC_API_KEY : env.OPENAI_API_KEY;
   if (!apiKey) throw new RemoteProviderError(provider + " is not configured on this Preview.", provider);
@@ -68,18 +68,22 @@ async function callRemote(provider: GatewayProvider, prompt: string, system: str
       : env.OPENAI_MODEL || DEFAULT_MODELS.openai;
 
   let response: Response;
+  const signal = AbortSignal.timeout(timeoutMs);
   try {
     response = await fetcher(isClaude ? "https://api.anthropic.com/v1/messages" : "https://api.openai.com/v1/responses",
       isClaude ? {
         method: "POST",
+        signal,
         headers: { "content-type": "application/json", "x-api-key": apiKey, "anthropic-version": env.ANTHROPIC_VERSION || "2026-10-21" },
         body: JSON.stringify({ model, max_tokens: 1536, ...(system ? { system } : {}), messages: [{ role: "user", content: prompt }] })
       } : {
         method: "POST",
+        signal,
         headers: { "content-type": "application/json", authorization: "Bearer " + apiKey },
         body: JSON.stringify({ model, input: system ? [{ role: "system", content: system }, { role: "user", content: prompt }] : prompt, max_output_tokens: 1536, store: false })
       });
   } catch {
+    if (signal.aborted) throw new RemoteProviderError(provider + " request timed out after " + timeoutMs + "ms.", provider, 408);
     throw new RemoteProviderError(provider + " could not be reached.", provider);
   }
 
@@ -99,13 +103,14 @@ async function callRemote(provider: GatewayProvider, prompt: string, system: str
 export async function executeUnifiedAI(input: { provider: "auto" | "fusion" | GatewayProvider; task: GatewayTask; prompt: string; system?: string }, options: GatewayOptions = {}): Promise<GatewayResult> {
   const env = options.env ?? readGatewayEnv();
   const fetcher = options.fetcher ?? fetch;
+  const timeoutMs = Math.max(1, Math.min(options.timeoutMs ?? 30_000, 120_000));
   if (env.OPCLAX_AI_ENABLED !== "true") throw new RemoteProviderError("The OPCLAX.AI remote gateway is disabled for this Preview.", input.provider === "claude" ? "claude" : "openai");
   if (input.provider === "fusion") {
     const fusionProviders: GatewayProvider[] = ["openai", "claude", "codex"];
     const missing = fusionProviders.filter((provider) => provider === "claude" ? !env.ANTHROPIC_API_KEY : !env.OPENAI_API_KEY);
     if (missing.length) throw new RemoteProviderError("Fusion needs all three model profiles configured: " + missing.join(", ") + ".", missing[0]);
-    const results = await Promise.all(fusionProviders.map((provider) => callRemote(provider, input.prompt, input.system, env, fetcher)));
-    const output = results.map((item) => "### " + item.provider.toUpperCase() + " / " + item.model + "\\n\\n" + item.output).join("\\n\\n---\\n\\n");
+    const results = await Promise.all(fusionProviders.map((provider) => callRemote(provider, input.prompt, input.system, env, fetcher, timeoutMs)));
+    const output = results.map((item) => "### " + item.provider.toUpperCase() + " / " + item.model + "\n\n" + item.output).join("\n\n---\n\n");
     return { provider: "fusion", model: "OPCLAX-FUSION / 3-MODEL PANEL", output };
   }
   const order: GatewayProvider[] = input.provider === "auto" ? input.task === "code" ? ["codex", "openai", "claude"] : ["openai", "claude"] : [input.provider];
@@ -114,7 +119,7 @@ export async function executeUnifiedAI(input: { provider: "auto" | "fusion" | Ga
   let lastError: unknown, fallbackFrom: GatewayProvider | undefined;
   for (const provider of available) {
     try {
-      const result = await callRemote(provider, input.prompt, input.system, env, fetcher);
+      const result = await callRemote(provider, input.prompt, input.system, env, fetcher, timeoutMs);
       return { ...result, ...(fallbackFrom ? { fallbackFrom } : {}) };
     } catch (error) {
       lastError = error;
