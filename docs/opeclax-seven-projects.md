@@ -70,3 +70,49 @@ This plan defines seven coordinated projects inside this repository. It is a del
 ## Completion reporting
 
 A project is complete only when its acceptance tests pass and evidence is attached to its PR. A code file, configuration entry, UI surface or provider name alone is not proof of a working integration.
+
+
+## P3 — Browser AI adapter contract
+
+The browser adapter is a local-runtime integration. It does not silently route text to a remote OPECLAX.AI endpoint.
+
+| Task | Browser API | Session method | Adapter status |
+|---|---|---|---|
+| Translate | `Translator` | `translate()` | Implemented; mock contract checked |
+| Detect language | `LanguageDetector` | `detect()` | Implemented; mock contract checked |
+| Summarize | `Summarizer` | `summarize()` | Implemented; mock contract checked |
+| Prompt | `LanguageModel` | `prompt()` | Implemented; mock contract checked |
+| Write | `Writer` | `write()` | Implemented; mock contract checked |
+| Rewrite | `Rewriter` | `rewrite()` | Implemented; mock contract checked |
+| Proofread | `Proofreader` | `proofread()` | Implemented; mock contract checked |
+
+### Capability semantics
+
+- `available`: browser reports that the requested API configuration is ready.
+- `downloadable`: a model may need to be downloaded; this is not treated as ready unless the caller explicitly opts in through AIEngine policy.
+- `downloading`: setup is in progress and execution is not treated as ready.
+- `unavailable`: the API exists but the requested configuration cannot run on this device.
+- `unsupported`: the browser does not expose the API.
+- `unknown`: the API exists but availability cannot be confirmed, or the browser availability check failed.
+
+The presence of a global API alone is not proof that a model is ready. Capability checks must not initiate downloads. CI uses injected mock browser runtimes and must not download model weights or invoke paid inference.
+
+### Browser compatibility and release checks
+
+| Environment | Verification target | Current evidence |
+|---|---|---|
+| Chromium with supported built-in AI flags/runtime | API presence, availability state, create/session/method contract | Mock contract tests only; real-device verification pending |
+| Chromium without built-in AI support | APIs report unsupported without attempting model creation | Mock absence test |
+| Safari on iOS | Graceful unsupported state; no browser crash or remote fallback implied | Real-device verification pending |
+| Other browsers | Unknown/unsupported capability remains explicit; no false-ready state | Mock capability-state tests |
+
+The adapter currently checks cancellation before session creation and after browser API completion. Browser APIs that do not accept an AbortSignal cannot be force-cancelled mid-operation by this adapter; callers still receive an aborted result when control returns. This limitation must remain visible rather than promising hard cancellation.
+
+### P3 acceptance criteria
+
+1. All seven task-to-API and task-to-method mappings pass mock contract tests.
+2. Unknown, unavailable, downloadable and unsupported states remain distinct.
+3. Concurrent requests with identical task/options reuse one session.
+4. Empty and oversized input is rejected before model creation.
+5. Session disposal releases the underlying browser session when its API exposes `destroy()` or `close()`.
+6. Chromium and Safari iOS real-device checks are recorded separately from mock CI evidence.
