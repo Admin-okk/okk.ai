@@ -52,9 +52,20 @@ export default function DomainRegistryPage() {
     setLoading(true); setError("");
     try {
       const response = await fetch("/api/domain-registry", { cache: "no-store" });
-      const data = await response.json() as Inventory;
+      const payload = await response.json() as Partial<Inventory> & { error?: { message?: string } };
+      // Normalize API error responses (for example, the existing ADMIN guard returns
+      // { error: { message } }) so the UI never dereferences missing inventory arrays.
+      const data: Inventory = {
+        status: payload.status === "connected" || payload.status === "not_configured" ? payload.status : "error",
+        message: payload.message || payload.error?.message,
+        source: payload.source,
+        accountId: payload.accountId,
+        zones: Array.isArray(payload.zones) ? payload.zones : [],
+        workers: Array.isArray(payload.workers) ? payload.workers : [],
+        checkedAt: typeof payload.checkedAt === "string" ? payload.checkedAt : new Date().toISOString()
+      };
       setInventory(data);
-      if (!response.ok) setError(data.message || "Cloudflare inventory could not be loaded.");
+      if (!response.ok || data.status === "error") setError(data.message || "Cloudflare inventory could not be loaded.");
     } catch {
       setError("Unable to reach the Domain Registry API.");
     } finally { setLoading(false); }
