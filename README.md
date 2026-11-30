@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/okk-banner.svg" alt="OKK — Open Developer Infrastructure" width="100%" />
+  <img src="assets/opeclax-banner.svg" alt="OPECLAX.AI — Open Developer Infrastructure" width="100%" />
 </p>
 
 <p align="center">
@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/zskbot/okk">GitHub repository</a> ·
+  <a href="https://github.com/zskbot/okk.ai">GitHub repository</a> ·
   <a href="openapi/okk.v1.yaml">OpenAPI 3.1</a> ·
   <a href="CONTRIBUTING.md">Contributing</a> ·
   <a href="SECURITY.md">Security</a>
@@ -15,9 +15,11 @@
 
 ---
 
-## What is OKK?
+## What is OPECLAX.AI?
 
-OKK is an open-source developer portal and API platform. The repository contains a Next.js application, a static GitHub Pages review surface, Cloudflare Workers Preview configuration, API documentation and security-focused developer workflows.
+OPECLAX.AI is the forward-facing product identity. The repository and existing Cloudflare Worker are retained as `okk` during this staged transition so current Preview infrastructure remains isolated and stable. The `opeclax.ai` domain has not been registered or connected yet; no DNS, custom-domain route, or Production deployment is implied.
+
+OPECLAX.AI is the next brand evolution of the OKK open-source developer portal and API platform. The repository contains a Next.js application, a static GitHub Pages review surface, Cloudflare Workers Preview configuration, API documentation and security-focused developer workflows.
 
 The application code includes:
 
@@ -61,7 +63,7 @@ flowchart TB
 | Static review surface | Root `index.html` for GitHub Pages |
 | Production | Not configured by this Preview workflow |
 
-The target Cloudflare Worker script is named `okk`. The isolated Preview configuration for branch `feat/okk-preview-isolated-20261129` is set to use the dedicated D1 database `okk-preview-isolated` (APAC), bound as `DB`. The Preview binding overrides the default Wrangler D1 binding; it does not point Preview at the shared `okk-preview` database. The D1 database exists, but its migrations have not been run. Cloudflare Workers Builds linkage and a deployed OKK Preview Worker are still pending verification; do not treat the remote runtime as live until its health endpoint is checked. GitHub Pages can serve the static review page; it cannot run Next.js server routes, authentication or database queries.
+The target Cloudflare Worker script is named `okk`. The isolated Preview configuration for branch `feat/okk-preview-isolated-20261129` is set to use the dedicated D1 database `okk-preview-isolated` (APAC), bound as `DB`. The Preview binding overrides the default Wrangler D1 binding; it does not point Preview at the shared `okk-preview` database. The D1 database exists, but its migrations have not been run. Cloudflare Workers Builds is connected to GitHub with Previews enabled. The branch Preview has been registered and its first build is pending; the application runtime is not verified live until the build succeeds and its health endpoint responds. The isolated Worker has workers.dev disabled and no custom routes; Production deploy is explicitly disabled. GitHub Pages can serve the static review page; it cannot run Next.js server routes, authentication or database queries.
 
 Prisma's D1 adapter is a Preview feature, and D1 does not provide PostgreSQL-equivalent transaction guarantees. Critical write paths require additional review and integration testing before Production.
 
@@ -82,7 +84,7 @@ Prisma's D1 adapter is a Preview feature, and D1 does not provide PostgreSQL-equ
 
 ## ReplitLM and ZeroGPU experiment
 
-OKK also contains a separate, experimental Gradio Space implementation for Replit's `replit-code-v1-3b` model.
+The platform also contains a separate, experimental Gradio Space implementation for Replit's `replit-code-v1-3b` model.
 
 - Space source: [`services/replitlm/space/`](services/replitlm/space/)
 - Model: [`replit/replit-code-v1-3b`](https://huggingface.co/replit/replit-code-v1-3b)
@@ -93,7 +95,7 @@ OKK also contains a separate, experimental Gradio Space implementation for Repli
 
 ZeroGPU is shared and quota-limited; it is not a dedicated or always-on GPU. The Space must be created under an eligible personal Hugging Face account and tested before it can be called live. A Community GPU Grant is only a request until Hugging Face explicitly approves and allocates hardware.
 
-The ReplitLM Gradio Space does **not** directly implement OKK's separate private FastAPI gateway contract (`GET /health` and `POST /v1/completions`). Do not connect it to the gateway until a reviewed server-side Gradio adapter is implemented and tested. ReplitLM is a code-completion model, not an instruction-tuned support chatbot; OKK's documentation assistant remains a separate feature.
+The ReplitLM Gradio Space does **not** directly implement the platform's separate private FastAPI gateway contract (`GET /health` and `POST /v1/completions`). Do not connect it to the gateway until a reviewed server-side Gradio adapter is implemented and tested. ReplitLM is a code-completion model, not an instruction-tuned support chatbot; the platform documentation assistant remains a separate feature.
 
 Planning and grant documents:
 

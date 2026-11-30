@@ -1,8 +1,8 @@
 {
-  "name": "okk-developer-platform",
+  "name": "opeclax-ai-platform",
   "version": "0.3.0",
   "private": true,
-  "description": "Open-source developer portal with versioned API documentation, developer accounts, API key lifecycle, usage metering, a protected documentation editor, and an authenticated sandbox API.",
+  "description": "OPECLAX.AI open developer platform with API documentation, developer accounts, API key lifecycle, usage metering, a protected documentation editor, and an authenticated sandbox API.",
   "license": "CC0-1.0",
   "engines": {
     "node": ">=22.12.0"
