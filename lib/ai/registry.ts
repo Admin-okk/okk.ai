@@ -37,9 +37,9 @@ export class AIProviderRegistry {
     for (const provider of candidates) {
       if (!provider.tasks.includes(task)) continue;
       const capability = await provider.getCapability(task);
-      if (capability.status === "available" || capability.status === "downloadable" || capability.status === "unknown") {
-        return provider;
-      }
+      // Unknown/downloadable states are not proof of readiness. AIEngine owns
+      // the explicit opt-in policy for model downloads.
+      if (capability.status === "available") return provider;
     }
 
     throw new AIProviderError(
