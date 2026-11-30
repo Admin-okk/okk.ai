@@ -12,7 +12,8 @@ const modules = [
   { number: "09", title: "ReplitLM code model", description: "Generate code with the self-hosted Replit code-v1-3b model.", href: "/integrations/replitlm", tag: "AI MODEL" },
   { number: "10", title: "GitHub code space", description: "Browse the OKK source, review open issues and contribute to the platform.", href: "https://github.com/zskbot/okk", tag: "SOURCE", external: true },
   { number: "11", title: "Floating Dock", description: "Navigate the workspace with responsive React, Tailwind and Motion interactions.", href: "/floating-dock", tag: "INTERACTIVE UI" },
-  { number: "12", title: "Motion Lab", description: "Explore 31 motion studies with live previews, multiple perspectives and implementation notes.", href: "/motion-lab", tag: "MOTION DESIGN" }
+  { number: "12", title: "Motion Lab", description: "Explore 31 motion studies with live previews, multiple perspectives and implementation notes.", href: "/motion-lab", tag: "MOTION DESIGN" },
+  { number: "13", title: "Domain Manager", description: "Inspect domains, DNS delegation, SSL/TLS posture and Worker routing.", href: "/domains", tag: "INFRASTRUCTURE" }
 ];
 
 const principles = [
