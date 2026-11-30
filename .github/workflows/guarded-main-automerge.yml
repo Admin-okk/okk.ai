@@ -118,7 +118,8 @@ jobs:
                 review => new Date(review.submitted_at) >= latestCommitDate
               );
               const approved = currentReviews.some(
-                review => review.state === "APPROVED" && review.user.login !== pr.user.login
+                review => review.state === "APPROVED" && review.user.login !== pr.user.login &&
+                review.user.type !== "Bot" && !review.user.login.endsWith("[bot]")
               );
               const changesRequested = currentReviews.some(
                 review => review.state === "CHANGES_REQUESTED"
