@@ -1,21 +1,21 @@
-# OKK Brand Guidelines
+# OPECLAX.AI Brand Guidelines
 
 ## 1. Brand essence
 
-**OKK** là open developer infrastructure: một developer portal và API platform giúp đội ngũ đọc contract, tạo identity, phát hành API keys, quan sát usage và cộng tác quanh tài liệu.
+**OPECLAX.AI** là open developer infrastructure: một developer portal và API platform giúp đội ngũ đọc contract, tạo identity, phát hành API keys, quan sát usage và cộng tác quanh tài liệu.
 
 Định vị: **Read the contract. Ship with signals.**
 
-Tính cách thương hiệu: **precise, open, signal-led**. OKK không hứa hẹn production gateway, billing hay OAuth/OIDC nếu repository chưa cung cấp các capability đó. Ngôn ngữ thương hiệu ưu tiên sự rõ ràng, có bằng chứng và gần với workflow của developer.
+Tính cách thương hiệu: **precise, open, signal-led**. OPECLAX.AI không hứa hẹn production gateway, billing hay OAuth/OIDC nếu repository chưa cung cấp các capability đó. Ngôn ngữ thương hiệu ưu tiên sự rõ ràng, có bằng chứng và gần với workflow của developer.
 
 ## 2. Logo concept
 
-Mark OKK là một **hộp lưu trữ mở** với một **tia sáng AI** ở trung tâm.
+Mark OPECLAX.AI là một **hộp lưu trữ mở** với một **tia sáng AI** ở trung tâm.
 
 - Hộp mở: documentation catalogue, API contract và repository mở để developer có thể đọc, kiểm tra và đóng góp.
 - Hình lập phương: storage và cấu trúc dữ liệu có thể truy cập theo lớp.
 - Tia sáng: AI-assisted workflow, tín hiệu quan sát được và khoảnh khắc từ contract đến action.
-- Khe mở phía trên: một hệ thống không đóng kín; OKK ưu tiên open source, auditability và khả năng mở rộng.
+- Khe mở phía trên: một hệ thống không đóng kín; OPECLAX.AI ưu tiên open source, auditability và khả năng mở rộng.
 
 Mark được thiết kế bằng SVG hình học, không phụ thuộc font và có thể dùng cho app icon, favicon, web header, social banner và tài liệu.
 
@@ -59,7 +59,7 @@ Headline có tracking âm, câu ngắn và nhấn bằng một từ hoặc cụm
 
 ## 6. Voice and messaging
 
-OKK nói như một đồng đội kỹ thuật có trách nhiệm: cụ thể, bình tĩnh, không phóng đại.
+OPECLAX.AI nói như một đồng đội kỹ thuật có trách nhiệm: cụ thể, bình tĩnh, không phóng đại.
 
 Nên dùng:
 
@@ -77,7 +77,7 @@ CTA nên là động từ rõ ràng: **Read the docs**, **Open the repository**,
 
 ## 7. UI expression
 
-OKK dùng editorial developer infrastructure:
+OPECLAX.AI dùng editorial developer infrastructure:
 
 - Nền ink/dark, grid mảnh, border vuông và panel console.
 - Nội dung chia thành các surface có nhãn route, status hoặc scope.
