@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/okk-banner.svg" alt="OKK — Open Developer Infrastructure" width="100%" />
+  <img src="assets/opeclax-banner.svg" alt="OPECLAX.AI — Open Developer Infrastructure" width="100%" />
 </p>
 
 <p align="center">
@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/zskbot/okk">GitHub repository</a> ·
+  <a href="https://github.com/zskbot/okk.ai">GitHub repository</a> ·
   <a href="openapi/okk.v1.yaml">OpenAPI 3.1</a> ·
   <a href="CONTRIBUTING.md">Contributing</a> ·
   <a href="SECURITY.md">Security</a>
@@ -15,9 +15,11 @@
 
 ---
 
-## What is OKK?
+## What is OPECLAX.AI?
 
-OKK is an open-source developer portal and API platform. The repository contains a Next.js application, a static GitHub Pages review surface, Cloudflare Workers Preview configuration, API documentation and security-focused developer workflows.
+OPECLAX.AI is the forward-facing product identity. The repository and existing Cloudflare Worker are retained as `okk` during this staged transition so current Preview infrastructure remains isolated and stable. The `opeclax.ai` domain has not been registered or connected yet; no DNS, custom-domain route, or Production deployment is implied.
+
+OPECLAX.AI is the next brand evolution of the OKK open-source developer portal and API platform. The repository contains a Next.js application, a static GitHub Pages review surface, Cloudflare Workers Preview configuration, API documentation and security-focused developer workflows.
 
 The application code includes:
 
@@ -61,7 +63,7 @@ flowchart TB
 | Static review surface | Root `index.html` for GitHub Pages |
 | Production | Not configured by this Preview workflow |
 
-The Cloudflare Worker script is named `okk`. Its Workers Builds Preview for branch `feat/okk-preview-isolated-20261128` uses the dedicated D1 database `okk-preview-isolated` (APAC), bound as `DB`. The Preview binding overrides the default Wrangler D1 binding; it does not point the deployed Preview at the shared `okk-preview` database. GitHub Pages can serve the static review page; it cannot run Next.js server routes, authentication or database queries.
+The target Cloudflare Worker script is named `okk`. The isolated Preview configuration for branch `feat/okk-preview-isolated-20261129` is set to use the dedicated D1 database `okk-preview-isolated` (APAC), bound as `DB`. The Preview binding overrides the default Wrangler D1 binding; it does not point Preview at the shared `okk-preview` database. The D1 database exists, but its migrations have not been run. Cloudflare Workers Builds is connected to GitHub with Previews enabled. The branch Preview has been registered and its first build is pending; the application runtime is not verified live until the build succeeds and its health endpoint responds. The isolated Worker has workers.dev disabled and no custom routes; Production deploy is explicitly disabled. GitHub Pages can serve the static review page; it cannot run Next.js server routes, authentication or database queries.
 
 Prisma's D1 adapter is a Preview feature, and D1 does not provide PostgreSQL-equivalent transaction guarantees. Critical write paths require additional review and integration testing before Production.
 
@@ -82,7 +84,7 @@ Prisma's D1 adapter is a Preview feature, and D1 does not provide PostgreSQL-equ
 
 ## ReplitLM and ZeroGPU experiment
 
-OKK also contains a separate, experimental Gradio Space implementation for Replit's `replit-code-v1-3b` model.
+The platform also contains a separate, experimental Gradio Space implementation for Replit's `replit-code-v1-3b` model.
 
 - Space source: [`services/replitlm/space/`](services/replitlm/space/)
 - Model: [`replit/replit-code-v1-3b`](https://huggingface.co/replit/replit-code-v1-3b)
@@ -93,7 +95,7 @@ OKK also contains a separate, experimental Gradio Space implementation for Repli
 
 ZeroGPU is shared and quota-limited; it is not a dedicated or always-on GPU. The Space must be created under an eligible personal Hugging Face account and tested before it can be called live. A Community GPU Grant is only a request until Hugging Face explicitly approves and allocates hardware.
 
-The ReplitLM Gradio Space does **not** directly implement OKK's separate private FastAPI gateway contract (`GET /health` and `POST /v1/completions`). Do not connect it to the gateway until a reviewed server-side Gradio adapter is implemented and tested. ReplitLM is a code-completion model, not an instruction-tuned support chatbot; OKK's documentation assistant remains a separate feature.
+The ReplitLM Gradio Space does **not** directly implement the platform's separate private FastAPI gateway contract (`GET /health` and `POST /v1/completions`). Do not connect it to the gateway until a reviewed server-side Gradio adapter is implemented and tested. ReplitLM is a code-completion model, not an instruction-tuned support chatbot; the platform documentation assistant remains a separate feature.
 
 Planning and grant documents:
 
@@ -144,8 +146,6 @@ npm run cf:build
 npm run cf:preview
 ```
 
-The local `wrangler dev` preview uses local development storage by default. It does not deploy a remote Worker or apply migrations to a remote D1 database.
-
 ### Preview D1 migrations
 
 The schema is represented by the Prisma model and Wrangler migration files under `migrations/`.
@@ -154,19 +154,19 @@ The schema is represented by the Prisma model and Wrangler migration files under
 npm run db:migrate:preview
 ```
 
-This command explicitly targets the dedicated Preview D1 database through `wrangler.preview-migrations.jsonc`. Run migrations only against that database. Do not run PostgreSQL migrations or `prisma migrate deploy` against D1.
+Run migrations only against the dedicated Preview database. Do not run PostgreSQL migrations or `prisma migrate deploy` against D1.
 
 ### Remote Preview deployment
 
 Remote Preview builds are created by Cloudflare Workers Builds from the configured feature branch. The Preview build command runs `npm run build && npm run cf:build`, then the Preview deploy command runs `npx wrangler preview`. Do not use `wrangler deploy` or a CLI `--env preview` alias for this workflow; those commands are not the configured Workers Builds Preview deployment path.
 
-Required encrypted Worker Preview secrets:
+Required encrypted Worker secrets:
 
 - `AUTH_SECRET` — independent random value of at least 32 bytes.
 - `API_KEY_PEPPER` — a different random value of at least 32 bytes.
-- `APP_ORIGIN` — configured Preview origin.
+- `APP_ORIGIN` — verified Preview origin.
 
-Never commit secrets, `.dev.vars`, API tokens or credentials. Add secrets only through the provider's encrypted Preview secret interface.
+Never commit secrets, `.dev.vars`, API tokens or credentials. Add secrets only through the provider's encrypted secret interface.
 
 ## Terminal security boundary
 

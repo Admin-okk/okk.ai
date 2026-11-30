@@ -1,0 +1,28 @@
+{
+  "activateOnStartup": "default",
+  "sessions": {
+    "default": [
+      {
+        "name": "Next.js Web",
+        "commands": ["npm run dev"],
+        "icon": "globe",
+        "color": "terminal.ansiBlue",
+        "focus": true
+      },
+      {
+        "name": "API / Worker",
+        "commands": ["npm run api"],
+        "icon": "server",
+        "color": "terminal.ansiGreen"
+      }
+    ],
+    "deploy": [
+      {
+        "name": "Build & Check",
+        "commands": ["npm run lint", "npm run build"],
+        "icon": "rocket",
+        "color": "terminal.ansiYellow"
+      }
+    ]
+  }
+}

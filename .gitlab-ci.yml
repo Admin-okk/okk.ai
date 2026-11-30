@@ -6,7 +6,7 @@ stages:
 okk-feature-branch-verification:
   stage: verify
   rules:
-    - if: '$CI_COMMIT_BRANCH == "feat/okk-preview-isolated-20261128"'
+    - if: '$CI_COMMIT_BRANCH == "feat/okk-preview-isolated-20261129"'
   cache:
     key:
       files:

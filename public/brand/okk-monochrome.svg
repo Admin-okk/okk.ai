@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 160" role="img" aria-labelledby="title desc">
+  <title id="title">OKK monochrome lockup</title>
+  <desc id="desc">Single-color OKK lockup.</desc>
+  <path d="M80 12 142 47 80 82 18 47 80 12Z" fill="#111318"/>
+  <path d="M18 57 70 87v53l-52-30V57Z" fill="#111318"/>
+  <path d="m142 57-52 30v53l52-30V57Z" fill="#111318"/>
+  <path d="m80 60 5 17 17 5-17 5-5 17-5-17-17-5 17-5 5-17Z" fill="#111318"/>
+  <text x="176" y="84" fill="#111318" font-family="Manrope,Inter,Arial,sans-serif" font-size="68" font-weight="800" letter-spacing="-4">OKK</text>
+  <text x="180" y="116" fill="#111318" font-family="JetBrains Mono,Consolas,monospace" font-size="13" letter-spacing="1.8">OPEN DEVELOPER INFRASTRUCTURE</text>
+</svg>

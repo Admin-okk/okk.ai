@@ -1,0 +1,44 @@
+{
+  "version": "1.0",
+  "activeProfile": "auto",
+  "sync": {
+    "provider": "github-gist",
+    "autoUpdate": true
+  },
+  "environments": {
+    "pc": {
+      "platforms": ["windows", "macos", "linux"],
+      "shell": "pwsh || zsh || bash",
+      "workingDir": "~/projects/my-workflow",
+      "autoKeepAlive": true,
+      "terminals": [
+        { "name": "Server", "cmd": "npm run dev" },
+        { "name": "Worker", "cmd": "npm run queue" }
+      ]
+    },
+    "android": {
+      "app": "Termux",
+      "shell": "bash",
+      "wakeLock": true,
+      "workingDir": "~/storage/shared/projects/my-workflow",
+      "terminals": [
+        { "name": "SSH-Sync", "cmd": "tmux new-session -A -s work" }
+      ]
+    },
+    "iphone": {
+      "app": "a-Shell || Blink || iSH",
+      "mode": "ssh-remote",
+      "remoteHost": "user@your-vps-ip",
+      "terminals": [
+        { "name": "Remote-Session", "cmd": "ssh -t user@your-vps-ip 'tmux attach -t work'" }
+      ]
+    },
+    "web": {
+      "platforms": ["vscode.dev", "github.dev", "codespaces"],
+      "shell": "bash",
+      "terminals": [
+        { "name": "Cloud-Dev", "cmd": "npm run dev" }
+      ]
+    }
+  }
+}
