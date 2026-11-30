@@ -69,6 +69,7 @@ paths:
     post:
       security:
         - SessionCookie: []
+        - BearerApiKey: []
       summary: Execute an explicitly enabled remote AI request
       description: Remote inference is disabled unless OPCLAX_AI_ENABLED is true and required server-side provider secrets exist. CI uses mocks only.
       requestBody:
