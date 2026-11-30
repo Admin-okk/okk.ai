@@ -45,26 +45,32 @@ export async function POST(request: Request) {
   const id = await requestId();
   try {
     const result = await executeUnifiedAI(parsed.data);
-    if (apiKey) {
-      await getDb().apiKey.update({ where: { id: apiKey.id }, data: { lastUsedAt: new Date() } });
-      await getDb().apiUsage.create({
-        data: {
-          userId: apiKey.userId,
-          apiKeyId: apiKey.id,
-          requestId: id,
-          method: "POST",
-          path: "/api/ai/gateway",
-          statusCode: 200,
-          latencyMs: Date.now() - started
-        }
+    let telemetryStatus: "recorded" | "degraded" = "recorded";
+    try {
+      if (apiKey) {
+        await getDb().apiKey.update({ where: { id: apiKey.id }, data: { lastUsedAt: new Date() } });
+        await getDb().apiUsage.create({
+          data: {
+            userId: apiKey.userId,
+            apiKeyId: apiKey.id,
+            requestId: id,
+            method: "POST",
+            path: "/api/ai/gateway",
+            statusCode: 200,
+            latencyMs: Date.now() - started
+          }
+        });
+      }
+      await audit(session?.id ?? apiKey?.userId ?? null, "ai.gateway.executed", "ai_request", id, {
+        provider: result.provider,
+        task: parsed.data.task,
+        credentialType: apiKey ? "api_key" : "session"
       });
+    } catch {
+      // Do not leak database details or discard a successful provider result because telemetry is degraded.
+      telemetryStatus = "degraded";
     }
-    await audit(session?.id ?? apiKey?.userId ?? null, "ai.gateway.executed", "ai_request", id, {
-      provider: result.provider,
-      task: parsed.data.task,
-      credentialType: apiKey ? "api_key" : "session"
-    });
-    return NextResponse.json({ ...result, routedBy: "OPECLAX.AI", requestId: id }, {
+    return NextResponse.json({ ...result, routedBy: "OPECLAX.AI", requestId: id, telemetryStatus }, {
       headers: { "X-Request-Id": id }
     });
   } catch (error) {
