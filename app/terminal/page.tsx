@@ -5,7 +5,7 @@ import { useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "r
 type Entry = { id: number; type: "command" | "output" | "error"; value: string };
 
 const help = [
-  "OKK SAFE TERMINAL", "",
+  "OPECLAX.AI SAFE TERMINAL", "",
   "Supported commands:",
   "  help                 Show this help",
   "  clear                Clear the screen",
@@ -21,7 +21,7 @@ const help = [
 ].join("\n");
 
 const samples: Record<string, string> = {
-  "README.md": "# OKK\n\nDeveloper portal with Docs, Identity, API Keys, Usage and API Playground.\n\nThis terminal is a browser-only educational simulator.",
+  "README.md": "# OPECLAX.AI\n\nDeveloper portal with Docs, Identity, API Keys, Usage and API Playground.\n\nThis terminal is a browser-only educational simulator.",
   "package.json": '{\n  "name": "okk-developer-platform",\n  "scripts": {\n    "dev": "next dev",\n    "build": "prisma generate && next build",\n    "test": "node --import tsx --test tests/*.test.ts"\n  }\n}'
 };
 
@@ -43,7 +43,7 @@ function execute(raw: string): { value: string; type?: "error" } {
 
 export default function TerminalPage() {
   const [entries, setEntries] = useState<Entry[]>([
-    { id: 1, type: "output", value: "OKK / DEVELOPER TERMINAL" },
+    { id: 1, type: "output", value: "OPECLAX.AI / DEVELOPER TERMINAL" },
     { id: 2, type: "output", value: "Restricted browser simulator · type help to begin." }
   ]);
   const [command, setCommand] = useState("");

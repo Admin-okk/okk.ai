@@ -28,7 +28,7 @@ const statuses: Record<number, { title: string; detail: string }> = {
 
 export default function Toolbox() {
   const [active, setActive] = useState<ToolId>("json");
-  const [jsonInput, setJsonInput] = useState('{\n  "hello": "OKK"\n}');
+  const [jsonInput, setJsonInput] = useState('{\n  "hello": "OPECLAX.AI"\n}');
   const [jsonOutput, setJsonOutput] = useState("");
   const [jsonError, setJsonError] = useState("");
   const [jwtInput, setJwtInput] = useState("");
@@ -36,7 +36,7 @@ export default function Toolbox() {
   const [jwtError, setJwtError] = useState("");
   const [statusCode, setStatusCode] = useState("200");
   const [apiKey, setApiKey] = useState("");
-  const [apiMessage, setApiMessage] = useState("Hello from OKK");
+  const [apiMessage, setApiMessage] = useState("Hello from OPECLAX.AI");
   const [apiOutput, setApiOutput] = useState("");
   const [apiError, setApiError] = useState("");
   const [apiLoading, setApiLoading] = useState(false);
@@ -132,13 +132,13 @@ export default function Toolbox() {
       <div className="docs-status-list">{Object.entries(statuses).map(([code, item]) => <button type="button" key={code} className={statusCode === code ? "active" : ""} onClick={() => setStatusCode(code)}><b>{code}</b><span>{item.title}</span></button>)}</div>
     </section> : null}
     {active === "api" ? <section className="docs-tool-panel">
-      <div className="docs-tool-heading"><div><small>UTILITY / 04</small><h2>OKK API request builder</h2><p>Send a request to the current origin&apos;s authenticated echo sandbox.</p></div><span>LIVE REQUEST</span></div>
+      <div className="docs-tool-heading"><div><small>UTILITY / 04</small><h2>OPECLAX.AI API request builder</h2><p>Send a request to the current origin&apos;s authenticated echo sandbox.</p></div><span>LIVE REQUEST</span></div>
       <label className="docs-tool-label" htmlFor="okk-api-key">API KEY — SESSION ONLY</label>
-      <input id="okk-api-key" className="docs-tool-input" type="password" autoComplete="off" value={apiKey} onChange={(event) => setApiKey(event.target.value)} placeholder="Paste an OKK key with echo:write scope"/>
+      <input id="okk-api-key" className="docs-tool-input" type="password" autoComplete="off" value={apiKey} onChange={(event) => setApiKey(event.target.value)} placeholder="Paste an OPECLAX.AI key with echo:write scope"/>
       <label className="docs-tool-label" htmlFor="okk-api-message">MESSAGE</label>
       <textarea id="okk-api-message" value={apiMessage} onChange={(event) => setApiMessage(event.target.value)} rows={3} maxLength={2000}/>
       <div className="docs-tool-request-line"><code>POST /api/v1/echo</code><button className="button primary" type="button" disabled={!apiKey.trim() || !apiMessage.trim() || apiLoading} onClick={() => void sendApiRequest()}>{apiLoading ? "SENDING…" : "SEND REQUEST"}</button></div>
-      <p className="docs-tool-muted">The key is held in component state only. It is sent to this OKK origin and is not written to localStorage or cookies by this tool.</p>
+      <p className="docs-tool-muted">The key is held in component state only. It is sent to this OPECLAX.AI origin and is not written to localStorage or cookies by this tool.</p>
       {apiError ? <p className="docs-tool-error" role="alert">{apiError}</p> : null}
       {apiOutput ? <><label className="docs-tool-label">RESPONSE</label><pre className="docs-tool-output">{apiOutput}</pre></> : null}
     </section> : null}
