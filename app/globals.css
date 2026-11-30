@@ -703,3 +703,10 @@ input,textarea,select{
 @media(prefers-reduced-motion:reduce){
   .home-desktop-cta,.home-menu-console{transition:none}
 }
+
+
+/* Least-privilege API key scope selector */
+.scope-picker{display:flex;flex-wrap:wrap;gap:8px 14px;min-width:100%;margin:0;padding:10px 12px;border:1px solid var(--line);background:#090b0c}
+.scope-picker legend{padding:0 5px;color:#929b9e;font:10px var(--mono);letter-spacing:.12em}
+.scope-picker label{display:inline-flex;align-items:center;gap:7px;color:var(--text);font:11px/1.6 var(--mono)}
+.scope-picker input{accent-color:#72caff;width:14px;height:14px}
