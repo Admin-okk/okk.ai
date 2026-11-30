@@ -138,7 +138,7 @@ jobs:
               const primaryPassed = relevantChecks.some(
                 check => check.name === expectedCheck &&
                   check.status === "completed" &&
-                  ["success", "neutral", "skipped"].includes(check.conclusion)
+                  check.conclusion === "success"
               );
               const allChecksPassed = relevantChecks.length > 0 &&
                 relevantChecks.every(check =>
