@@ -50,7 +50,7 @@ paths:
                   minItems: 1
                   items:
                     type: string
-                    enum: [echo:write, ai:execute, docs:read, usage:read]
+                    enum: [echo:write, ai:execute]
                   default: [echo:write]
       responses:
         "201":
