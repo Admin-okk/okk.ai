@@ -1,0 +1,180 @@
+name: Guarded Main Auto Merge
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+  pull_request_review:
+    types: [submitted]
+
+permissions:
+  checks: read
+  contents: write
+  pull-requests: write
+  statuses: read
+
+concurrency:
+  group: guarded-main-automerge-${{ github.event.workflow_run.head_sha || github.event.pull_request.head.sha || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  guarded-merge:
+    name: guarded-merge
+    if: >-
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.event == 'pull_request' &&
+       github.event.workflow_run.conclusion == 'success') ||
+      (github.event_name == 'pull_request_review' &&
+       github.event.action == 'submitted')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Verify CI, approval and merge safety
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const expectedWorkflow = "CI";
+            const expectedCheck = "Validate application";
+            const event = context.eventName;
+            const run = context.payload.workflow_run;
+
+            let numbers = [];
+            if (event === "workflow_run") {
+              if (!run || run.name !== expectedWorkflow ||
+                  run.event !== "pull_request" ||
+                  run.conclusion !== "success") {
+                core.notice("Not a successful pull-request CI run; no merge.");
+                return;
+              }
+              numbers = (run.pull_requests || []).map(item => item.number).filter(Boolean);
+              if (numbers.length === 0 && run.head_branch) {
+                const found = await github.rest.pulls.list({
+                  owner, repo, state: "open", base: "main",
+                  head: owner + ":" + run.head_branch, per_page: 100
+                });
+                numbers = found.data
+                  .filter(item => item.head.sha === run.head_sha)
+                  .map(item => item.number);
+              }
+            } else {
+              const pull = context.payload.pull_request;
+              if (pull?.number) numbers = [pull.number];
+            }
+
+            if (numbers.length === 0) {
+              core.notice("No matching open PR was associated with this event.");
+              return;
+            }
+
+            for (const number of [...new Set(numbers)]) {
+              const { data: pr } = await github.rest.pulls.get({ owner, repo, pull_number: number });
+
+              if (pr.state !== "open" || pr.merged || pr.draft ||
+                  pr.base.ref !== "main" ||
+                  pr.head.repo?.full_name !== owner + "/" + repo) {
+                core.notice("PR #" + number + " is not an eligible same-repository, ready PR targeting main.");
+                continue;
+              }
+
+              if (event === "workflow_run" &&
+                  (run.head_sha !== pr.head.sha || run.head_branch !== pr.head.ref)) {
+                core.notice("PR #" + number + " has moved since the CI run; waiting for fresh CI.");
+                continue;
+              }
+
+              const allowedPrefixes = ["feat/", "fix/", "docs/", "security/", "chore/", "refactor/", "test/", "automation/"];
+              if (!allowedPrefixes.some(prefix => pr.head.ref.startsWith(prefix))) {
+                core.notice("PR #" + number + " branch is outside the permitted merge branch patterns.");
+                continue;
+              }
+
+              const commits = await github.paginate(github.rest.pulls.listCommits, {
+                owner, repo, pull_number: number, per_page: 100
+              });
+              if (commits.length === 0) {
+                core.notice("PR #" + number + " has no readable commits.");
+                continue;
+              }
+              const latestCommit = commits[commits.length - 1];
+              const latestCommitDate = new Date(
+                latestCommit.commit.committer?.date || latestCommit.commit.author?.date || 0
+              );
+
+              const reviews = await github.paginate(github.rest.pulls.listReviews, {
+                owner, repo, pull_number: number, per_page: 100
+              });
+              const latestByReviewer = new Map();
+              for (const review of reviews) {
+                if (!review.user?.login || !review.submitted_at) continue;
+                const previous = latestByReviewer.get(review.user.login);
+                if (!previous || new Date(review.submitted_at) > new Date(previous.submitted_at)) {
+                  latestByReviewer.set(review.user.login, review);
+                }
+              }
+              const currentReviews = [...latestByReviewer.values()].filter(
+                review => new Date(review.submitted_at) >= latestCommitDate
+              );
+              const approved = currentReviews.some(
+                review => review.state === "APPROVED" && review.user.login !== pr.user.login &&
+                review.user.type !== "Bot" && !review.user.login.endsWith("[bot]")
+              );
+              const changesRequested = currentReviews.some(
+                review => review.state === "CHANGES_REQUESTED"
+              );
+              if (!approved || changesRequested) {
+                core.notice("PR #" + number + " needs a current approval from someone other than its author and no outstanding change request.");
+                continue;
+              }
+
+              const checks = await github.paginate(github.rest.checks.listForRef, {
+                owner, repo, ref: pr.head.sha, per_page: 100
+              });
+              const relevantChecks = checks.filter(check =>
+                check.name !== "guarded-merge" &&
+                !check.name.toLowerCase().includes("guarded main auto merge")
+              );
+              const primaryPassed = relevantChecks.some(
+                check => check.name === expectedCheck &&
+                  check.status === "completed" &&
+                  check.conclusion === "success"
+              );
+              const allChecksPassed = relevantChecks.length > 0 &&
+                relevantChecks.every(check =>
+                  check.status === "completed" &&
+                  ["success", "neutral", "skipped"].includes(check.conclusion)
+                );
+              const statuses = await github.paginate(github.rest.repos.listCommitStatusesForRef, {
+                owner, repo, ref: pr.head.sha, per_page: 100
+              });
+              const latestStatusByContext = new Map();
+              for (const status of statuses) {
+                if (!latestStatusByContext.has(status.context)) {
+                  latestStatusByContext.set(status.context, status);
+                }
+              }
+              const allStatusesPassed = [...latestStatusByContext.values()].every(
+                status => status.state === "success"
+              );
+              if (!primaryPassed || !allChecksPassed || !allStatusesPassed) {
+                core.notice("PR #" + number + " is blocked: all checks and statuses must complete successfully.");
+                continue;
+              }
+
+              if (pr.mergeable !== true) {
+                core.notice("PR #" + number + " mergeability is not confirmed by GitHub.");
+                continue;
+              }
+
+              const result = await github.rest.pulls.merge({
+                owner, repo, pull_number: number,
+                merge_method: "squash",
+                sha: pr.head.sha
+              });
+              if (result.data.merged) {
+                core.notice("Merged PR #" + number + " into main at " + result.data.sha);
+              } else {
+                core.notice("GitHub did not merge PR #" + number + ": " + result.data.message);
+              }
+            }
