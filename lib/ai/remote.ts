@@ -68,18 +68,22 @@ async function callRemote(provider: GatewayProvider, prompt: string, system: str
       : env.OPENAI_MODEL || DEFAULT_MODELS.openai;
 
   let response: Response;
+  const signal = AbortSignal.timeout(timeoutMs);
   try {
     response = await fetcher(isClaude ? "https://api.anthropic.com/v1/messages" : "https://api.openai.com/v1/responses",
       isClaude ? {
         method: "POST",
+        signal,
         headers: { "content-type": "application/json", "x-api-key": apiKey, "anthropic-version": env.ANTHROPIC_VERSION || "2026-10-21" },
         body: JSON.stringify({ model, max_tokens: 1536, ...(system ? { system } : {}), messages: [{ role: "user", content: prompt }] })
       } : {
         method: "POST",
+        signal,
         headers: { "content-type": "application/json", authorization: "Bearer " + apiKey },
         body: JSON.stringify({ model, input: system ? [{ role: "system", content: system }, { role: "user", content: prompt }] : prompt, max_output_tokens: 1536, store: false })
       });
   } catch {
+    if (signal.aborted) throw new RemoteProviderError(provider + " request timed out after " + timeoutMs + "ms.", provider, 408);
     throw new RemoteProviderError(provider + " could not be reached.", provider);
   }
 
