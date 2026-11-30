@@ -12,7 +12,7 @@ workflow:
 variables:
   GIT_DEPTH: "1"
   NEXT_TELEMETRY_DISABLED: "1"
-  DATABASE_URL: "file:./ci.sqlite"
+  DATABASE_URL: "file:./ci.sqlite"\n  AUTH_SECRET: "ci-dummy-auth-secret-minimum-32-bytes-long"\n  API_KEY_PEPPER: "ci-dummy-api-key-pepper-minimum-32-bytes"\n  APP_ORIGIN: "http://localhost:3000"
 
 okk-validate-and-build:
   stage: verify
