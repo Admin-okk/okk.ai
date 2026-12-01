@@ -266,6 +266,44 @@ th,td{border-bottom-color:#283245}
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 
+
+/* OPECLAX.AI brand ecosystem — first-party product directory */
+.opeclax-ecosystem{margin:76px calc(clamp(24px,5vw,76px)*-1) 0;padding:0 clamp(24px,5vw,76px);border-top:1px solid #292929}
+.ecosystem-intro{padding:30px 0 22px;display:flex;align-items:end;justify-content:space-between;gap:18px}
+.ecosystem-kicker{font:9px var(--mono);letter-spacing:1.7px;color:#858585;text-transform:uppercase}
+.ecosystem-title{margin:8px 0 0;font:750 clamp(21px,2.5vw,29px)/1.2 var(--sans);letter-spacing:-.045em;color:#f5f5f5}
+.ecosystem-copy{max-width:390px;margin:0;color:#929292;font-size:12px;line-height:1.7}
+.ecosystem-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid #292929;border-left:1px solid #292929}
+.ecosystem-item{min-height:112px;padding:19px 17px;border-right:1px solid #292929;border-bottom:1px solid #292929;display:flex;flex-direction:column;justify-content:center;gap:9px;color:#f4f4f4;background:#030303;transition:background .16s,border-color .16s}
+.ecosystem-item:hover{background:#101010;color:#fff}
+.ecosystem-item-top{display:flex;align-items:center;gap:10px}
+.ecosystem-glyph{width:27px;height:27px;display:grid;place-items:center;border:1px solid #444;color:#eee;font:700 11px var(--mono);flex:none}
+.ecosystem-item strong{font:750 12px var(--mono);letter-spacing:.25px;color:#f2f2f2}
+.ecosystem-item small{padding-left:37px;color:#888;font-size:10px;line-height:1.5}
+.opeclax-brand-panel{position:relative;isolation:isolate;overflow:hidden;min-height:210px;margin-top:16px;border:1px solid #292929;display:grid;place-items:center;background-color:#050505;background-image:radial-gradient(ellipse at 50% 120%,#45454555 0,transparent 55%),radial-gradient(#7777 0.7px,transparent .9px);background-size:auto,8px 8px}
+.opeclax-brand-panel:before,.opeclax-brand-panel:after{content:"";position:absolute;inset:15% -10%;z-index:-1;border:1px solid #4445;border-radius:50%;transform:rotate(-12deg) scaleY(.42);box-shadow:0 0 0 14px #3332,0 0 0 29px #3332,0 0 0 45px #3332,0 0 0 62px #3332}
+.opeclax-brand-panel:after{transform:rotate(12deg) scaleY(.3);opacity:.55}
+.opeclax-wordmark{font:900 clamp(35px,8vw,76px)/1 var(--sans);letter-spacing:-.075em;color:#f7f7f7;text-align:center;text-shadow:0 4px 35px #000}
+.opeclax-wordmark span{color:#999}
+.opeclax-brand-caption{margin-top:12px;text-align:center;font:9px var(--mono);letter-spacing:2.1px;color:#999}
+.ecosystem-links{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:16px;border-top:1px solid #292929;border-left:1px solid #292929}
+.ecosystem-links a{min-height:72px;padding:17px 14px;display:flex;align-items:center;gap:10px;justify-content:center;border-right:1px solid #292929;border-bottom:1px solid #292929;color:#aaa;font:700 11px var(--mono)}
+.ecosystem-links a:hover{background:#111;color:#fff}
+.ecosystem-links b{font-size:17px;color:#ddd}
+.opeclax-ecosystem .footer{margin-top:0}
+@media(max-width:700px){
+ .opeclax-ecosystem{margin:58px -20px 0;padding:0 20px}
+ .ecosystem-intro{display:block;padding:25px 0 18px}
+ .ecosystem-copy{margin-top:10px}
+ .ecosystem-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .ecosystem-item{min-height:100px;padding:14px 12px}
+ .ecosystem-item strong{font-size:10px}
+ .ecosystem-item small{padding-left:0}
+ .opeclax-brand-panel{min-height:170px}
+ .ecosystem-links{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:380px){.ecosystem-grid{grid-template-columns:1fr}.ecosystem-item{min-height:78px}.ecosystem-item small{padding-left:37px}}
+
 </style>
 </head>
 <body>
@@ -284,7 +322,41 @@ th,td{border-bottom-color:#283245}
 <div class="nav-group"><div class="nav-heading">API REFERENCE</div><a class="nav-link" data-page="api/overview" href="#/api/overview">Overview</a><a class="nav-link" data-page="api/health" href="#/api/health">Health endpoint</a><a class="nav-link" data-page="api/echo" href="#/api/echo">Echo endpoint</a><a class="nav-link" href="openapi.yaml" target="_blank">OpenAPI specification ↗</a></div>
 <div class="nav-group"><div class="nav-heading">DEVELOPER WORKSPACE</div><a class="nav-link" data-page="workspace/account" href="#/workspace/account">Account & dashboard</a><a class="nav-link" data-page="workspace/key-lifecycle" href="#/workspace/key-lifecycle">Key lifecycle</a></div><div class="nav-group"><div class="nav-heading">PLATFORM CAPABILITIES</div><a class="nav-link" data-page="platform/docs-api" href="#/platform/docs-api">Docs API & admin</a><a class="nav-link" data-page="platform/roadmap" href="#/platform/roadmap">Webhooks, monitoring & billing</a></div><div class="nav-group"><div class="nav-heading">INTEGRATIONS & WORKSPACE</div><a class="nav-link" data-page="ops/deployments" href="#/ops/deployments">Deployments</a><a class="nav-link" data-page="ops/domains" href="#/ops/domains">Domains & DNS</a><a class="nav-link" data-page="workspace/code" href="#/workspace/code">Code workspace</a><a class="nav-link" data-page="integrations/github" href="#/integrations/github">GitHub repositories</a><a class="nav-link" data-page="platform/plugins" href="#/platform/plugins">Plugins & integrations</a></div><div class="nav-group"><div class="nav-heading">OPERATIONS</div><a class="nav-link" data-page="ops/deployment" href="#/ops/deployment">Deployment</a><a class="nav-link" data-page="ops/security" href="#/ops/security">Security</a><a class="nav-link" data-page="ops/preview-verification" href="#/ops/preview-verification">Preview verification</a><a class="nav-link" data-page="ops/release-checklist" href="#/ops/release-checklist">Release checklist</a><a class="nav-link" data-page="ops/status" href="#/ops/status">Release status</a></div>
 </aside>
-<main class="main"><div id="page"></div><footer class="footer"><span>OPECLAX.AI · DEVELOPER DOCUMENTATION</span><span><a href="https://github.com/zskbot/OPECLAX.AI">GitHub</a> · <a href="https://github.com/zskbot/OPECLAX.AI/issues">Report an issue</a></span></footer></main>
+<main class="main"><div id="page"></div><section class="opeclax-ecosystem" aria-labelledby="ecosystem-heading">
+  <div class="ecosystem-intro">
+    <div><div class="ecosystem-kicker">One platform · First-party products</div><h2 class="ecosystem-title" id="ecosystem-heading">The OPECLAX ecosystem</h2></div>
+    <p class="ecosystem-copy">A connected set of developer tools and platform services, designed and branded by OPECLAX.AI. These are OPECLAX product areas—not customer logos or third-party sponsors.</p>
+  </div>
+  <div class="ecosystem-grid">
+    <a class="ecosystem-item" href="#/start/architecture"><span class="ecosystem-item-top"><span class="ecosystem-glyph">OX</span><strong>OPECLAX CORE</strong></span><small>Platform foundation & architecture</small></a>
+    <a class="ecosystem-item" href="#/api/overview"><span class="ecosystem-item-top"><span class="ecosystem-glyph">API</span><strong>OPECLAX API</strong></span><small>Developer APIs & OpenAPI reference</small></a>
+    <a class="ecosystem-item" href="#/guides/authentication"><span class="ecosystem-item-top"><span class="ecosystem-glyph">ID</span><strong>OPECLAX IDENTITY</strong></span><small>Developer identity & authentication</small></a>
+    <a class="ecosystem-item" href="#/platform/roadmap"><span class="ecosystem-item-top"><span class="ecosystem-glyph">AI</span><strong>OPECLAX GATEWAY</strong></span><small>AI routing & provider integrations</small></a>
+    <a class="ecosystem-item" href="#/platform/plugins"><span class="ecosystem-item-top"><span class="ecosystem-glyph">PL</span><strong>OPECLAX PLUGINS</strong></span><small>Plugin registry & integrations</small></a>
+    <a class="ecosystem-item" href="#/workspace/key-lifecycle"><span class="ecosystem-item-top"><span class="ecosystem-glyph">KEY</span><strong>OPECLAX KEYS</strong></span><small>API keys, scopes & lifecycle</small></a>
+    <a class="ecosystem-item" href="#/guides/errors"><span class="ecosystem-item-top"><span class="ecosystem-glyph">UM</span><strong>OPECLAX METERING</strong></span><small>Usage, quotas & rate limits</small></a>
+    <a class="ecosystem-item" href="#/workspace/code"><span class="ecosystem-item-top"><span class="ecosystem-glyph">DEV</span><strong>OPECLAX WORKSPACE</strong></span><small>Code workspace & developer tools</small></a>
+    <a class="ecosystem-item" href="#/ops/deployments"><span class="ecosystem-item-top"><span class="ecosystem-glyph">DEP</span><strong>OPECLAX DEPLOY</strong></span><small>Deployments & Preview workflows</small></a>
+  </div>
+  <div class="opeclax-brand-panel" role="img" aria-label="OPECLAX.AI first-party brand panel">
+    <div><div class="opeclax-wordmark">OPECLAX<span>.AI</span></div><div class="opeclax-brand-caption">OPEN DEVELOPER INFRASTRUCTURE</div></div>
+  </div>
+  <nav class="ecosystem-links" aria-label="OPECLAX.AI resources">
+    <a href="#/start/getting-started"><b>↗</b> Developers</a>
+    <a href="#/resources/changelog"><b>↗</b> Changelog</a>
+    <a href="#/resources/security-privacy"><b>↗</b> Security</a>
+    <a href="#/resources/legal"><b>↗</b> Terms & Privacy</a>
+    <a href="#/interactive-mode/mods"><b>↗</b> Mods</a>
+    <a href="#/interactive-mode/skills"><b>↗</b> Skills</a>
+    <a href="#/desktop-app/desktop-app"><b>↗</b> Desktop</a>
+    <a href="#/desktop-app/ide-extensions"><b>↗</b> IDE Extensions</a>
+    <a href="#/plans-pricing/pricing-limits"><b>↗</b> Pricing & Limits</a>
+    <a href="#/interactive-mode/taste"><b>↗</b> Taste</a>
+    <a href="#/api/overview"><b>↗</b> API Reference</a>
+    <a href="https://github.com/zskbot/OPECLAX.AI/issues" target="_blank" rel="noopener noreferrer"><b>↗</b> Contact / Support</a>
+  </nav>
+  <footer class="footer"><span>OPECLAX.AI · DEVELOPER DOCUMENTATION</span><span><a href="https://github.com/zskbot/OPECLAX.AI" target="_blank" rel="noopener noreferrer">GitHub</a> · <a href="https://github.com/zskbot/OPECLAX.AI/issues" target="_blank" rel="noopener noreferrer">Report an issue</a></span></footer>
+</section></main>
 <aside class="rightbar"><div class="right-title">ON THIS PAGE</div><nav class="toc" id="toc"></nav></aside>
 </div>
 <script>
