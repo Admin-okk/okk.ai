@@ -1,10 +1,14 @@
-# OKK GitHub Pages documentation
+# OPECLAX.AI Developer Documentation
 
-This directory is a static documentation bundle intended for GitHub Pages publication from the `gh-pages` branch using the `/docs` folder.
+This directory is the public, static developer documentation site for OPECLAX.AI.
 
-- `index.html` — public developer portal
+- **Published documentation:** https://zskbot.github.io/OPECLAX.AI/#/start/getting-started
+- **Getting started:** https://zskbot.github.io/OPECLAX.AI/#/start/getting-started
+- **API reference:** https://zskbot.github.io/OPECLAX.AI/#/api/overview
+- `index.html` — documentation portal, navigation, search, guides and code examples
 - `openapi.yaml` — OpenAPI 3.1 contract
+- `okk-mark.svg` — OPECLAX.AI brand mark asset
 
-The static site does not host Next.js API routes, sessions, database access or secrets. The API application is deployed separately to a verified Preview runtime.
+The site is static and is published through GitHub Pages from the `gh-pages` branch using the `/docs` folder. It does not host Next.js API routes, sessions, database access or secrets. The API application runs separately in its approved Preview environment.
 
-GitHub Pages setup: Repository → Settings → Pages → Build and deployment → Deploy from a branch → `gh-pages` → `/docs` → Save.
+To keep the published site synchronized, update the source files under `docs/` on `main`, review the change, then sync the approved documentation artifacts to `gh-pages/docs` through a pull request.
