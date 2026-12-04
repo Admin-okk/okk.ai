@@ -55,50 +55,46 @@ function runCommand(raw: string): { output: string; kind?: "error" } {
 }
 
 export default function TerminalPage() {
-  const [lines, setLines] = useState<Line[]>([
-    { id: 1, kind: "output", text: "OKK TERMINAL / SAFE PREVIEW" },
-    { id: 2, kind: "output", text: "Browser-side command sandbox. Type 'help' to begin." },
-    { id: 3, kind: "output", text: "This preview does not run arbitrary shell commands or modify GitHub repositories." }
+  const [entries, setEntries] = useState<Entry[]>([
+    { id: 1, type: "output", value: "OKK / DEVELOPER TERMINAL" },
+    { id: 2, type: "output", value: "Restricted browser simulator · type help to begin." }
   ]);
-  const [value, setValue] = useState("");
+  const [command, setCommand] = useState("");
   const [history, setHistory] = useState<string[]>([]);
   const [historyIndex, setHistoryIndex] = useState(-1);
-  const [nextId, setNextId] = useState(4);
-  const inputRef = useRef<HTMLInputElement>(null);
-  const bottomRef = useRef<HTMLDivElement>(null);
+  const [counter, setCounter] = useState(3);
+  const input = useRef<HTMLInputElement>(null);
+  const suggestions = useMemo(() => ["help", "ls", "pwd", "npm run", "git status"], []);
 
-  useEffect(() => { bottomRef.current?.scrollIntoView({ block: "end" }); }, [lines]);
-
-  function submit(event: FormEvent) {
+  function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const command = value;
-    if (command.trim() === "clear") {
-      setLines([]);
-      setValue("");
-      setHistory((items) => [...items, command]);
-      return;
+    const raw = command;
+    const result = execute(raw);
+    const next: Entry[] = [{ id: counter, type: "command", value: raw }];
+    if (raw.trim() === "clear") {
+      setEntries([]);
+    } else {
+      if (result.value) next.push({ id: counter + 1, type: result.type ?? "output", value: result.value });
+      setEntries((current) => [...current, ...next]);
     }
-    const result = runCommand(command);
-    const additions: Line[] = [{ id: nextId, kind: "input", text: command }];
-    if (result.output) additions.push({ id: nextId + 1, kind: result.kind ?? "output", text: result.output });
-    setLines((items) => [...items, ...additions]);
-    setNextId((id) => id + additions.length);
-    if (command.trim()) setHistory((items) => [...items, command]);
+    if (raw.trim()) setHistory((current) => [...current, raw]);
+    setCounter((current) => current + next.length);
     setHistoryIndex(-1);
-    setValue("");
+    setCommand("");
   }
 
-  function onKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
+  function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (event.key === "ArrowUp" && history.length) {
       event.preventDefault();
       const index = historyIndex < 0 ? history.length - 1 : Math.max(0, historyIndex - 1);
       setHistoryIndex(index);
-      setValue(history[index] ?? "");
-    } else if (event.key === "ArrowDown") {
+      setCommand(history[index] ?? "");
+    }
+    if (event.key === "ArrowDown") {
       event.preventDefault();
       const index = Math.min(history.length, historyIndex + 1);
       setHistoryIndex(index);
-      setValue(history[index] ?? "");
+      setCommand(history[index] ?? "");
     }
   }
 

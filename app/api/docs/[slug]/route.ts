@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { db } from "@/lib/db";
+import { getDb } from "@/lib/db";
 import { apiError, audit, getSession, sameOrigin } from "@/lib/security";
 
 const schema = z.object({
@@ -13,7 +13,7 @@ const schema = z.object({
 
 export async function GET(_: Request, context: { params: Promise<{ slug: string }> }) {
   const { slug } = await context.params;
-  const doc = await db.docPage.findFirst({ where: { slug, status: "PUBLISHED" }, select: { title: true, slug: true, summary: true, content: true, version: true, publishedAt: true, category: { select: { name: true, slug: true } } } });
+  const doc = await getDb().docPage.findFirst({ where: { slug, status: "PUBLISHED" }, select: { title: true, slug: true, summary: true, content: true, version: true, publishedAt: true, category: { select: { name: true, slug: true } } } });
   if (!doc) return apiError("Documentation page not found", 404);
   return NextResponse.json({ doc });
 }
@@ -25,10 +25,10 @@ export async function PATCH(request: Request, context: { params: Promise<{ slug:
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success || Object.keys(parsed.data ?? {}).length === 0) return apiError("Invalid documentation update", 400);
   const { slug } = await context.params;
-  const existing = await db.docPage.findUnique({ where: { slug } });
+  const existing = await getDb().docPage.findUnique({ where: { slug } });
   if (!existing) return apiError("Documentation page not found", 404);
   const status = parsed.data.status;
-  const doc = await db.docPage.update({
+  const doc = await getDb().docPage.update({
     where: { slug },
     data: { ...parsed.data, publishedAt: status === "PUBLISHED" ? (existing.publishedAt ?? new Date()) : status ? null : undefined }
   });
@@ -41,9 +41,9 @@ export async function DELETE(request: Request, context: { params: Promise<{ slug
   const session = await getSession();
   if (!session || session.role !== "ADMIN") return apiError("Administrator access required", 403);
   const { slug } = await context.params;
-  const doc = await db.docPage.findUnique({ where: { slug }, select: { id: true } });
+  const doc = await getDb().docPage.findUnique({ where: { slug }, select: { id: true } });
   if (!doc) return apiError("Documentation page not found", 404);
-  await db.docPage.update({ where: { slug }, data: { status: "ARCHIVED", publishedAt: null } });
+  await getDb().docPage.update({ where: { slug }, data: { status: "ARCHIVED", publishedAt: null } });
   await audit(session.id, "doc.archived", "doc_page", doc.id, { slug });
   return NextResponse.json({ ok: true });
 }

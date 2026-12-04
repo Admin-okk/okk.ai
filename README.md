@@ -1,295 +1,174 @@
 # OKK — API Documentation & Developer Platform
 
-> Open-source developer portal: versioned API documentation, developer accounts, API key lifecycle, usage metering, a protected documentation editor, and an authenticated sandbox API.
+Open-source developer portal with versioned API documentation, developer accounts, API key lifecycle, usage metering, a protected documentation editor, and an authenticated sandbox API.
 
-[![CI](https://github.com/zskbot/okk/actions/workflows/ci.yml/badge.svg)](https://github.com/zskbot/okk/actions/workflows/ci.yml)
-[![License: CC0-1.0](https://img.shields.io/badge/License-CC0--1.0-lightgrey.svg)](LICENSE)
+- Repository: https://github.com/zskbot/okk
+- Static review: root `index.html` (GitHub Pages)
+- Full application: Next.js 15 App Router on Cloudflare Workers via OpenNext
+- Database: dedicated Cloudflare D1 database for Preview
+- API contract: [OpenAPI 3.1](openapi/okk.v1.yaml)
+- License: CC0-1.0
 
-- **Repository:** https://github.com/zskbot/okk
-- **Static review:** `index.html` (GitHub Pages)
-- **Application:** Next.js App Router (requires Node.js runtime)
-- **API contract:** [OpenAPI 3.1](openapi/okk.v1.yaml)
-- **Status:** Foundation implementation — configure infrastructure and complete staging verification before production use.
-
-## 1. Product scope
-
-OKK separates public documentation from authenticated developer operations.
-
-| Module | Implemented in this foundation | Notes |
-|---|---|---|
-| Public docs catalogue | Yes | Published pages read from PostgreSQL |
-| Documentation detail | Yes | Markdown rendered without raw HTML execution |
-| Admin content API/editor | Yes | Admin-only create, update, publish and archive |
-| Developer accounts | Yes | Email/password, bcrypt hash, signed HTTP-only session |
-| API key manager | Yes | Generate, list, revoke; raw key shown once |
-| API gateway example | Yes | Authenticated `POST /api/v1/echo` |
-| Rate limiting | Yes | Database-backed per-minute buckets |
-| Usage metrics | Yes | Request count, success rate and average latency |
-| Audit trail | Yes | Account, API key and documentation changes |
-| Health endpoint | Yes | Database and required secret configuration checks |
-| OpenAPI contract | Initial | One sandbox endpoint; extend as routes are added |
-| GitHub / Google OAuth | Not yet | Environment placeholders only; provider flow not enabled |
-| Billing / subscriptions | Not yet | No payment processing or paid plans implemented |
-| Email verification / recovery | Not yet | Required before broad public launch |
-| Full API gateway proxy | Not yet | Echo is a controlled vertical-slice endpoint, not a generic proxy |
-
-The static GitHub Pages entry is only a documentation/review surface. **GitHub Pages cannot run Next.js server routes, Prisma, authentication, database queries or webhooks.** Host the application on a Node.js-compatible platform and point it at PostgreSQL.
-
-## 2. Architecture
+## Platform architecture
 
 ```mermaid
 flowchart TB
-  VISITOR[Public visitor] --> DOCS[OKK Docs UI]
-  DEV[Developer] --> DASH[Developer Dashboard]
-  ADMIN[Administrator] --> CMS[Admin Portal]
-  DOCS --> DOCAPI[Documentation API]
-  DASH --> AUTH[Session / Identity]
-  DASH --> KEYAPI[API Key Management]
-  CMS --> ADMINAPI[Admin Documentation API]
-  KEYAPI --> DB[(PostgreSQL)]
-  AUTH --> DB
-  DOCAPI --> DB
-  ADMINAPI --> DB
-  CLIENT[API Client] --> GW[API Route / Gateway]
-  GW --> KEYVERIFY[HMAC API Key Verification]
-  KEYVERIFY --> LIMIT[Atomic per-minute bucket]
-  LIMIT --> ECHO[Sandbox Echo Service]
-  ECHO --> USAGE[Usage Events]
-  USAGE --> DB
-  AUTH --> AUDIT[Audit Events]
-  ADMINAPI --> AUDIT
+  V[Visitor] --> UI[Next.js Developer Portal]
+  D[Developer] --> UI
+  A[Administrator] --> UI
+  UI --> API[Next.js Route Handlers]
+  API --> AUTH[Session / Identity]
+  API --> KEYS[API Key Lifecycle]
+  API --> DOCS[Documentation Engine]
+  API --> METER[Usage + Rate Limits]
+  AUTH --> D1[(Cloudflare D1)]
+  KEYS --> D1
+  DOCS --> D1
+  METER --> D1
+  API --> ECHO[Authenticated Echo API]
+  UI --> TERM[Safe Browser Terminal]
 ```
 
-### Runtime stack
+### Implemented modules
 
-- Next.js 15 App Router + React 19 + TypeScript.
-- PostgreSQL with Prisma ORM and checked-in SQL migration.
-- Zod request validation.
-- bcryptjs password hashing.
-- jose HS256 signed sessions in HTTP-only, SameSite=Lax cookies.
-- HMAC-SHA256 API key fingerprints using a separate pepper.
-- Database-backed rate-limit counters and audit/usage records.
-- OpenAPI 3.1 YAML contract.
-- GitHub Actions validation workflow.
-- Static root `index.html` remains independent from the application runtime.
+| Module | Status |
+|---|---|
+| Public docs catalogue and Markdown detail | Implemented |
+| Developer registration and login | Implemented |
+| HTTP-only signed sessions | Implemented |
+| API key create/list/revoke, raw key shown once | Implemented |
+| HMAC-SHA256 API key fingerprints | Implemented |
+| Scope-protected `POST /api/v1/echo` | Implemented |
+| Per-minute rate limiting | Implemented |
+| Usage metrics and audit events | Implemented |
+| Admin-only docs/category APIs and editor | Implemented |
+| Health endpoint | Implemented |
+| Interactive Terminal | Browser-only simulator; no server shell |
+| OAuth/OIDC, email verification and password recovery | Not yet implemented |
+| Billing, webhooks and generic reverse-proxy gateway | Not yet implemented |
 
-## 3. Repository structure
+## Cloudflare runtime
 
-```text
-okk/
-├── app/
-│   ├── admin/                 # Protected documentation editor UI
-│   ├── dashboard/             # Developer account and API key UI
-│   ├── docs/                  # Published docs catalogue and detail
-│   ├── playground/            # Same-origin sandbox client
-│   └── api/
-│       ├── auth/               # Register, login, logout, current user
-│       ├── admin/categories/   # Admin-only category management
-│       ├── docs/               # Public read / admin write
-│       ├── health/             # Runtime readiness checks
-│       ├── keys/               # API key create/list/revoke
-│       ├── usage/              # Developer usage metrics
-│       └── v1/echo/             # Authenticated sample endpoint
-├── lib/
-│   ├── db.ts                   # Prisma singleton
-│   └── security.ts             # Sessions, key hashing, origin, rate limits
-├── prisma/
-│   ├── migrations/             # PostgreSQL migration history
-│   ├── schema.prisma
-│   └── seed.ts
-├── openapi/okk.v1.yaml
-├── public/openapi.yaml
-├── tests/security.test.ts
-├── .github/workflows/ci.yml
-├── index.html                  # GitHub Pages static preview
-└── README.md
-```
+The full app runs on Cloudflare Workers using the OpenNext adapter. GitHub Pages remains a static review surface only; it cannot execute Next.js server routes, authentication or database queries.
 
-## 4. Run locally
+- Worker name: `okk-preview-preview`
+- D1 binding: `DB`
+- D1 database: `okk-preview`
+- D1 region: APAC
+- No custom domain, DNS route or Production deployment is configured.
+- Wrangler's `preview` environment is the only deployment target in the provided scripts.
 
-### Requirements
+The D1 database adapter uses Prisma ORM 6.19.0. Prisma's D1 adapter is currently Preview, and D1 does not provide the same transaction guarantees as PostgreSQL. The application avoids Prisma interactive transactions; critical write flows must be re-evaluated before production use.
 
-- Node.js 20.9 or newer.
-- npm.
-- PostgreSQL 14+ (local Docker or managed PostgreSQL).
-- A terminal capable of setting environment variables.
+## Terminal security model
 
-### Install
+The `/terminal` page is a browser-side educational simulator. It accepts a small allowlist of sample commands and never forwards command text to a server. It does not spawn processes, run npm scripts, access device files, read repository contents, or modify GitHub.
+
+A real terminal is a separate security-sensitive feature. It must use an authenticated isolated container service with per-session authorization, CPU/memory/disk/time quotas, outbound network policy, secret isolation and audit logging. It is not enabled by this Preview change.
+
+## Local development
+
+Requirements: Node.js 22.12+, npm.
 
 ```bash
-git clone https://github.com/zskbot/okk.git
-cd okk
 npm install
 cp .env.example .env
-```
-
-Generate two independent secrets. Do not reuse the same value:
-
-```bash
-openssl rand -base64 48
-openssl rand -base64 48
-```
-
-Set the first output as `AUTH_SECRET`, the second as `API_KEY_PEPPER`, and set `DATABASE_URL` to your PostgreSQL connection string in `.env`.
-
-### Database and application
-
-```bash
 npm run db:validate
-npm run db:migrate
-npm run db:seed
 npm run dev
 ```
 
-Open `http://localhost:3000`.
-
-### Bootstrap an administrator
-
-Set both variables before running the seed command:
-
-- `ADMIN_EMAIL`: the account email to promote.
-- `ADMIN_INITIAL_PASSWORD`: a unique password of at least 16 characters, used only if the account does not exist yet.
-
-Then run:
+The Next.js development server is initialized with the OpenNext Cloudflare dev context. For a closer Workers-runtime check:
 
 ```bash
-npm run db:seed
+npm run cf:build
+npm run cf:preview
 ```
 
-Public registration always creates the `DEVELOPER` role. The browser cannot assign itself administrator privileges. The seed operation is the explicit administrator bootstrap path.
+## D1 migrations
 
-### Verify
+The schema is represented by the Prisma model and the Wrangler migration at `migrations/0001_initial.sql`.
+
+Apply only to the dedicated Preview database:
 
 ```bash
-npm run db:validate
-npm run typecheck
-npm run lint
-npm run test
-npm run build
+npm run db:migrate:preview
 ```
 
-The CI workflow runs the same validation sequence. CI uses a placeholder database URL for schema validation/build; it does not connect to a real database or perform a production migration.
+Never use `prisma migrate deploy` or a PostgreSQL migration against D1. D1 schema changes are versioned through Wrangler migrations.
 
-## 5. API reference
-
-The machine-readable contract is [openapi/okk.v1.yaml](openapi/okk.v1.yaml) and is also copied to [public/openapi.yaml](public/openapi.yaml).
-
-| Method | Path | Access | Purpose |
-|---|---|---|---|
-| GET | `/api/health` | Public | Runtime/database readiness |
-| POST | `/api/auth/register` | Public, rate limited | Create developer account |
-| POST | `/api/auth/login` | Public, rate limited | Start session |
-| POST | `/api/auth/logout` | Same-origin | Clear session cookie |
-| GET | `/api/auth/me` | Session | Current account |
-| GET / POST | `/api/keys` | Session | List/create API keys |
-| DELETE | `/api/keys/:id` | Owner session | Revoke own key |
-| GET | `/api/usage` | Session | Usage metrics |
-| GET | `/api/docs` | Public | Published docs catalogue |
-| POST | `/api/docs` | Admin session | Create/publish docs page |
-| GET | `/api/docs/:slug` | Public | Read published docs page |
-| PATCH / DELETE | `/api/docs/:slug` | Admin session | Update or archive docs page |
-| GET / POST | `/api/admin/categories` | Admin session | List/create categories |
-| POST | `/api/v1/echo` | API key | Authenticated sandbox example |
-
-### Example API call
-
-Create an API key in `/dashboard`. The full key is shown once and cannot be retrieved later.
+## Preview deployment
 
 ```bash
-curl -X POST http://localhost:3000/api/v1/echo \
-  -H "Authorization: Bearer YOUR_OKK_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{"message":"Hello from OKK"}'
+npm run cf:deploy:preview
 ```
 
-Successful response:
+This deploy script explicitly targets Wrangler's `preview` environment. It does not configure a custom domain or production route. Cloudflare authentication must be provided by the deployment runner; do not commit API tokens or local `.dev.vars`.
 
-```json
-{
-  "data": {
-    "echo": "Hello from OKK",
-    "receivedAt": "2026-11-28T00:00:00.000Z"
-  },
-  "meta": {
-    "requestId": "req_generated_id",
-    "rateLimit": {
-      "limit": 60,
-      "remaining": 59,
-      "resetAt": "2026-11-28T00:01:00.000Z"
-    }
-  }
-}
-```
+Required Worker secrets:
 
-The timestamp and request ID above are illustrative; real responses are generated at request time.
+- `AUTH_SECRET`: independent random value, at least 32 bytes.
+- `API_KEY_PEPPER`: a different random value, at least 32 bytes.
+- `APP_ORIGIN`: the verified Preview origin.
 
-## 6. Security model and current boundaries
+Do not put secrets in Git, source code, build artifacts or chat messages. Add them through Cloudflare's encrypted Worker secret interface.
 
-- Passwords are stored as bcrypt hashes; plaintext passwords are never persisted.
-- Session cookies are HTTP-only, SameSite=Lax and Secure in production.
-- Session role is reloaded from PostgreSQL for authorization decisions; role claims from an old token are not trusted.
-- API keys use 256-bit random material and HMAC-SHA256 fingerprints with a separate server-side pepper. Raw keys are returned only at creation.
-- Key revocation and expiry are checked on each authenticated API call.
-- The example route enforces the `echo:write` scope and uses database-backed per-minute counters.
-- Login and registration attempts are rate limited using a keyed IP fingerprint; raw IP values are not stored in the rate-limit bucket key.
-- Admin writes verify the current database role and record audit events.
-- Same-origin checks protect browser mutation endpoints.
+## API routes
+
+| Method | Path | Access |
+|---|---|---|
+| GET | `/api/health` | Public |
+| POST | `/api/auth/register` | Public, rate limited |
+| POST | `/api/auth/login` | Public, rate limited |
+| POST | `/api/auth/logout` | Same-origin |
+| GET | `/api/auth/me` | Session |
+| GET / POST | `/api/keys` | Session |
+| DELETE | `/api/keys/:id` | Owner session |
+| GET | `/api/usage` | Session |
+| GET | `/api/docs` | Public |
+| POST | `/api/docs` | Admin session |
+| GET | `/api/docs/:slug` | Public |
+| PATCH / DELETE | `/api/docs/:slug` | Admin session |
+| GET / POST | `/api/admin/categories` | Admin session |
+| POST | `/api/v1/echo` | API key with `echo:write` scope |
+
+## Security and launch boundaries
+
+- Passwords are bcrypt hashes; raw passwords are never persisted.
+- Sessions use signed HTTP-only, SameSite=Lax cookies.
+- Authorization role is reloaded from the database.
+- API key material is random and only shown once; stored fingerprints use HMAC-SHA256 and a separate pepper.
+- Revocation and expiry are checked on each API call.
+- Mutating browser endpoints validate same-origin requests.
+- Admin operations emit audit events.
 - Security headers disable framing and MIME sniffing.
 
-### Before a public production launch
+Before Production: add email verification/recovery, MFA or OIDC for administrators, stronger abuse controls, integration tests in workerd, backup/restore procedures, observability alerts and an independent security review.
 
-1. Add email verification, password reset and account/session revocation.
-2. Add MFA or an external OIDC provider for administrator accounts.
-3. Add stronger bot protection and distributed abuse controls at the edge.
-4. Define API key scopes per service and enforce every scope at each route.
-5. Add request/response redaction, retention policies and privacy disclosures.
-6. Add automated integration tests against an ephemeral PostgreSQL instance.
-7. Review migration rollback, backups, restore drills and alerting.
-8. Configure TLS, domain, environment secrets and trusted proxy behavior.
-9. Complete an independent security review and penetration test.
-10. Implement billing only after pricing, provider webhooks, idempotency and reconciliation are designed.
+## Repository layout
 
-This repository is an implementation foundation, not a claim of security certification or production readiness.
+```text
+app/                  Next.js App Router, pages and route handlers
+app/terminal/         Safe browser-side terminal simulator
+lib/db.ts             Cloudflare D1 + Prisma adapter
+lib/security.ts       Sessions, API keys, rate limits and audit
+prisma/schema.prisma  SQLite-compatible Prisma data model
+migrations/           Wrangler D1 SQL migrations
+openapi/              OpenAPI 3.1 contract
+public/               Static API contract
+tests/                Security utility tests
+wrangler.jsonc        Preview-only Worker and D1 binding
+index.html            Static GitHub Pages review surface
+```
 
-## 7. Deployment topology
+## Platform workstreams and 21st Labs
 
-### Static documentation review — GitHub Pages
+- Six-workstream delivery tracker: `/platform` and `docs/implementation-roadmap-1-6.md`.
+- 21st Labs integration directory: `/integrations/21st-labs` and `docs/21st-labs-integration.md`.
+- The integration directory covers 1Code, 21st.dev, 21st MCP (formerly Magic MCP), the 21st Agent SDK and Agent Elements.
+- These are integration references and safety contracts, not claims that external credentials or hosted runtimes are connected.
+- 1Code's GitHub repository is archived; 21st MCP requires a fresh user-owned API key; Agent Elements requires a Tailwind v4 compatibility review before installation.
 
-- Publish the root `index.html` from the repository root.
-- GitHub Pages serves static HTML/CSS/JS only.
-- The static preview must not contain credentials or call private database services.
 
-Expected project URL (only after the Pages deployment completes):
+## Release policy
 
-`https://zskbot.github.io/okk/`
-
-### Full application — Node.js hosting
-
-Deploy the Next.js app to a Node.js-compatible host such as Vercel or another managed runtime. Configure:
-
-- `DATABASE_URL`
-- `AUTH_SECRET`
-- `API_KEY_PEPPER`
-- `APP_ORIGIN`
-- Optional `ADMIN_EMAIL` and `ADMIN_INITIAL_PASSWORD` for a controlled bootstrap
-
-Run `npm run db:migrate` as a reviewed release step, then `npm run db:seed` only when intentionally bootstrapping the initial category/admin. Do not run destructive schema reset commands against production.
-
-The GitHub Pages static site and the Next.js application are separate deployment targets. No production domain, DNS, billing or paid service is configured by this repository change.
-
-## 8. Development workflow
-
-1. Work on a feature branch.
-2. Keep API contract, implementation and tests in the same change.
-3. Run typecheck, lint, tests and build.
-4. Review the Preview deployment and database migration plan.
-5. Merge only after review and successful CI.
-6. Deploy production only through an explicit release decision.
-
-## 9. License
-
-The repository currently uses [CC0-1.0](LICENSE). Check third-party dependency and content licenses separately before redistribution.
-
----
-
-**Next milestones:** OAuth/OIDC, email verification and recovery, API request analytics, OpenAPI-driven reference UI, webhook delivery, service health history, and full staging deployment.
+All changes remain on the feature branch and the pull request remains Draft until CI, Workers-runtime preview, D1 migrations, health, registration/login, API key lifecycle and the sample API have been verified. Production, DNS and PR merge are separate explicit release decisions.

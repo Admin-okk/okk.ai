@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { db } from "@/lib/db";
+import { getDb } from "@/lib/db";
 import { apiError, audit, getSession, sameOrigin } from "@/lib/security";
 
 export const runtime = "nodejs";
@@ -15,7 +15,7 @@ const schema = z.object({
 });
 
 export async function GET() {
-  const docs = await db.docPage.findMany({
+  const docs = await getDb().docPage.findMany({
     where: { status: "PUBLISHED" },
     select: { id: true, title: true, slug: true, summary: true, version: true, publishedAt: true, category: { select: { name: true, slug: true } } },
     orderBy: [{ category: { sortOrder: "asc" } }, { title: "asc" }]
@@ -29,9 +29,9 @@ export async function POST(request: Request) {
   if (!session || session.role !== "ADMIN") return apiError("Administrator access required", 403);
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return apiError("Invalid documentation payload", 400);
-  const category = await db.docCategory.findUnique({ where: { slug: parsed.data.categorySlug } });
+  const category = await getDb().docCategory.findUnique({ where: { slug: parsed.data.categorySlug } });
   if (!category) return apiError("Documentation category not found", 404);
-  const doc = await db.docPage.create({
+  const doc = await getDb().docPage.create({
     data: {
       title: parsed.data.title, slug: parsed.data.slug, summary: parsed.data.summary,
       content: parsed.data.content, version: parsed.data.version, status: parsed.data.status,
