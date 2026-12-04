@@ -37,3 +37,4 @@ if (!html.includes('async function copyCode(button)')) {
   throw new Error("Missing delegated code-copy handler");
 }
 console.log("Docs JavaScript, navigation, redirect scan and code-copy controls: PASS");
+console.log("Docs JavaScript syntax, navigation and redirect scan: PASS");

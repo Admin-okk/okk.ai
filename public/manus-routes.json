@@ -1,0 +1,18 @@
+{
+  "routes": [
+    { "path": "/", "title": "OPECLAX.AI — Open Developer Infrastructure" },
+    { "path": "/brand", "title": "OPECLAX.AI — Brand guidelines" },
+    { "path": "/docs", "title": "OPECLAX.AI — Documentation" },
+    { "path": "/docs/:slug", "title": "OPECLAX.AI — Documentation detail" },
+    { "path": "/dashboard", "title": "OPECLAX.AI — Developer dashboard" },
+    { "path": "/playground", "title": "OPECLAX.AI — API playground" },
+    { "path": "/platform", "title": "OPECLAX.AI — Platform" },
+    { "path": "/support", "title": "OPECLAX.AI — Support center" },
+    { "path": "/terminal", "title": "OPECLAX.AI — Terminal simulator" },
+    { "path": "/community", "title": "OPECLAX.AI — Community" },
+    { "path": "/tools", "title": "OPECLAX.AI — Developer tools" },
+    { "path": "/admin", "title": "OPECLAX.AI — Admin" },
+    { "path": "/integrations/21st-labs", "title": "OPECLAX.AI — 21st Labs integrations" },
+    { "path": "/integrations/replitlm", "title": "OPECLAX.AI — ReplitLM experiment" }
+  ]
+}

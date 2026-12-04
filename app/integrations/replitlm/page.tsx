@@ -19,11 +19,11 @@ const steps = [
 ];
 
 function FlowArt() {
-  return <div className="rlm-flow-art" role="img" aria-label="Animated architecture diagram: developer prompt flows through OKK gateway to the ReplitLM model and returns generated code">
+  return <div className="rlm-flow-art" role="img" aria-label="Animated architecture diagram: developer prompt flows through OPECLAX.AI gateway to the ReplitLM model and returns generated code">
     <div className="rlm-flow-grid" />
     <div className="rlm-flow-node rlm-flow-client"><span className="rlm-node-icon">⌘</span><small>01 / INPUT</small><strong>Developer</strong><code>prompt.py</code></div>
     <div className="rlm-flow-line"><i /></div>
-    <div className="rlm-flow-node rlm-flow-gateway"><span className="rlm-node-icon">⇄</span><small>02 / SECURE API</small><strong>OKK Gateway</strong><code>auth · limits · audit</code></div>
+    <div className="rlm-flow-node rlm-flow-gateway"><span className="rlm-node-icon">⇄</span><small>02 / SECURE API</small><strong>OPECLAX.AI Gateway</strong><code>auth · limits · audit</code></div>
     <div className="rlm-flow-line"><i /></div>
     <div className="rlm-flow-node rlm-flow-model"><span className="rlm-node-icon">✳</span><small>03 / INFERENCE</small><strong>ReplitLM 3B</strong><code>GPU runtime</code></div>
     <div className="rlm-flow-return"><i /></div>
@@ -34,7 +34,7 @@ function FlowArt() {
 function CodeArt() {
   return <div className="rlm-code-art" aria-label="Animated code completion illustration">
     <div className="rlm-code-top"><span>● ● ●</span><span>completion.py</span><span>PY</span></div>
-    <pre><span className="rlm-code-muted">01</span> <b>def</b> <em>build_response</em>(data):{"\n"}<span className="rlm-code-muted">02</span>   response = {"{"}{"\n"}<span className="rlm-code-muted">03</span>      <i>"status"</i>: <u>"ok"</u>,{"\n"}<span className="rlm-code-muted">04</span>      <i>"items"</i>: data,{"\n"}<span className="rlm-code-muted">05</span>   {"}"}{"\n"}<span className="rlm-code-muted">06</span>   <b>return</b> response<span className="rlm-caret">▍</span></pre>
+    <pre><span className="rlm-code-muted">01</span> <b>def</b> <em>build_response</em>(data):{"\n"}<span className="rlm-code-muted">02</span>   response = {"{"}{"\n"}<span className="rlm-code-muted">03</span>      <i>&quot;status&quot;</i>: <u>&quot;ok&quot;</u>,{"\n"}<span className="rlm-code-muted">04</span>      <i>&quot;items&quot;</i>: data,{"\n"}<span className="rlm-code-muted">05</span>   {"}"}{"\n"}<span className="rlm-code-muted">06</span>   <b>return</b> response<span className="rlm-caret">▍</span></pre>
     <div className="rlm-code-complete"><span>✦ MODEL COMPLETION</span><strong>+ validation + typed response</strong><small>illustrative code · not model output</small></div>
   </div>;
 }
@@ -67,16 +67,15 @@ export default function ReplitLMPage() {
   }
 
   return <main className="shell rlm-page">
-    <header className="topbar"><Link className="wordmark" href="/">OKK<span> / AI LAB / REPLITLM</span></Link><nav><Link href="/docs">Docs</Link><Link href="/integrations/21st-labs">21st Labs</Link><Link href="/community">Community</Link><Link href="/">Home</Link></nav></header>
 
     <section className="rlm-hero">
       <div className="rlm-hero-copy">
-        <div className="eyebrow"><span className="rlm-pulse" /> OKK AI LAB <span className="rlm-slash">/</span> CODE COMPLETION ENGINE</div>
+        <div className="eyebrow"><span className="rlm-pulse" /> OPECLAX.AI AI LAB <span className="rlm-slash">/</span> CODE COMPLETION ENGINE</div>
         <div className="rlm-badge-row"><span className="rlm-badge rlm-badge-green">OPEN MODEL</span><span className="rlm-badge">2.7B PARAMETERS</span><span className="rlm-badge">20 LANGUAGES</span><span className="rlm-badge">PYTORCH</span></div>
         <h1>Ideas in.<br/><em>Code out.</em></h1>
-        <p className="rlm-lead">Bring unfinished code to life with Replit's code-v1-3b. A 2.7B-parameter causal language model focused on code completion, connected to the OKK developer workspace.</p>
+        <p className="rlm-lead">Bring unfinished code to life with Replit&apos;s code-v1-3b. A 2.7B-parameter causal language model focused on code completion, connected to the OPECLAX.AI developer workspace.</p>
         <div className="actions rlm-hero-actions"><a className="button primary" href="#playground">Open playground <span>↘</span></a><a className="button" href="https://huggingface.co/spaces/replit/replit-code-v1-3b-demo" target="_blank" rel="noreferrer">Try upstream demo ↗</a></div>
-        <div className="rlm-hero-meta"><span><i className="rlm-dot rlm-dot-green"/> MODEL CARD VERIFIED</span><span>REPLIT / 2023 RELEASE</span><span>OKK CONNECTOR</span></div>
+        <div className="rlm-hero-meta"><span><i className="rlm-dot rlm-dot-green"/> MODEL CARD VERIFIED</span><span>REPLIT / 2023 RELEASE</span><span>OPECLAX.AI CONNECTOR</span></div>
       </div>
       <div className="rlm-hero-visual"><CodeArt/><div className="rlm-visual-foot"><span>CODE CONTINUATION</span><span className="rlm-live-tag">● MODEL FAMILY / 3B</span></div></div>
     </section>
@@ -96,9 +95,9 @@ export default function ReplitLMPage() {
     </section>
 
     <section className="rlm-section rlm-architecture">
-      <div className="rlm-section-head"><div><div className="eyebrow">02 / SYSTEM ARCHITECTURE</div><h2>One gateway.<br/>A dedicated model runtime.</h2></div><p>The Next.js application does not load model weights. Authenticated requests cross the OKK gateway and reach a separately deployed inference container.</p></div>
+      <div className="rlm-section-head"><div><div className="eyebrow">02 / SYSTEM ARCHITECTURE</div><h2>One gateway.<br/>A dedicated model runtime.</h2></div><p>The Next.js application does not load model weights. Authenticated requests cross the OPECLAX.AI gateway and reach a separately deployed inference container.</p></div>
       <FlowArt/>
-      <div className="rlm-architecture-notes"><article><span className="rlm-number">A</span><div><strong>Browser workspace</strong><p>Prompt editor, generation settings and output review.</p></div><span className="rlm-badge">CLIENT</span></article><article><span className="rlm-number">B</span><div><strong>OKK API gateway</strong><p>Session/API-key auth, origin checks, rate limiting and audit metadata.</p></div><span className="rlm-badge rlm-badge-green">SERVER</span></article><article><span className="rlm-number">C</span><div><strong>GPU inference container</strong><p>Python + PyTorch + Transformers load the model and perform completion.</p></div><span className="rlm-badge rlm-badge-amber">SEPARATE HOST</span></article></div>
+      <div className="rlm-architecture-notes"><article><span className="rlm-number">A</span><div><strong>Browser workspace</strong><p>Prompt editor, generation settings and output review.</p></div><span className="rlm-badge">CLIENT</span></article><article><span className="rlm-number">B</span><div><strong>OPECLAX.AI API gateway</strong><p>Session/API-key auth, origin checks, rate limiting and audit metadata.</p></div><span className="rlm-badge rlm-badge-green">SERVER</span></article><article><span className="rlm-number">C</span><div><strong>GPU inference container</strong><p>Python + PyTorch + Transformers load the model and perform completion.</p></div><span className="rlm-badge rlm-badge-amber">SEPARATE HOST</span></article></div>
     </section>
 
     <section className="rlm-section rlm-languages">
@@ -132,8 +131,8 @@ export default function ReplitLMPage() {
     </section>
 
     <section className="rlm-section rlm-runtime">
-      <div className="rlm-section-head"><div><div className="eyebrow">06 / DEPLOYMENT & RUNTIME</div><h2>What is ready.<br/>What needs a host.</h2></div><p>The OKK integration code is in the repository. A live model requires a separately provisioned GPU host and private server-side credentials.</p></div>
-      <div className="rlm-status-table"><div className="rlm-status-row rlm-status-header"><span>COMPONENT</span><span>STATE</span><span>DETAIL</span></div><div className="rlm-status-row"><strong>OKK Playground UI</strong><span className="rlm-state rlm-state-green">● IN REPOSITORY</span><p>Prompt editor and generation controls.</p></div><div className="rlm-status-row"><strong>Authenticated API gateway</strong><span className="rlm-state rlm-state-green">● IN REPOSITORY</span><p>Auth, limits, timeout and audit metadata.</p></div><div className="rlm-status-row"><strong>Python inference container</strong><span className="rlm-state rlm-state-amber">● DEPLOYMENT PENDING</span><p>Docker service source is included; no GPU host provisioned.</p></div><div className="rlm-status-row"><strong>Private endpoint secrets</strong><span className="rlm-state rlm-state-amber">● NOT CONFIGURED</span><p>REPLITLM_INFERENCE_URL and REPLITLM_INFERENCE_TOKEN.</p></div><div className="rlm-status-row"><strong>Live generation test</strong><span className="rlm-state rlm-state-amber">● NOT VERIFIED</span><p>Requires a reachable inference endpoint.</p></div></div>
+      <div className="rlm-section-head"><div><div className="eyebrow">06 / DEPLOYMENT & RUNTIME</div><h2>What is ready.<br/>What needs a host.</h2></div><p>The OPECLAX.AI integration code is in the repository. A live model requires a separately provisioned GPU host and private server-side credentials.</p></div>
+      <div className="rlm-status-table"><div className="rlm-status-row rlm-status-header"><span>COMPONENT</span><span>STATE</span><span>DETAIL</span></div><div className="rlm-status-row"><strong>OPECLAX.AI Playground UI</strong><span className="rlm-state rlm-state-green">● IN REPOSITORY</span><p>Prompt editor and generation controls.</p></div><div className="rlm-status-row"><strong>Authenticated API gateway</strong><span className="rlm-state rlm-state-green">● IN REPOSITORY</span><p>Auth, limits, timeout and audit metadata.</p></div><div className="rlm-status-row"><strong>Python inference container</strong><span className="rlm-state rlm-state-amber">● DEPLOYMENT PENDING</span><p>Docker service source is included; no GPU host provisioned.</p></div><div className="rlm-status-row"><strong>Private endpoint secrets</strong><span className="rlm-state rlm-state-amber">● NOT CONFIGURED</span><p>REPLITLM_INFERENCE_URL and REPLITLM_INFERENCE_TOKEN.</p></div><div className="rlm-status-row"><strong>Live generation test</strong><span className="rlm-state rlm-state-amber">● NOT VERIFIED</span><p>Requires a reachable inference endpoint.</p></div></div>
       <div className="rlm-host-callout"><div><span className="rlm-badge rlm-badge-amber">GPU HOST REQUIRED</span><h3>Run the weights where the compute belongs.</h3><p>The checkpoint is about 10.4 GB. A GPU-backed host is recommended; a free CPU web service is not a reliable production inference target.</p></div><a href="https://huggingface.co/spaces/replit/replit-code-v1-3b-demo" target="_blank" rel="noreferrer" className="button">Open hosted demo ↗</a></div>
     </section>
 
@@ -152,7 +151,7 @@ export default function ReplitLMPage() {
       <div className="rlm-license-grid"><article><span className="rlm-badge rlm-badge-green">MODEL WEIGHTS</span><h3>CC BY-SA 4.0</h3><p>Checkpoint and vocabulary require attribution, a license link and disclosure of modifications. Share-alike conditions may apply to adapted material.</p><a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">Read license ↗</a></article><article><span className="rlm-badge">UPSTREAM PYTHON CODE</span><h3>Apache 2.0</h3><p>Preserve copyright and license notices and review the patent and redistribution terms.</p><a href="https://github.com/zskbot/ReplitLM" target="_blank" rel="noreferrer">Review source ↗</a></article><article><span className="rlm-badge rlm-badge-amber">UPSTREAM STATUS</span><h3>Archived repository</h3><p>The original ReplitLM repository became read-only on February 11, 2025. Pin and review remote model code before deployment.</p><a href="https://github.com/replit/ReplitLM" target="_blank" rel="noreferrer">View archive ↗</a></article></div>
     </section>
 
-    <section className="rlm-final-cta"><div className="eyebrow">10 / KEEP BUILDING</div><h2>Make the next line count.</h2><p>Explore the source, inspect the model card and help improve the OKK integration.</p><div className="actions"><a className="button primary" href="https://github.com/zskbot/ReplitLM" target="_blank" rel="noreferrer">Explore source repository ↗</a><a className="button" href="https://huggingface.co/replit/replit-code-v1-3b" target="_blank" rel="noreferrer">Read model card ↗</a><Link className="button" href="/community">Contribute to OKK ↗</Link></div></section>
-    <footer className="home-footer rlm-footer"><span>OKK AI LAB · REPLITLM CONNECTOR</span><div><Link href="/docs">Docs</Link><Link href="/community">Community</Link><Link href="/">Home</Link></div><span>REPLIT ATTRIBUTION · CC BY-SA 4.0 / APACHE 2.0</span></footer>
+    <section className="rlm-final-cta"><div className="eyebrow">10 / KEEP BUILDING</div><h2>Make the next line count.</h2><p>Explore the source, inspect the model card and help improve the OPECLAX.AI integration.</p><div className="actions"><a className="button primary" href="https://github.com/zskbot/ReplitLM" target="_blank" rel="noreferrer">Explore source repository ↗</a><a className="button" href="https://huggingface.co/replit/replit-code-v1-3b" target="_blank" rel="noreferrer">Read model card ↗</a><Link className="button" href="/community">Contribute to OPECLAX.AI ↗</Link></div></section>
+    <footer className="home-footer rlm-footer"><span>OPECLAX.AI AI LAB · REPLITLM CONNECTOR</span><div><Link href="/docs">Docs</Link><Link href="/community">Community</Link><Link href="/">Home</Link></div><span>REPLIT ATTRIBUTION · CC BY-SA 4.0 / APACHE 2.0</span></footer>
   </main>;
 }

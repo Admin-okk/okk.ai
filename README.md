@@ -1,116 +1,108 @@
-# OKK — API Documentation & Developer Platform
+<p align="center">
+  <img src="assets/opeclax-banner.svg" alt="OPECLAX.AI — Open Developer Infrastructure" width="100%" />
+</p>
 
-Open-source developer portal with versioned API documentation, developer accounts, API key lifecycle, usage metering, a protected documentation editor, and an authenticated sandbox API.
+<p align="center">
+  Open developer infrastructure for API documentation, developer identity, API keys, usage metering and experimental code-completion workflows.
+</p>
 
-- Repository: https://github.com/zskbot/okk
-- Static review: root `index.html` (GitHub Pages)
-- Full application: Next.js 15 App Router on Cloudflare Workers via OpenNext
-- Database: dedicated Cloudflare D1 database for Preview
-- API contract: [OpenAPI 3.1](openapi/okk.v1.yaml)
-- License: CC0-1.0
+<p align="center">
+  <a href="https://github.com/zskbot/OPECLAX.AI">GitHub repository</a> ·
+  <a href="https://zskbot.github.io/OPECLAX.AI/#/start/getting-started">Developer Docs</a> ·
+  <a href="openapi/opeclax.v1.yaml">OpenAPI 3.1</a> ·
+  <a href="wiki/README.md">Project Wiki</a> ·
+  <a href="CONTRIBUTING.md">Contributing</a> ·
+  <a href="SECURITY.md">Security</a>
+</p>
 
-## Platform architecture
+---
+
+## What is OPECLAX.AI?
+
+OPECLAX.AI is the product identity and `https://opeclax.ai` is the selected public domain. DNS records and custom-domain routing are intentionally unchanged by this repository rebrand. Existing Cloudflare Worker names, D1 resource identifiers, API-key prefixes and other `okk`-prefixed runtime identifiers remain compatibility names until a separately reviewed infrastructure migration; no database schema or Production resource is changed here.
+
+OPECLAX.AI is the next brand evolution of the OPECLAX.AI open-source developer portal and API platform. The repository contains a Next.js application, a static GitHub Pages review surface, Cloudflare Workers Preview configuration, API documentation and security-focused developer workflows.
+
+The application code includes:
+
+- A public documentation catalogue with Markdown detail pages.
+- Developer registration and login with signed HTTP-only sessions.
+- API key creation, listing and revocation; raw key material is shown only once.
+- Scope-protected API routes, rate limiting, usage metrics and audit events.
+- An administrator-protected documentation editor and category APIs.
+- A browser-only terminal simulator for safe, predefined examples.
+
+**Current execution map:** the active delivery contract is [the ten-workstream plan](docs/opeclax-10-workstreams.md), with the [Preview verification matrix](docs/preview-verification-matrix.md). The earlier seven-project document is retained as the initial foundation grouping; it does not replace the current ten-workstream scope.\n\n**Important:** feature presence in the repository is not the same as a verified live service. CI and runtime checks must pass before any feature is described as production-ready. The current release policy is Preview-first; no Production deployment, custom domain or DNS route is part of this work.
+
+## Architecture
 
 ```mermaid
 flowchart TB
-  V[Visitor] --> UI[Next.js Developer Portal]
-  D[Developer] --> UI
-  A[Administrator] --> UI
-  UI --> API[Next.js Route Handlers]
-  API --> AUTH[Session / Identity]
-  API --> KEYS[API Key Lifecycle]
-  API --> DOCS[Documentation Engine]
-  API --> METER[Usage + Rate Limits]
+  U[Visitors and developers] --> WEB[Next.js 15 portal]
+  ADM[Administrators] --> WEB
+  WEB --> API[Next.js route handlers]
+  API --> AUTH[Sessions and identity]
+  API --> KEY[API key lifecycle]
+  API --> DOC[Documentation engine]
+  API --> METER[Usage and rate limits]
   AUTH --> D1[(Cloudflare D1)]
-  KEYS --> D1
-  DOCS --> D1
+  KEY --> D1
+  DOC --> D1
   METER --> D1
   API --> ECHO[Authenticated Echo API]
-  UI --> TERM[Safe Browser Terminal]
+  WEB --> SIM[Browser terminal simulator]
 ```
 
-### Implemented modules
+### Runtime and data
 
-| Module | Status |
+| Layer | Current repository configuration |
 |---|---|
-| Public docs catalogue and Markdown detail | Implemented |
-| Developer registration and login | Implemented |
-| HTTP-only signed sessions | Implemented |
-| API key create/list/revoke, raw key shown once | Implemented |
-| HMAC-SHA256 API key fingerprints | Implemented |
-| Scope-protected `POST /api/v1/echo` | Implemented |
-| Per-minute rate limiting | Implemented |
-| Usage metrics and audit events | Implemented |
-| Admin-only docs/category APIs and editor | Implemented |
-| Health endpoint | Implemented |
-| Interactive Terminal | Browser-only simulator; no server shell |
-| OAuth/OIDC, email verification and password recovery | Not yet implemented |
-| Billing, webhooks and generic reverse-proxy gateway | Not yet implemented |
+| Web application | Next.js 15 App Router |
+| Edge runtime | Cloudflare Workers through OpenNext |
+| Preview database | Dedicated Cloudflare D1 database |
+| ORM / adapter | Prisma 6.19.0 with D1 adapter |
+| API contract | OpenAPI 3.1 at `openapi/opeclax.v1.yaml` |
+| Static review surface | Root `index.html` for GitHub Pages |
+| Production | Not configured by this Preview workflow |
 
-## Cloudflare runtime
+The target Cloudflare Worker script is named `okk`. The isolated Preview configuration for branch `feat/okk-preview-isolated-20261129` is set to use the dedicated D1 database `okk-preview-isolated` (APAC), bound as `DB`. The Preview binding overrides the default Wrangler D1 binding; it does not point Preview at the shared `okk-preview` database. The D1 database exists, but its migrations have not been run. Cloudflare Workers Builds is connected to GitHub with Previews enabled. The platform tracker records a successful isolated Preview build from commit 92e56e1. The application runtime and route behavior still require independent HTTP verification, including /api/health. The isolated Worker has workers.dev disabled and no custom routes; Production deploy is explicitly disabled. GitHub Pages can serve the static review page; it cannot run Next.js server routes, authentication or database queries.
 
-The full app runs on Cloudflare Workers using the OpenNext adapter. GitHub Pages remains a static review surface only; it cannot execute Next.js server routes, authentication or database queries.
+Prisma's D1 adapter is a Preview feature, and D1 does not provide PostgreSQL-equivalent transaction guarantees. Critical write paths require additional review and integration testing before Production.
 
-- Worker name: `okk-preview-preview`
-- D1 binding: `DB`
-- D1 database: `okk-preview`
-- D1 region: APAC
-- No custom domain, DNS route or Production deployment is configured.
-- Wrangler's `preview` environment is the only deployment target in the provided scripts.
+## Feature map
 
-The D1 database adapter uses Prisma ORM 6.19.0. Prisma's D1 adapter is currently Preview, and D1 does not provide the same transaction guarantees as PostgreSQL. The application avoids Prisma interactive transactions; critical write flows must be re-evaluated before production use.
+| Area | Repository implementation |
+|---|---|
+| Public API documentation | Catalogue and Markdown detail pages |
+| Developer identity | Registration, login, signed HTTP-only sessions |
+| API key management | Create, list, revoke; one-time raw-key display |
+| API security | HMAC-SHA256 fingerprints, scopes, expiry and revocation checks |
+| Usage | Per-minute rate limiting, metrics and audit events |
+| Documentation administration | Admin-only document and category APIs/editor |
+| Health | `GET /api/health` |
+| Terminal | Safe browser-side command simulator; no server shell |
+| OAuth/OIDC, email verification and recovery | Not implemented yet |
+| Billing, webhooks and generic reverse-proxy gateway | Not implemented yet |
 
-## Terminal security model
+## ReplitLM and ZeroGPU experiment
 
-The `/terminal` page is a browser-side educational simulator. It accepts a small allowlist of sample commands and never forwards command text to a server. It does not spawn processes, run npm scripts, access device files, read repository contents, or modify GitHub.
+The platform also contains a separate, experimental Gradio Space implementation for Replit's `replit-code-v1-3b` model.
 
-A real terminal is a separate security-sensitive feature. It must use an authenticated isolated container service with per-session authorization, CPU/memory/disk/time quotas, outbound network policy, secret isolation and audit logging. It is not enabled by this Preview change.
+- Space source: [`services/replitlm/space/`](services/replitlm/space/)
+- Model: [`replit/replit-code-v1-3b`](https://huggingface.co/replit/replit-code-v1-3b)
+- Model revision: `cc0a4f17a8d72b71d62ea53cb0e23e4dac352067`
+- Planned free compute route: Hugging Face ZeroGPU
+- Authorized budget: **USD 0**
+- Deployment / live inference: **not yet verified**
 
-## Local development
+ZeroGPU is shared and quota-limited; it is not a dedicated or always-on GPU. The Space must be created under an eligible personal Hugging Face account and tested before it can be called live. A Community GPU Grant is only a request until Hugging Face explicitly approves and allocates hardware.
 
-Requirements: Node.js 22.12+, npm.
+The ReplitLM Gradio Space does **not** directly implement the platform's separate private FastAPI gateway contract (`GET /health` and `POST /v1/completions`). Do not connect it to the gateway until a reviewed server-side Gradio adapter is implemented and tested. ReplitLM is a code-completion model, not an instruction-tuned support chatbot; the platform documentation assistant remains a separate feature.
 
-```bash
-npm install
-cp .env.example .env
-npm run db:validate
-npm run dev
-```
+Planning and grant documents:
 
-The Next.js development server is initialized with the OpenNext Cloudflare dev context. For a closer Workers-runtime check:
-
-```bash
-npm run cf:build
-npm run cf:preview
-```
-
-## D1 migrations
-
-The schema is represented by the Prisma model and the Wrangler migration at `migrations/0001_initial.sql`.
-
-Apply only to the dedicated Preview database:
-
-```bash
-npm run db:migrate:preview
-```
-
-Never use `prisma migrate deploy` or a PostgreSQL migration against D1. D1 schema changes are versioned through Wrangler migrations.
-
-## Preview deployment
-
-```bash
-npm run cf:deploy:preview
-```
-
-This deploy script explicitly targets Wrangler's `preview` environment. It does not configure a custom domain or production route. Cloudflare authentication must be provided by the deployment runner; do not commit API tokens or local `.dev.vars`.
-
-Required Worker secrets:
-
-- `AUTH_SECRET`: independent random value, at least 32 bytes.
-- `API_KEY_PEPPER`: a different random value, at least 32 bytes.
-- `APP_ORIGIN`: the verified Preview origin.
-
-Do not put secrets in Git, source code, build artifacts or chat messages. Add them through Cloudflare's encrypted Worker secret interface.
+- [Zero-budget deployment plan](docs/replitlm-zero-budget.md)
+- [Community GPU Grant application pack](docs/replitlm-community-gpu-grant.md)
 
 ## API routes
 
@@ -120,10 +112,10 @@ Do not put secrets in Git, source code, build artifacts or chat messages. Add th
 | POST | `/api/auth/register` | Public, rate limited |
 | POST | `/api/auth/login` | Public, rate limited |
 | POST | `/api/auth/logout` | Same-origin |
-| GET | `/api/auth/me` | Session |
-| GET / POST | `/api/keys` | Session |
-| DELETE | `/api/keys/:id` | Owner session |
-| GET | `/api/usage` | Session |
+| GET | `/api/auth/me` | Authenticated session |
+| GET / POST | `/api/keys` | Authenticated session |
+| DELETE | `/api/keys/:id` | Key owner |
+| GET | `/api/usage` | Authenticated session |
 | GET | `/api/docs` | Public |
 | POST | `/api/docs` | Admin session |
 | GET | `/api/docs/:slug` | Public |
@@ -131,44 +123,114 @@ Do not put secrets in Git, source code, build artifacts or chat messages. Add th
 | GET / POST | `/api/admin/categories` | Admin session |
 | POST | `/api/v1/echo` | API key with `echo:write` scope |
 
-## Security and launch boundaries
+The OpenAPI contract is maintained in [`openapi/opeclax.v1.yaml`](openapi/opeclax.v1.yaml).
 
-- Passwords are bcrypt hashes; raw passwords are never persisted.
+## Local development
+
+### Requirements
+
+- Node.js 22.12 or later
+- npm
+
+### Install and run
+
+```bash
+npm install
+cp .env.example .env
+npm run db:validate
+npm run dev
+```
+
+The Next.js development server uses the OpenNext Cloudflare development context. To build and run a local Workers-compatible preview:
+
+```bash
+npm run cf:build
+npm run cf:preview
+```
+
+### Preview D1 migrations
+
+The schema is represented by the Prisma model and Wrangler migration files under `migrations/`.
+
+```bash
+npm run db:migrate:preview
+```
+
+Run migrations only against the dedicated Preview database. Do not run PostgreSQL migrations or `prisma migrate deploy` against D1.
+
+### Remote Preview deployment
+
+Remote Preview builds are created by Cloudflare Workers Builds from the configured feature branch. The Preview build command runs `npm run build && npm run cf:build`, then the Preview deploy command runs `npx wrangler preview`. Do not use `wrangler deploy` or a CLI `--env preview` alias for this workflow; those commands are not the configured Workers Builds Preview deployment path.
+
+Required encrypted Worker secrets:
+
+- `AUTH_SECRET` — independent random value of at least 32 bytes.
+- `API_KEY_PEPPER` — a different random value of at least 32 bytes.
+- `APP_ORIGIN` — verified Preview origin.
+
+Never commit secrets, `.dev.vars`, API tokens or credentials. Add secrets only through the provider's encrypted secret interface.
+
+## Terminal security boundary
+
+The `/terminal` page is an educational browser-side simulator. It accepts a small allowlist of sample commands and does not forward command text to a server. It does not spawn processes, run npm scripts, access device files, read repository contents or modify GitHub.
+
+A real remote terminal is a separate security-sensitive capability. It would require authenticated isolated containers, per-session authorization, CPU/memory/disk/time quotas, outbound network controls, secret isolation and audit logging. It is not enabled here.
+
+## Security model
+
+- Passwords are stored as bcrypt hashes; raw passwords are not persisted.
 - Sessions use signed HTTP-only, SameSite=Lax cookies.
-- Authorization role is reloaded from the database.
-- API key material is random and only shown once; stored fingerprints use HMAC-SHA256 and a separate pepper.
-- Revocation and expiry are checked on each API call.
+- Authorization roles are reloaded from the database.
+- API keys are random; raw key material is displayed once.
+- Stored key fingerprints use HMAC-SHA256 and a separate pepper.
+- Key expiry and revocation are checked on API calls.
 - Mutating browser endpoints validate same-origin requests.
-- Admin operations emit audit events.
+- Administrative operations emit audit events.
 - Security headers disable framing and MIME sniffing.
 
-Before Production: add email verification/recovery, MFA or OIDC for administrators, stronger abuse controls, integration tests in workerd, backup/restore procedures, observability alerts and an independent security review.
+Before Production, the project still needs email verification and recovery, MFA or OIDC for administrators, stronger abuse controls, workerd integration tests, backup/restore procedures, observability alerts and an independent security review.
 
 ## Repository layout
 
 ```text
-app/                  Next.js App Router, pages and route handlers
-app/terminal/         Safe browser-side terminal simulator
-lib/db.ts             Cloudflare D1 + Prisma adapter
-lib/security.ts       Sessions, API keys, rate limits and audit
-prisma/schema.prisma  SQLite-compatible Prisma data model
-migrations/           Wrangler D1 SQL migrations
-openapi/              OpenAPI 3.1 contract
-public/               Static API contract
-tests/                Security utility tests
-wrangler.jsonc        Preview-only Worker and D1 binding
-index.html            Static GitHub Pages review surface
+assets/                    README banner and project visuals
+app/                       Next.js App Router pages and route handlers
+app/terminal/              Browser-only terminal simulator
+lib/db.ts                  Cloudflare D1 + Prisma adapter
+lib/security.ts            Sessions, API keys, rate limits and audit
+prisma/schema.prisma       SQLite-compatible Prisma data model
+migrations/                Wrangler D1 SQL migrations
+openapi/                   OpenAPI 3.1 contract
+public/                    Static API contract
+services/replitlm/space/   Experimental Gradio ReplitLM Space
+docs/                      Architecture, roadmap and deployment plans
+wiki/                      Project Wiki: development, architecture and operations handbook
+tests/                     Security utility tests
+wrangler.jsonc             Worker and Preview binding configuration
+wrangler.preview-migrations.jsonc
+                           Explicit isolated Preview D1 migration target
+index.html                 Static GitHub Pages review surface
 ```
 
-## Platform workstreams and 21st Labs
+## Platform workstreams and integrations
 
-- Six-workstream delivery tracker: `/platform` and `docs/implementation-roadmap-1-6.md`.
-- 21st Labs integration directory: `/integrations/21st-labs` and `docs/21st-labs-integration.md`.
-- The integration directory covers 1Code, 21st.dev, 21st MCP (formerly Magic MCP), the 21st Agent SDK and Agent Elements.
-- These are integration references and safety contracts, not claims that external credentials or hosted runtimes are connected.
-- 1Code's GitHub repository is archived; 21st MCP requires a fresh user-owned API key; Agent Elements requires a Tailwind v4 compatibility review before installation.
-
+- Six-workstream delivery tracker: `/platform` and [`docs/implementation-roadmap-1-6.md`](docs/implementation-roadmap-1-6.md).
+- 21st Labs integration directory: `/integrations/21st-labs` and [`docs/21st-labs-integration.md`](docs/21st-labs-integration.md).
+- The directory documents 1Code, 21st.dev, 21st MCP (formerly Magic MCP), the 21st Agent SDK and Agent Elements.
+- These are integration references and safety contracts, not claims that third-party credentials or hosted runtimes are connected.
 
 ## Release policy
 
-All changes remain on the feature branch and the pull request remains Draft until CI, Workers-runtime preview, D1 migrations, health, registration/login, API key lifecycle and the sample API have been verified. Production, DNS and PR merge are separate explicit release decisions.
+Changes are developed on feature branches and reviewed through pull requests. Keep the release in Preview until CI, the Workers runtime build, D1 migrations, health checks, registration/login, API key lifecycle and the sample API have all been verified. Production deployment, DNS changes and PR merges are separate explicit release decisions.
+
+## Contributing
+
+Please read [`CONTRIBUTING.md`](CONTRIBUTING.md) before opening a pull request. Use the repository's bug report and feature request templates for project feedback.
+
+## Security reporting
+
+Read [`SECURITY.md`](SECURITY.md) for responsible vulnerability disclosure. Do not publish exploitable security details in public issues.
+
+## License
+
+This repository is licensed under [CC0-1.0](LICENSE).

@@ -1,4 +1,4 @@
-# OKK 21st Labs API Integration
+# OPECLAX.AI 21st Labs API Integration
 
 ## API surface
 
@@ -13,7 +13,7 @@
 - Obtain a new key at `https://21st.dev/mcp`; retired Magic MCP keys were reset.
 - Supported protocol methods: initialize, ping, tools/list, tools/call, resources/list/read, prompts/list/get, completion/complete and logging/setLevel.
 - Request limit: 64 KB; rate limit: 30 requests/minute per IP fingerprint; upstream timeout: 20 seconds.
-- OKK allows only known MCP protocol methods. Read-only tools (search, get_component, get_inspiration, search_logo, get_usage) can be called without an approval header. Generation, iteration, publishing and unknown tools require a short-lived signed token bound to the current OKK user and exact tool name. First call the approval endpoint after user confirmation, then pass its returned token in `x-okk-tool-approval`. Tokens expire after 2 minutes and cannot be reused by another account.
+- OPECLAX.AI allows only known MCP protocol methods. Read-only tools (search, get_component, get_inspiration, search_logo, get_usage) can be called without an approval header. Generation, iteration, publishing and unknown tools require a short-lived signed token bound to the current OPECLAX.AI user and exact tool name. First call the approval endpoint after user confirmation, then pass its returned token in `x-okk-tool-approval`. Tokens expire after 2 minutes and cannot be reused by another account.
 - Upstream MCP session/protocol headers are forwarded across POST, GET/SSE and DELETE; API key is injected server-side and never forwarded to the browser.
 - All calls are audited without logging prompts, tool arguments or credentials.
 
@@ -47,11 +47,11 @@ Then send the returned token in the `x-okk-tool-approval` header on the `tools/c
 - Only fixed upstream host `agent-elements.21st.dev` is allowed.
 - Slugs are validated; no arbitrary URL proxy is exposed.
 - Public registry responses are cached for five minutes.
-- Upstream requirements: React 19, Tailwind v4 and shadcn initialization. OKK has React 19 but has not adopted Tailwind v4; installation is not automatic.
+- Upstream requirements: React 19, Tailwind v4 and shadcn initialization. OPECLAX.AI has React 19 but has not adopted Tailwind v4; installation is not automatic.
 
 ## Other 21st Labs projects
 
-- 21st.dev component search and code retrieval are accessed through the unified 21st MCP. There is no separate undocumented REST API invented by OKK.
+- 21st.dev component search and code retrieval are accessed through the unified 21st MCP. There is no separate undocumented REST API invented by OPECLAX.AI.
 - 21st Agent SDK remains an external product/runtime reference. No package or runtime endpoint is added until official package identity, API contract, Cloudflare compatibility and pricing are confirmed.
 - 1Code is reference-only because its public repository is archived. No active API is assumed.
 - The component registry and MCP tools are separate surfaces; registry fetch does not execute or install code.

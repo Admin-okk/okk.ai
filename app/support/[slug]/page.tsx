@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: entry.title,
     description: entry.summary,
     alternates: { canonical: `/support/${entry.slug}` },
-    openGraph: { title: `${entry.title} · OKK Support`, description: entry.summary, type: "article" }
+    openGraph: { title: `${entry.title} · OPECLAX.AI Support`, description: entry.summary, type: "article" }
   };
 }
 
@@ -27,10 +27,6 @@ export default async function SupportDetailPage({ params }: Props) {
   if (!entry) notFound();
 
   return <main className="shell support-detail-page">
-    <header className="topbar">
-      <Link className="wordmark" href="/">OKK<span> / SUPPORT</span></Link>
-      <nav><Link href="/support">All resources</Link><Link href="/docs">Documentation</Link><Link href="/dashboard">Dashboard</Link></nav>
-    </header>
     <nav className="support-breadcrumb" aria-label="Breadcrumb">
       <Link href="/support">Support Center</Link><span aria-hidden="true">/</span>
       <Link href={`/support#${entry.categorySlug}`}>{entry.category}</Link><span aria-hidden="true">/</span>
@@ -66,6 +62,6 @@ export default async function SupportDetailPage({ params }: Props) {
         </aside>
       </div>
     </article>
-    <footer><span>OKK · SUPPORT CENTER</span><span>Resource detail · Preview content</span></footer>
+    <footer><span>OPECLAX.AI · SUPPORT CENTER</span><span>Resource detail · Preview content</span></footer>
   </main>;
 }

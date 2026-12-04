@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "okk-preview",
+  "name": "okk",
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-11-28",
   "compatibility_flags": ["nodejs_compat"],
@@ -19,20 +19,19 @@
       "migrations_dir": "migrations"
     }
   ],
-  "env": {
-    "preview": {
-      "name": "okk-preview-preview",
-      "workers_dev": true,
-      "preview_urls": true,
-      "observability": { "enabled": true },
-      "d1_databases": [
-        {
-          "binding": "DB",
-          "database_name": "okk-preview",
-          "database_id": "17793b30-12c9-4cea-b61c-1840536205be",
-          "migrations_dir": "migrations"
-        }
-      ]
-    }
+  "previews": {
+    "observability": { "enabled": true },
+    "vars": {
+      "APP_ORIGIN": "https://feat-okk-preview-isolated-20261129-okk.huynhthuongg2505-f9b.workers.dev",
+      "CLOUDFLARE_ACCOUNT_ID": "f9b95733a2be8ca3c74ae17151cd4e30"
+    },
+    "d1_databases": [
+      {
+        "binding": "DB",
+        "database_name": "okk-preview-isolated",
+        "database_id": "f9a63ad9-c3db-472f-8662-0a86250b86b0",
+        "migrations_dir": "migrations"
+      }
+    ]
   }
 }

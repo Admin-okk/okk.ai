@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 160" role="img" aria-labelledby="title desc">
+  <title id="title">OPECLAX.AI — Open developer infrastructure</title>
+  <desc id="desc">OPECLAX.AI mark and wordmark.</desc>
+  <defs>
+    <linearGradient id="blue-violet" x1="18" y1="40" x2="142" y2="128" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2B5BFF"/><stop offset="1" stop-color="#8A2BE2"/>
+    </linearGradient>
+    <linearGradient id="spark" x1="70" y1="65" x2="92" y2="105" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#9CE3B2"/><stop offset="1" stop-color="#65BB8A"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(0 0)">
+    <path d="M80 12 142 47 80 82 18 47 80 12Z" fill="url(#blue-violet)"/>
+    <path d="M18 57 70 87v53l-52-30V57Z" fill="#2B5BFF"/>
+    <path d="m142 57-52 30v53l52-30V57Z" fill="#6D37E8"/>
+    <path d="M38 67 70 86v31L38 98V67Z" fill="#1746D8" opacity=".92"/>
+    <path d="m122 67-32 19v31l32-19V67Z" fill="#5424C8" opacity=".92"/>
+    <path d="m80 60 5 17 17 5-17 5-5 17-5-17-17-5 17-5 5-17Z" fill="url(#spark)"/>
+  </g>
+  <text x="176" y="84" fill="#F0F0F5" font-family="Manrope,Inter,Arial,sans-serif" font-size="68" font-weight="800" letter-spacing="-4">OPECLAX.AI</text>
+  <text x="180" y="116" fill="#8F8F9D" font-family="JetBrains Mono,Consolas,monospace" font-size="13" letter-spacing="1.8">OPEN DEVELOPER INFRASTRUCTURE</text>
+</svg>

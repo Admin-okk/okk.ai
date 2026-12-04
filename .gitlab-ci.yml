@@ -1,0 +1,39 @@
+image: node:22.12-bookworm
+
+stages:
+  - verify
+
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH'
+    - when: never
+
+variables:
+  GIT_DEPTH: "1"
+  NEXT_TELEMETRY_DISABLED: "1"
+  DATABASE_URL: "file:./ci.sqlite"
+  AUTH_SECRET: "ci-dummy-auth-secret-minimum-32-bytes-long"
+  API_KEY_PEPPER: "ci-dummy-api-key-pepper-minimum-32-bytes"
+  APP_ORIGIN: "http://localhost:3000"
+
+okk-validate-and-build:
+  stage: verify
+  interruptible: true
+  timeout: 60m
+  script:
+    - node --version
+    - npm --version
+    - npm ci --no-audit --no-fund
+    - npm run db:validate
+    - npm run typecheck
+    - npm run lint
+    - npm test
+    - npm run build
+    - npm run cf:build
+  artifacts:
+    when: always
+    expire_in: 7 days
+    paths:
+      - .open-next/
+      - .next/

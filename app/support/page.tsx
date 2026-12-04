@@ -14,10 +14,6 @@ export default function SupportCenterPage() {
   const resultCount = filtered.reduce((total, category) => total + category.items.length, 0);
 
   return <main className="shell support-page">
-    <header className="topbar">
-      <Link className="wordmark" href="/">OKK<span> / SUPPORT</span></Link>
-      <nav><Link href="/docs">Documentation</Link><Link href="/community">Community</Link><Link href="/dashboard">Dashboard</Link><Link href="/terminal">Terminal</Link></nav>
-    </header>
     <section className="support-hero">
       <div className="eyebrow">HELP CENTER / DEVELOPER & OPERATIONS</div>
       <h1>How can we help?</h1>
@@ -45,6 +41,6 @@ export default function SupportCenterPage() {
         </Link>)}</div>
       </section>) : <div className="empty" role="status"><strong>No matching resources</strong><p>Try a product name, topic or a different search term.</p><button className="button" type="button" onClick={() => setQuery("")}>Clear search</button></div>}
     </section>
-    <footer><span>OKK · SUPPORT CENTER</span><span>Catalogue · {supportItems.length} resources</span></footer>
+    <footer><span>OPECLAX.AI · SUPPORT CENTER</span><span>Catalogue · {supportItems.length} resources</span></footer>
   </main>;
 }

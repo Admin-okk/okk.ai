@@ -8,6 +8,9 @@ type Line = { id: number; kind: "input" | "output" | "error"; text: string };
 const HELP = [
   "OKK browser terminal — safe command sandbox", "",
   "Available commands:",
+const help = [
+  "OPECLAX.AI SAFE TERMINAL", "",
+  "Supported commands:",
   "  help                 Show this help",
   "  clear                Clear terminal output",
   "  pwd                  Show virtual workspace path",
@@ -56,7 +59,7 @@ function runCommand(raw: string): { output: string; kind?: "error" } {
 
 export default function TerminalPage() {
   const [entries, setEntries] = useState<Entry[]>([
-    { id: 1, type: "output", value: "OKK / DEVELOPER TERMINAL" },
+    { id: 1, type: "output", value: "OPECLAX.AI / DEVELOPER TERMINAL" },
     { id: 2, type: "output", value: "Restricted browser simulator · type help to begin." }
   ]);
   const [command, setCommand] = useState("");
@@ -71,9 +74,8 @@ export default function TerminalPage() {
     const raw = command;
     const result = execute(raw);
     const next: Entry[] = [{ id: counter, type: "command", value: raw }];
-    if (raw.trim() === "clear") {
-      setEntries([]);
-    } else {
+    if (raw.trim() === "clear") setEntries([]);
+    else {
       if (result.value) next.push({ id: counter + 1, type: result.type ?? "output", value: result.value });
       setEntries((current) => [...current, ...next]);
     }

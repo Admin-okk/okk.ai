@@ -1,0 +1,47 @@
+name: OPECLAX.AI CI & Preview Verification
+
+on:
+  push:
+    branches: [ main, 'feat/**' ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  validate-and-build:
+    name: Lint, Test & OpenNext Build
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: "file:./ci.sqlite"
+      AUTH_SECRET: "ci-dummy-auth-secret-minimum-32-bytes-long"
+      API_KEY_PEPPER: "ci-dummy-api-key-pepper-minimum-32-bytes"
+      APP_ORIGIN: "http://localhost:3000"
+      NEXT_TELEMETRY_DISABLED: "1"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.12'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate Prisma & D1 Schema
+        run: npm run db:validate
+
+      - name: Run ESLint & TypeScript Check
+        run: |
+          npm run lint
+          npm run typecheck
+
+      - name: Run Security & Utility Tests
+        run: npm test
+
+      - name: Build Next.js & Cloudflare Worker (OpenNext)
+        run: |
+          npm run build
+          npm run cf:build
