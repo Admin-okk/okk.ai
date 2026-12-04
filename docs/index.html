@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#050505"><link rel="icon" type="image/svg+xml" href="opeclax-mark.svg"><meta name="description" content="OPECLAX.AI developer documentation — getting started, API reference, authentication and deployment.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#050505"><link rel="icon" type="image/svg+xml" href="okk-mark.svg"><meta name="description" content="OPECLAX.AI developer documentation — getting started, API reference, authentication and deployment.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;450;500;550;600;650;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <title>OPECLAX.AI Docs — Developer Documentation</title>
@@ -176,11 +178,140 @@ button:focus-visible,.search-trigger:focus-visible,.copy:focus-visible,.mobile-m
 .nav-tag{margin-left:auto;padding:1px 5px;border:1px solid #555;color:#d0d0d0;font:8px/1.4 var(--mono);letter-spacing:.5px;text-transform:uppercase}
 .nav-link{gap:8px}.nav-link>span:first-child{min-width:0}
 @media(max-width:700px){.sidebar.open{left:0;right:0;top:62px;bottom:0;width:100vw;max-width:none;height:auto;max-height:none;padding:22px 20px 40px;background:#050505;border:0;overflow-y:auto;overscroll-behavior:contain;box-shadow:none}.nav-group{margin-bottom:22px}.nav-link{min-height:36px}}
+
+/* OPECLAX.AI docs — brand-aligned editorial developer portal */
+:root{
+ --bg:#08090d;--surface:#0d1017;--surface2:#121722;--line:#242b38;
+ --text:#f0f2f8;--muted:#929bad;--soft:#c3cad7;
+ --accent:#6f91ff;--accent2:#9b72ed;--green:#65bb8a;--yellow:#e5c779;
+ --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Consolas,monospace;
+ --sans:"Manrope",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+body{background:radial-gradient(ellipse at 50% -25%,#17213a 0%,#0a0c12 42%,#08090d 78%);color:var(--text);font-family:var(--sans)}
+.top{background:rgba(8,9,13,.92);border-bottom:1px solid #293246;box-shadow:0 8px 30px #0003}
+.top-inner{max-width:1540px;padding-inline:clamp(16px,3vw,38px);gap:clamp(14px,2vw,28px)}
+.brand{gap:10px;font-family:var(--sans);font-size:14px;letter-spacing:0}
+.brand-logo{width:34px!important;height:34px!important;filter:drop-shadow(0 0 12px #4774ff40)}
+.brand-name{display:inline!important;font:800 15px/1 var(--sans)!important;letter-spacing:-.45px!important;color:#f5f7ff!important}
+.brand-dot{color:#8ea8ff}
+.brand small{display:inline-block!important;margin-left:8px;padding:4px 0 4px 12px;border-left:1px solid #3b4558;color:#929bad;font:500 9px var(--mono)!important;letter-spacing:1.5px}
+.toplinks{gap:clamp(12px,2vw,24px)}
+.toplinks a{font:500 10px var(--mono);letter-spacing:.65px;color:#aeb9cc}
+.toplinks a:hover{color:#fff}
+.search-trigger{border-color:#303b50;background:#101522;color:#9eabc0;height:36px}
+.search-trigger:hover{border-color:#688bff;background:#121a2c;color:#eaf0ff}
+.shell{max-width:1540px;grid-template-columns:260px minmax(0,1fr) 220px}
+.sidebar{background:linear-gradient(180deg,#0b0e15a8,#090b10a8);border-color:#252d3c;padding:30px 18px 50px 24px}
+.nav-heading{color:#7887a1;font-size:9px;letter-spacing:1.45px}
+.nav-link{min-height:35px;border-left:2px solid transparent;border-radius:0 3px 3px 0;color:#aeb8c9;font-size:12px}
+.nav-link:hover{background:#6f91ff0d;color:#f2f5ff}
+.nav-link.active{border-left-color:#6f91ff;background:linear-gradient(90deg,#6f91ff1c,transparent);color:#f5f7ff}
+.main{max-width:980px;padding:54px clamp(26px,5vw,82px) 100px}
+.crumb{font-size:9px;letter-spacing:1.15px;color:#78859a;margin-bottom:26px}
+.crumb span{color:#9db4ff}
+h1{font-size:clamp(34px,4vw,48px);font-weight:800;letter-spacing:-.055em;line-height:1.12;margin-bottom:18px}
+h1:after{content:"";display:block;width:58px;height:3px;margin-top:20px;background:linear-gradient(90deg,#2b5bff,#8a2be2);box-shadow:0 0 18px #4b6fff55}
+.lead{font-size:16px;line-height:1.85;color:#b4bfd1;max-width:720px;margin-bottom:25px}
+.meta{gap:14px;font-size:9px;letter-spacing:.7px;color:#8290a6;margin-bottom:38px}
+.pill{border:1px solid #35496c;background:#111a2c;color:#a9c2ff;padding:4px 9px}
+h2{font-size:22px;font-weight:750;letter-spacing:-.035em;margin-top:52px;padding-bottom:11px;border-bottom:1px solid #222b39}
+h3{font-size:15px;font-weight:750;color:#e7ecf7}
+p,ul,ol,td{color:#b7c0cf;line-height:1.85}
+strong{color:#f1f4fb}
+a{color:#91adff}
+a:hover{color:#c5d3ff}
+.callout{background:linear-gradient(110deg,#111a2b,#0d111a);border:1px solid #2d3e5d;border-left:3px solid #6f91ff;color:#c8d2e3;padding:16px 18px}
+.callout.good{border-left-color:#65bb8a;background:linear-gradient(110deg,#102019,#0d1112)}
+.callout.warn{border-left-color:#e5c779;background:linear-gradient(110deg,#211c10,#11100d)}
+pre{background:#090d14;border:1px solid #29364a;border-radius:3px;color:#dce6f8;padding:19px 18px;line-height:1.85}
+code{background:#151d2b;color:#b7caff;border-radius:2px}
+.code-head{background:#131a27;border:1px solid #29364a;color:#9eacc2}
+.copy{border-color:#40516e;color:#c3d0e6}
+.copy:hover{border-color:#8ba9ff;color:#fff;background:#1a2740}
+.card,.page-nav a{background:linear-gradient(145deg,#111722,#0d1118);border-color:#293346;border-radius:3px}
+.card:hover,.page-nav a:hover{border-color:#688bff;background:#141d2d}
+.card b,.page-nav b{color:#e9efff}
+.card span{color:#9eabc0}
+table{border:1px solid #283245}
+th{background:#121927;color:#9fb0cd}
+th,td{border-bottom-color:#283245}
+.rightbar{background:#0a0d13a6;border-color:#252d3c;padding-top:48px}
+.right-title{color:#8292ad}
+.toc a{border-left-color:#30394a;color:#909db1}
+.toc a:hover{border-left-color:#6f91ff;color:#dce6ff}
+.page-nav{gap:14px}
+.page-nav a{padding:15px 17px}
+.footer{border-color:#293143;color:#8290a4}
+.search-modal{background:#0d111a;border-color:#3a4962;border-radius:4px}
+.search-input{border-color:#2c374b;color:#f3f6ff}
+.result:hover{background:#182238}
+.mobile-menu{border-color:#3a4962;color:#d9e3f7}
+::selection{background:#3156b8;color:#fff}
+@media(max-width:1050px){
+ .shell{grid-template-columns:230px minmax(0,1fr)}
+ .main{padding-inline:clamp(24px,4vw,56px)}
+}
+@media(max-width:700px){
+ .top-inner{padding:0 14px;gap:10px}
+ .brand-logo{width:30px!important;height:30px!important}
+ .brand-name{font-size:13px!important}
+ .brand small{display:none!important}
+ .shell{display:block}
+ .sidebar{background:#090c13;border-right:1px solid #293449}
+ .main{padding:36px 20px 70px}
+ h1{font-size:35px}
+ h2{font-size:20px;margin-top:42px}
+ .lead{font-size:15px}
+ .cards{gap:10px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+
+
+/* OPECLAX.AI brand ecosystem — first-party product directory */
+.opeclax-ecosystem{margin:76px calc(clamp(24px,5vw,76px)*-1) 0;padding:0 clamp(24px,5vw,76px);border-top:1px solid #292929}
+.ecosystem-intro{padding:30px 0 22px;display:flex;align-items:end;justify-content:space-between;gap:18px}
+.ecosystem-kicker{font:9px var(--mono);letter-spacing:1.7px;color:#858585;text-transform:uppercase}
+.ecosystem-title{margin:8px 0 0;font:750 clamp(21px,2.5vw,29px)/1.2 var(--sans);letter-spacing:-.045em;color:#f5f5f5}
+.ecosystem-copy{max-width:390px;margin:0;color:#929292;font-size:12px;line-height:1.7}
+.ecosystem-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid #292929;border-left:1px solid #292929}
+.ecosystem-item{min-height:112px;padding:19px 17px;border-right:1px solid #292929;border-bottom:1px solid #292929;display:flex;flex-direction:column;justify-content:center;gap:9px;color:#f4f4f4;background:#030303;transition:background .16s,border-color .16s}
+.ecosystem-item:hover{background:#101010;color:#fff}
+.ecosystem-item-top{display:flex;align-items:center;gap:10px}
+.ecosystem-glyph{width:27px;height:27px;display:grid;place-items:center;border:1px solid #444;color:#eee;font:700 11px var(--mono);flex:none}
+.ecosystem-item strong{font:750 12px var(--mono);letter-spacing:.25px;color:#f2f2f2}
+.ecosystem-item small{padding-left:37px;color:#888;font-size:10px;line-height:1.5}
+.opeclax-brand-panel{position:relative;isolation:isolate;overflow:hidden;min-height:210px;margin-top:16px;border:1px solid #292929;display:grid;place-items:center;background-color:#050505;background-image:radial-gradient(ellipse at 50% 120%,#45454555 0,transparent 55%),radial-gradient(#7777 0.7px,transparent .9px);background-size:auto,8px 8px}
+.opeclax-brand-panel:before,.opeclax-brand-panel:after{content:"";position:absolute;inset:15% -10%;z-index:-1;border:1px solid #4445;border-radius:50%;transform:rotate(-12deg) scaleY(.42);box-shadow:0 0 0 14px #3332,0 0 0 29px #3332,0 0 0 45px #3332,0 0 0 62px #3332}
+.opeclax-brand-panel:after{transform:rotate(12deg) scaleY(.3);opacity:.55}
+.opeclax-wordmark{font:900 clamp(35px,8vw,76px)/1 var(--sans);letter-spacing:-.075em;color:#f7f7f7;text-align:center;text-shadow:0 4px 35px #000}
+.opeclax-wordmark span{color:#999}
+.opeclax-brand-caption{margin-top:12px;text-align:center;font:9px var(--mono);letter-spacing:2.1px;color:#999}
+.ecosystem-links{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:16px;border-top:1px solid #292929;border-left:1px solid #292929}
+.ecosystem-links a{min-height:72px;padding:17px 14px;display:flex;align-items:center;gap:10px;justify-content:center;border-right:1px solid #292929;border-bottom:1px solid #292929;color:#aaa;font:700 11px var(--mono)}
+.ecosystem-links a:hover{background:#111;color:#fff}
+.ecosystem-links b{font-size:17px;color:#ddd}
+.opeclax-ecosystem .footer{margin-top:0}
+@media(max-width:700px){
+ .opeclax-ecosystem{margin:58px -20px 0;padding:0 20px}
+ .ecosystem-intro{display:block;padding:25px 0 18px}
+ .ecosystem-copy{margin-top:10px}
+ .ecosystem-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .ecosystem-item{min-height:100px;padding:14px 12px}
+ .ecosystem-item strong{font-size:10px}
+ .ecosystem-item small{padding-left:0}
+ .opeclax-brand-panel{min-height:170px}
+ .ecosystem-links{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:380px){.ecosystem-grid{grid-template-columns:1fr}.ecosystem-item{min-height:78px}.ecosystem-item small{padding-left:37px}}
+
 </style>
 </head>
 <body>
 <header class="top"><div class="top-inner">
 <button class="mobile-menu" id="menuBtn" aria-label="Open navigation">☰</button>
+<a class="brand" href="#/start/getting-started"><img class="brand-logo" src="opeclax-mark.svg" alt="OPECLAX.AI" width="30" height="30"> <span class="brand-name">OPECLAX<span class="brand-dot">.AI</span></span> <small>DOCUMENTATION</small></a>
 <a class="brand" href="#/start/getting-started"><img class="brand-logo" src="okk-mark.svg" alt="OPECLAX.AI" width="30" height="30"> <span class="brand-name">OPECLAX.AI</span> <small>DOCUMENTATION</small></a>
 <nav class="toplinks"><a href="#/start/getting-started">DOCS</a><a href="#/api/overview">API REFERENCE</a><a href="https://github.com/zskbot/OPECLAX.AI">GITHUB ↗</a></nav>
 <button class="search-trigger" id="searchBtn" aria-label="Search documentation"><svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.7"></circle><path d="m15.8 15.8 5 5"></path></svg><span class="search-label">Search the docs...</span><span class="key">⌘ K</span></button>
@@ -192,9 +323,43 @@ button:focus-visible,.search-trigger:focus-visible,.copy:focus-visible,.mobile-m
 <div class="nav-group"><div class="nav-heading">OPECLAX PLATFORM</div><a class="nav-link" data-page="start/getting-started" href="#/start/getting-started">Getting started</a><a class="nav-link" data-page="start/architecture" href="#/start/architecture">Architecture</a></div>
 <div class="nav-group"><div class="nav-heading">CORE CONCEPTS</div><a class="nav-link" data-page="guides/authentication" href="#/guides/authentication">Authentication</a><a class="nav-link" data-page="guides/api-keys" href="#/guides/api-keys">API keys</a><a class="nav-link" data-page="guides/errors" href="#/guides/errors">Errors & rate limits</a><a class="nav-link" data-page="guides/integration" href="#/guides/integration">API integration</a></div>
 <div class="nav-group"><div class="nav-heading">API REFERENCE</div><a class="nav-link" data-page="api/overview" href="#/api/overview">Overview</a><a class="nav-link" data-page="api/health" href="#/api/health">Health endpoint</a><a class="nav-link" data-page="api/echo" href="#/api/echo">Echo endpoint</a><a class="nav-link" href="openapi.yaml" target="_blank">OpenAPI specification ↗</a></div>
-<div class="nav-group"><div class="nav-heading">DEVELOPER WORKSPACE</div><a class="nav-link" data-page="workspace/account" href="#/workspace/account">Account & dashboard</a><a class="nav-link" data-page="workspace/key-lifecycle" href="#/workspace/key-lifecycle">Key lifecycle</a></div><div class="nav-group"><div class="nav-heading">PLATFORM CAPABILITIES</div><a class="nav-link" data-page="platform/docs-api" href="#/platform/docs-api">Docs API & admin</a><a class="nav-link" data-page="platform/roadmap" href="#/platform/roadmap">Webhooks, monitoring & billing</a></div><div class="nav-group"><div class="nav-heading">INTEGRATIONS & WORKSPACE</div><a class="nav-link" data-page="ops/deployments" href="#/ops/deployments">Deployments</a><a class="nav-link" data-page="ops/domains" href="#/ops/domains">Domains & DNS</a><a class="nav-link" data-page="workspace/code" href="#/workspace/code">Code workspace</a><a class="nav-link" data-page="integrations/github" href="#/integrations/github">GitHub repositories</a><a class="nav-link" data-page="platform/plugins" href="#/platform/plugins">Plugins & integrations</a></div><div class="nav-group"><div class="nav-heading">OPERATIONS</div><a class="nav-link" data-page="ops/deployment" href="#/ops/deployment">Deployment</a><a class="nav-link" data-page="ops/security" href="#/ops/security">Security</a><a class="nav-link" data-page="ops/preview-verification" href="#/ops/preview-verification">Preview verification</a><a class="nav-link" data-page="ops/release-checklist" href="#/ops/release-checklist">Release checklist</a><a class="nav-link" data-page="ops/status" href="#/ops/status">Release status</a></div>
+<div class="nav-group"><div class="nav-heading">DEVELOPER WORKSPACE</div><a class="nav-link" data-page="workspace/account" href="#/workspace/account">Account & dashboard</a><a class="nav-link" data-page="workspace/key-lifecycle" href="#/workspace/key-lifecycle">Key lifecycle</a></div><div class="nav-group"><div class="nav-heading">PLATFORM CAPABILITIES</div><a class="nav-link" data-page="platform/docs-api" href="#/platform/docs-api">Docs API & admin</a><a class="nav-link" data-page="platform/roadmap" href="#/platform/roadmap">Webhooks, monitoring & billing</a></div><div class="nav-group"><div class="nav-heading">INTEGRATIONS & WORKSPACE</div><a class="nav-link" data-page="ops/deployments" href="#/ops/deployment">Deployments</a><a class="nav-link" data-page="ops/domains" href="#/ops/domains">Domains & DNS</a><a class="nav-link" data-page="workspace/code" href="#/workspace/code">Code workspace</a><a class="nav-link" data-page="integrations/github" href="#/integrations/github">GitHub repositories</a><a class="nav-link" data-page="platform/plugins" href="#/platform/plugins">Plugins & integrations</a></div><div class="nav-group"><div class="nav-heading">OPERATIONS</div><a class="nav-link" data-page="ops/deployment" href="#/ops/deployment">Deployment</a><a class="nav-link" data-page="ops/security" href="#/ops/security">Security</a><a class="nav-link" data-page="ops/preview-verification" href="#/ops/preview-verification">Preview verification</a><a class="nav-link" data-page="ops/release-checklist" href="#/ops/release-checklist">Release checklist</a><a class="nav-link" data-page="ops/status" href="#/ops/status">Release status</a></div>
 </aside>
-<main class="main"><div id="page"></div><footer class="footer"><span>OPECLAX.AI · DEVELOPER DOCUMENTATION</span><span><a href="https://github.com/zskbot/OPECLAX.AI">GitHub</a> · <a href="https://github.com/zskbot/OPECLAX.AI/issues">Report an issue</a></span></footer></main>
+<main class="main"><div id="page"></div><section class="opeclax-ecosystem" aria-labelledby="ecosystem-heading">
+  <div class="ecosystem-intro">
+    <div><div class="ecosystem-kicker">One platform · First-party products</div><h2 class="ecosystem-title" id="ecosystem-heading">The OPECLAX ecosystem</h2></div>
+    <p class="ecosystem-copy">A connected set of developer tools and platform services, designed and branded by OPECLAX.AI. These are OPECLAX product areas—not customer logos or third-party sponsors.</p>
+  </div>
+  <div class="ecosystem-grid">
+    <a class="ecosystem-item" href="#/start/architecture"><span class="ecosystem-item-top"><span class="ecosystem-glyph">OX</span><strong>OPECLAX CORE</strong></span><small>Platform foundation & architecture</small></a>
+    <a class="ecosystem-item" href="#/api/overview"><span class="ecosystem-item-top"><span class="ecosystem-glyph">API</span><strong>OPECLAX API</strong></span><small>Developer APIs & OpenAPI reference</small></a>
+    <a class="ecosystem-item" href="#/guides/authentication"><span class="ecosystem-item-top"><span class="ecosystem-glyph">ID</span><strong>OPECLAX IDENTITY</strong></span><small>Developer identity & authentication</small></a>
+    <a class="ecosystem-item" href="#/platform/roadmap"><span class="ecosystem-item-top"><span class="ecosystem-glyph">AI</span><strong>OPECLAX GATEWAY</strong></span><small>AI routing & provider integrations</small></a>
+    <a class="ecosystem-item" href="#/platform/plugins"><span class="ecosystem-item-top"><span class="ecosystem-glyph">PL</span><strong>OPECLAX PLUGINS</strong></span><small>Plugin registry & integrations</small></a>
+    <a class="ecosystem-item" href="#/workspace/key-lifecycle"><span class="ecosystem-item-top"><span class="ecosystem-glyph">KEY</span><strong>OPECLAX KEYS</strong></span><small>API keys, scopes & lifecycle</small></a>
+    <a class="ecosystem-item" href="#/guides/errors"><span class="ecosystem-item-top"><span class="ecosystem-glyph">UM</span><strong>OPECLAX METERING</strong></span><small>Usage, quotas & rate limits</small></a>
+    <a class="ecosystem-item" href="#/workspace/code"><span class="ecosystem-item-top"><span class="ecosystem-glyph">DEV</span><strong>OPECLAX WORKSPACE</strong></span><small>Code workspace & developer tools</small></a>
+    <a class="ecosystem-item" href="#/ops/deployment"><span class="ecosystem-item-top"><span class="ecosystem-glyph">DEP</span><strong>OPECLAX DEPLOY</strong></span><small>Deployments & Preview workflows</small></a>
+  </div>
+  <div class="opeclax-brand-panel" role="img" aria-label="OPECLAX.AI first-party brand panel">
+    <div><div class="opeclax-wordmark">OPECLAX<span>.AI</span></div><div class="opeclax-brand-caption">OPEN DEVELOPER INFRASTRUCTURE</div></div>
+  </div>
+  <nav class="ecosystem-links" aria-label="OPECLAX.AI resources">
+    <a href="#/start/getting-started"><b>↗</b> Developers</a>
+    <a href="#/resources/changelog"><b>↗</b> Changelog</a>
+    <a href="#/resources/security-privacy"><b>↗</b> Security</a>
+    <a href="#/resources/legal"><b>↗</b> Terms & Privacy</a>
+    <a href="#/interactive-mode/mods"><b>↗</b> Mods</a>
+    <a href="#/interactive-mode/skills"><b>↗</b> Skills</a>
+    <a href="#/desktop-app/desktop-app"><b>↗</b> Desktop</a>
+    <a href="#/desktop-app/ide-extensions"><b>↗</b> IDE Extensions</a>
+    <a href="#/plans-pricing/pricing-limits"><b>↗</b> Pricing & Limits</a>
+    <a href="#/interactive-mode/taste"><b>↗</b> Taste</a>
+    <a href="#/api/overview"><b>↗</b> API Reference</a>
+    <a href="https://github.com/zskbot/OPECLAX.AI/issues" target="_blank" rel="noopener noreferrer"><b>↗</b> Contact / Support</a>
+  </nav>
+  <footer class="footer"><span>OPECLAX.AI · DEVELOPER DOCUMENTATION</span><span><a href="https://github.com/zskbot/OPECLAX.AI" target="_blank" rel="noopener noreferrer">GitHub</a> · <a href="https://github.com/zskbot/OPECLAX.AI/issues" target="_blank" rel="noopener noreferrer">Report an issue</a></span></footer>
+</section></main>
 <aside class="rightbar"><div class="right-title">ON THIS PAGE</div><nav class="toc" id="toc"></nav></aside>
 </div>
 <script>

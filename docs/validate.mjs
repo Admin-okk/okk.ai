@@ -27,4 +27,14 @@ if (/huynhthuong\.xyz/i.test(html)) {
   throw new Error("Unexpected huynhthuong.xyz reference in documentation");
 }
 
+if (!html.includes('querySelectorAll("#page pre")')) {
+  throw new Error("Missing automatic copy controls for every rendered code block");
+}
+if (!html.includes('document.execCommand("copy")')) {
+  throw new Error("Missing clipboard fallback for mobile Safari");
+}
+if (!html.includes('async function copyCode(button)')) {
+  throw new Error("Missing delegated code-copy handler");
+}
+console.log("Docs JavaScript, navigation, redirect scan and code-copy controls: PASS");
 console.log("Docs JavaScript syntax, navigation and redirect scan: PASS");
