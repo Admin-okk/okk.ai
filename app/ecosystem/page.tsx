@@ -16,7 +16,7 @@ export default function EcosystemPage() {
       <h1>One ecosystem.<br /><em>Clear ownership.</em></h1>
       <p>Discover connected repositories across OPECLAX, OKK, OCodeJS and Velclaw. Each project keeps its own source of truth, release lifecycle and security boundary.</p>
       <div className="docs-page-meta"><span>{ecosystemRepositories.length} REPOSITORIES</span><span>{groups.length} DOMAINS</span><span>PREVIEW-FIRST</span></div>
-      <div className="actions"><Link className="button" href="/platform">Platform roadmap ↗</Link><Link className="button" href="/docs">Developer docs ↗</Link></div>
+      <div className="actions"><Link className="button" href="/platform">Platform roadmap ↗</Link><Link className="button" href="/preview-hub">Preview Hub ↗</Link><Link className="button" href="/docs">Developer docs ↗</Link></div>
     </section>
     <EcosystemLiveStatus />
     {groups.map(group => {
