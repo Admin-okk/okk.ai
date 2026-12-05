@@ -49,7 +49,7 @@ jobs:
         continue-on-error: true
 
       - id: build
-        run: npm run build && npm run cf:build 2>&1 | tee ci-build.log
+        run: (npm run build && npm run cf:build) 2>&1 | tee ci-build.log
         continue-on-error: true
 
       - id: preview-config
