@@ -104,6 +104,16 @@ Explicitly not imported:
 
 No new dependency was added. The API uses unauthenticated public GitHub metadata by default and sends `GITHUB_READ_TOKEN` only for catalogue entries explicitly marked private. Validation and Preview verification remain pending.
 
+
+## Preview Hub and validation evidence
+
+- Added `app/preview-hub/page.tsx` as a navigation-only hub for the five approved Preview sources. It links externally and does not iframe, proxy, share cookies, or connect runtimes.
+- Added a link to the hub from `/ecosystem` and compact responsive styles for the hub cards/boundary note.
+- Added `tests/ecosystem-registry.test.ts` to verify unique repository identities, HTTPS GitHub URLs, explicit private-entry handling, and exclusion of the dropped backend Preview URL.
+- The integration CI workflow is active and now includes `integration/**` in its push filter. GitHub created CI runs for the branch, but the jobs terminated before runner allocation: `runner_id=0`, no job steps, and log retrieval returned `BlobNotFound`. This is recorded as **BLOCKED / runner startup**, not as a code-test failure. No npm install, Prisma validation, lint, TypeScript, tests, Next build, or OpenNext build has been evidenced as executed.
+- No Preview deployment was started because the required build verification is blocked. No D1 migration or remote database operation was run.
+- Latest branch comparison at the time of this update: branch remains one commit behind current `main`; it has not been rebased or merged with `main`.
+
 ## Acceptance gates before a consolidated Preview
 
 - Approve the module import list and ownership boundaries.
@@ -114,4 +124,4 @@ No new dependency was added. The API uses unauthenticated public GitHub metadata
 - Run install, Prisma validation, lint, typecheck, tests, Next build, OpenNext build, and static-site checks.
 - Review the complete diff and verify the exact Preview URL/commit before requesting user acceptance.
 
-**Current outcome:** seven source/documentation files imported, global styles and integration-branch CI filter updated; full CI/build and exact Preview verification are pending. The Vercel backend Preview remains explicitly excluded from this integration scope at the user's request.
+**Current outcome:** seven source/documentation files imported, Preview Hub added, registry test added, global styles and integration-branch CI filter updated; build validation is blocked before runner allocation and exact Preview verification remains pending. The Vercel backend Preview remains explicitly excluded from this integration scope at the user's request.
