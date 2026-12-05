@@ -1,6 +1,6 @@
 # OPECLAX.AI Modular Integration Audit
 
-**Status:** Read-only audit completed; source integration has not started.  
+**Status:** Selective source integration in progress; validation pending.  
 **Primary repository:** `zskbot/OPECLAX.AI`  
 **Secondary repository:** `WebSandBox/OPECLAX.AI`  
 **Integration branch:** `integration/unified-platform`  
@@ -9,7 +9,7 @@
 ## Safety boundary
 
 - This branch is isolated from `main`.
-- No source files have been copied or overwritten as part of the audit.
+- Source files are added selectively on this branch; no existing application files were overwritten except the branch CI workflow and global stylesheet.
 - No pull request has been opened or merged.
 - No Production deployment, DNS update, secret change, database migration, or infrastructure mutation has been performed.
 - Existing external Preview projects remain independently owned and deployed.
@@ -81,6 +81,29 @@ The AutoBot source is a separate Worker + static UI project with its own `wrangl
 
 The central Preview Hub should be a lightweight launch/navigation surface with clearly labelled links to each independently hosted module. Do not assume iframe or reverse-proxy compatibility; CSP, cookies, authentication, CORS, and asset paths need separate verification.
 
+## Integration progress (2026-12-06)
+
+Selective integration is underway on `integration/unified-platform`.
+
+Imported from `WebSandBox/OPECLAX.AI`:
+- `app/ecosystem/page.tsx` — Ecosystem repository directory page.
+- `app/api/ecosystem/repositories/route.ts` — read-only GitHub REST metadata endpoint.
+- `components/ecosystem-live-status.tsx` — client-side repository activity/status panel.
+- `lib/ecosystem-repositories.ts` — typed-as-const repository catalogue.
+- `docs/ecosystem-repository-registry.md`, `docs/release-checklist.md`, and `docs/plugin-skills/opeclax-operations-orchestration/SKILL.md`.
+
+Branch-only supporting changes:
+- Added responsive styles for the imported activity panel to `app/globals.css`; the base page layout classes already existed.
+- Expanded `.github/workflows/main.yml` push filters to include `integration/**`, so this branch can receive the repository's build/test CI. The workflow performs verification/build only; no deploy step is present.
+
+Explicitly not imported:
+- Preview D1 guard and migration-baseline scripts: their hard-coded D1 expectations do not match the primary repository's current `wrangler.jsonc` configuration, and the referenced `wrangler.pr1-preview.jsonc` is absent on the primary default branch. Importing them would create a false safety signal.
+- Preview E2E/runtime scripts: they require credentials and/or perform stateful requests; they need a separately approved, correctly configured disposable Preview target.
+- GitHub token setup guide: its Worker/branch references are tied to a different Preview environment.
+- Source deployment workflows and lockfiles: no workflow or dependency/lockfile was copied from the secondary repository.
+
+No new dependency was added. The API uses unauthenticated public GitHub metadata by default and sends `GITHUB_READ_TOKEN` only for catalogue entries explicitly marked private. Validation and Preview verification remain pending.
+
 ## Acceptance gates before a consolidated Preview
 
 - Approve the module import list and ownership boundaries.
@@ -91,4 +114,4 @@ The central Preview Hub should be a lightweight launch/navigation surface with c
 - Run install, Prisma validation, lint, typecheck, tests, Next build, OpenNext build, and static-site checks.
 - Review the complete diff and verify the exact Preview URL/commit before requesting user acceptance.
 
-**Audit outcome:** branch created; no application source integration performed. The Vercel backend Preview was explicitly excluded from this integration scope at the user's request.
+**Current outcome:** seven source/documentation files imported, global styles and integration-branch CI filter updated; full CI/build and exact Preview verification are pending. The Vercel backend Preview remains explicitly excluded from this integration scope at the user's request.
