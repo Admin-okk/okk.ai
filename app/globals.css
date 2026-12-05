@@ -731,3 +731,8 @@ input,textarea,select{
 .ecosystem-live-state.is-neutral{color:#999}
 @media(max-width:900px){.ecosystem-live-row{grid-template-columns:1fr 1fr;gap:12px}.ecosystem-live-commit{grid-column:1/-1}.ecosystem-live-meta{gap:10px}.ecosystem-live-row{padding:13px}}
 @media(max-width:520px){.ecosystem-live .section-title{align-items:flex-start;gap:12px;flex-direction:column}.ecosystem-live-meta{display:grid;grid-template-columns:1fr 1fr}.ecosystem-live-row{grid-template-columns:1fr 1fr}.ecosystem-live-repo{grid-column:1/-1}.ecosystem-live-commit{grid-column:1/-1}}
+
+.preview-hub-owner{color:var(--muted);font:10px var(--mono);overflow-wrap:anywhere}
+.preview-hub-boundary{border-top:1px solid var(--line);padding-top:24px}
+.preview-hub-boundary h2{margin:8px 0;font-size:clamp(22px,3vw,32px)}
+.preview-hub-boundary p{max-width:760px;color:var(--muted);font-size:13px}
