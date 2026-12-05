@@ -14,16 +14,15 @@
 - No Production deployment, DNS update, secret change, database migration, or infrastructure mutation has been performed.
 - Existing external Preview projects remain independently owned and deployed.
 
-## Six-source inventory
+## Five-source inventory (Vercel backend excluded)
 
 | # | Supplied Preview URL | Verified source | Integration disposition |
 |---|---|---|---|
 | 1 | `https://feat-approval-gate-d1-0007.autobot-staging-preview.pages.dev/docs/#overview` | Cloudflare Pages project `autobot-staging-preview`; repository `WebSandBox/autobot`; configured Preview branch `feat/approval-gate-d1-0007` | Keep as an isolated AutoBot module/Preview target. Do not merge its Worker or D1 runtime into the OPECLAX Worker. |
 | 2 | `https://feat-autobot-preview-http-sm.autobot-8wh.pages.dev/autobot/` | Cloudflare Pages project `autobot`; repository `WebSandBox/autobot`; configured Preview branch `feat/autobot-preview-http-smoke-0001` | Same AutoBot source repository as #1, but a distinct Pages project and route. Treat as one product with two Preview surfaces. |
 | 3 | `https://zskbot.github.io/OPECLAX.AI/#/start/getting-started` | `zskbot/OPECLAX.AI`, `gh-pages` branch at `78fbd4b8c789a09b1530a5b06e27e1cf0487a1b0` | Existing static documentation/review surface. GitHub Pages cannot execute the Next.js API, auth, or database routes. Preserve as a static entry point. |
-| 4 | `https://backend-server-preview.vercel.app` | Not resolved in the connected Vercel scope. The deployment lookup returned 404 and the connected team project list did not contain `backend-server`. | Blocked for source-level integration. Do not assume the deployment is deleted or public. Need the owning Vercel team/project or source repository. |
-| 5 | `https://460bab74.zskbot-portfolio-pr50-preview.pages.dev/?utm_source=chatgpt.com` | Cloudflare Pages project `zskbot-portfolio-pr50-preview`; repository `zskbot/sandboxcode-docs`; Preview branch `feat/huynh-thuong-personal-homepage`; latest deployment commit `89accc1d6a4d00b0b673d6dc8be0fefbb4344bc6` | Treat as a separately deployed Showcase. The Pages project includes only `index.html`; do not import the entire repository (14,588 tree paths; repository size is very large). Extract only required homepage assets if code-level integration is later approved. |
-| 6 | `https://opeclax-docs-draft--opeclax-ai.documentationai.com` | Documentation.AI project `OPECLAX.AI`; working branch `opeclax-docs-draft` at `343a403ad09afda55518b08bd57dbb5269c57861`; 32 pages listed | Keep the working docs branch independent. A Markdown/MDX mirror can be evaluated, but do not make two competing documentation sources of truth. |
+| 4 | `https://460bab74.zskbot-portfolio-pr50-preview.pages.dev/?utm_source=chatgpt.com` | Cloudflare Pages project `zskbot-portfolio-pr50-preview`; repository `zskbot/sandboxcode-docs`; Preview branch `feat/huynh-thuong-personal-homepage`; latest deployment commit `89accc1d6a4d00b0b673d6dc8be0fefbb4344bc6` | Treat as a separately deployed Showcase. The Pages project includes only `index.html`; do not import the entire repository (14,588 tree paths; repository size is very large). Extract only required homepage assets if code-level integration is later approved. |
+| 5 | `https://opeclax-docs-draft--opeclax-ai.documentationai.com` | Documentation.AI project `OPECLAX.AI`; working branch `opeclax-docs-draft` at `343a403ad09afda55518b08bd57dbb5269c57861`; 32 pages listed | Keep the working docs branch independent. A Markdown/MDX mirror can be evaluated, but do not make two competing documentation sources of truth. |
 
 ## Repository comparison
 
@@ -79,13 +78,11 @@ The AutoBot source is a separate Worker + static UI project with its own `wrangl
 4. **AutoBot:** keep as a separate app/runtime boundary with its own Worker config, D1 binding, tests, and Preview deployment.
 5. **Showcase:** extract only the homepage and required static assets from the portfolio Preview source; do not vendor the full documentation repository.
 6. **Documentation:** keep Documentation.AI's draft branch as the current independent working docs source; evaluate a one-way MDX export/mirror later.
-7. **Backend Preview:** leave as an external link until its Vercel project/team or source repository is identified.
 
 The central Preview Hub should be a lightweight launch/navigation surface with clearly labelled links to each independently hosted module. Do not assume iframe or reverse-proxy compatibility; CSP, cookies, authentication, CORS, and asset paths need separate verification.
 
 ## Acceptance gates before a consolidated Preview
 
-- Resolve the Vercel backend source/project (#4).
 - Approve the module import list and ownership boundaries.
 - Preserve A-only files and tests.
 - Reconcile package manifests and regenerate a single reproducible lockfile.
@@ -94,4 +91,4 @@ The central Preview Hub should be a lightweight launch/navigation surface with c
 - Run install, Prisma validation, lint, typecheck, tests, Next build, OpenNext build, and static-site checks.
 - Review the complete diff and verify the exact Preview URL/commit before requesting user acceptance.
 
-**Audit outcome:** branch created; no application source integration performed. The only unresolved source inventory item is the Vercel backend Preview (#4).
+**Audit outcome:** branch created; no application source integration performed. The Vercel backend Preview was explicitly excluded from this integration scope at the user's request.
