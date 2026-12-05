@@ -44,3 +44,31 @@ The exact Worker config and Cloudflare Workers Builds connection must be reviewe
 ## Not authorized
 
 Production deployment, DNS/custom-domain changes, secret changes, database migrations, account creation, API-key creation, and PR merge.
+
+## Provisioned isolated resources
+
+- Cloudflare D1 database: `opeclax-velclaw-preview-db`
+- D1 UUID: `bca1984c-f498-40d3-8916-375aba4f81b2`
+- Region: APAC; read replication disabled; zero tables at creation.
+- Dedicated Worker: `opeclax-velclaw-preview`
+- Worker tag: `3c855c5f4a3c4926978d208d7df4bce2`
+- Worker currently serves a bootstrap-pending 503 response, not the OPECLAX application.
+- Its workers.dev subdomain and Preview URLs are enabled; no custom domain or DNS record was added.
+- Worker has a D1 binding named `DB` pointing only to the new Preview database.
+- Cloudflare Workers Builds repository connection: `f292671a-7ea3-460a-bf1c-e1b8336eca33`.
+
+## Repository configuration changes
+
+- Added `wrangler.velclaw-preview.jsonc` with the dedicated Worker name and D1 binding.
+- Added `cf:build:velclaw-preview`, `cf:deploy:velclaw-preview`, and `cf:dry-run:velclaw-preview` npm scripts.
+- CI now includes a Wrangler dry-run against the dedicated Preview config after the OpenNext build.
+- The existing `wrangler.jsonc` and its Worker name `okk` remain unchanged.
+- No D1 migrations were executed.
+
+## Remaining deployment gates
+
+- The dedicated Workers Builds build token is not yet available. Existing build tokens belong to other projects and will not be reused.
+- The connected Cloudflare OAuth session cannot create API tokens because it lacks API Tokens Read/Write scope. A dedicated least-privilege API/build token must be created in Cloudflare Dashboard before the Workers Builds configuration can be registered.
+- CI runs on the latest OPECLAX integration commit currently report failure. GitHub returns no job steps and the logs endpoint returns `BlobNotFound`; the failure cause is therefore unverified.
+- The bootstrap Worker is not the application Preview. No application build, application HTTP smoke test, or production deployment has been completed.
+- Because the D1 database is empty and no runtime secrets are configured, `/api/health` is expected to remain degraded until the approved schema and runtime configuration are supplied.
