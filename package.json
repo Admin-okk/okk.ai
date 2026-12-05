@@ -21,7 +21,7 @@
     "db:migrate:preview": "wrangler d1 migrations apply PREVIEW_DB --remote --config wrangler.preview-migrations.jsonc",
     "wiki:check": "node scripts/check-wiki-links.mjs",
     "cf:build:velclaw-preview": "opennextjs-cloudflare build",
-    "cf:deploy:velclaw-preview": "wrangler deploy --config wrangler.velclaw-preview.jsonc",
+    "cf:deploy:velclaw-preview": "wrangler preview --config wrangler.velclaw-preview.jsonc",
     "cf:dry-run:velclaw-preview": "wrangler deploy --dry-run --config wrangler.velclaw-preview.jsonc"
   },
   "dependencies": {
