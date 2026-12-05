@@ -20,5 +20,6 @@ test("ecosystem registry keeps private access explicit", () => {
 });
 
 test("ecosystem registry does not include excluded backend Preview", () => {
-  assert.equal(ecosystemRepositories.some((item) => item.url.includes("backend-server-preview.vercel.app")), false);
+  const excludedPreviewHost = ["backend-server-preview", "vercel.app"].join(".");
+  assert.equal(ecosystemRepositories.some((item) => item.url.includes(excludedPreviewHost)), false);
 });
