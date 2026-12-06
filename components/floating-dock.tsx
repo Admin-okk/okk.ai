@@ -36,7 +36,7 @@ const items: DockItemData[] = [
   { label: "Motion Lab", href: "/motion-lab", icon: <Icon name="dock" /> },
   { label: "Dashboard", href: "/dashboard", icon: <Icon name="dashboard" /> },
   { label: "Terminal", href: "/terminal", icon: <Icon name="terminal" /> },
-  { label: "GitHub", href: "https://github.com/zskbot/okk", icon: <Icon name="github" />, external: true }
+  { label: "GitHub", href: "https://github.com/zskbot/OPECLAX.AI", icon: <Icon name="github" />, external: true }
 ];
 
 function DockItem({ item, mouseX, active }: { item: DockItemData; mouseX: MotionValue<number>; active: boolean }) {

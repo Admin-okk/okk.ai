@@ -1,30 +1,35 @@
-image: node:22-bookworm
+image: node:22.12-bookworm
 
 stages:
   - verify
 
-okk-feature-branch-verification:
-  stage: verify
+workflow:
   rules:
-    - if: '$CI_COMMIT_BRANCH == "feat/okk-preview-isolated-20261129"'
-  cache:
-    key:
-      files:
-        - package.json
-    paths:
-      - .npm/
-  variables:
-    npm_config_cache: "$CI_PROJECT_DIR/.npm"
-    DATABASE_URL: "file:./ci.sqlite"
-    CI: "true"
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH'
+    - when: never
+
+variables:
+  GIT_DEPTH: "1"
+  NEXT_TELEMETRY_DISABLED: "1"
+  DATABASE_URL: "file:./ci.sqlite"
+  AUTH_SECRET: "ci-dummy-auth-secret-minimum-32-bytes-long"
+  API_KEY_PEPPER: "ci-dummy-api-key-pepper-minimum-32-bytes"
+  APP_ORIGIN: "http://localhost:3000"
+
+okk-validate-and-build:
+  stage: verify
+  interruptible: true
+  timeout: 60m
   script:
     - node --version
     - npm --version
-    - npm install --no-audit --no-fund
+    - npm ci --no-audit --no-fund
+    - npm run db:validate
     - npm run typecheck
     - npm run lint
-    - npm run test
-    - npm run db:validate
+    - npm test
+    - npm run build
     - npm run cf:build
   artifacts:
     when: always

@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: entry.title,
     description: entry.summary,
     alternates: { canonical: `/support/${entry.slug}` },
-    openGraph: { title: `${entry.title} · OKK Support`, description: entry.summary, type: "article" }
+    openGraph: { title: `${entry.title} · OPECLAX.AI Support`, description: entry.summary, type: "article" }
   };
 }
 
@@ -62,6 +62,6 @@ export default async function SupportDetailPage({ params }: Props) {
         </aside>
       </div>
     </article>
-    <footer><span>OKK · SUPPORT CENTER</span><span>Resource detail · Preview content</span></footer>
+    <footer><span>OPECLAX.AI · SUPPORT CENTER</span><span>Resource detail · Preview content</span></footer>
   </main>;
 }

@@ -16,7 +16,7 @@ As documented by Hugging Face on 2026-11-28:
 - ZeroGPU currently supports Gradio Spaces, not the existing FastAPI Docker service as-is.
 - The documented free-account GPU quota is 5 minutes per day. Space visitors consume their own account quota when they call a ZeroGPU Space; queue priority and availability vary.
 - GPU is dynamically allocated for decorated function calls and released afterward. The current ZeroGPU guidance requires model placement on CUDA at module scope and supports Gradio 4+ with the current PyTorch 2.8+ runtime.
-- ZeroGPU is free, but its shared/limited model does not satisfy OKK's dedicated, always-on requirement.
+- ZeroGPU is free, but its shared/limited model does not satisfy OPECLAX.AI's dedicated, always-on requirement.
 
 Official references:
 - https://huggingface.co/docs/hub/spaces-zerogpu
@@ -28,12 +28,12 @@ Official references:
 Hugging Face accepts Community GPU Grant applications for qualifying public ML demos and projects that cannot pay for required hardware. A grant may cover a dedicated GPU when ZeroGPU cannot meet the use case, including always-on serving. Approval, hardware type, duration and availability are decided by Hugging Face and are not guaranteed.
 
 Required next steps:
-1. Create a public Hugging Face Space for the OKK ReplitLM demo.
-2. Use the separate Gradio demo in services/replitlm/space; the existing FastAPI Docker service is not compatible with ZeroGPU directly. Keep the private OKK gateway disconnected until a reviewed Gradio client adapter exists.
+1. Create a public Hugging Face Space for the OPECLAX.AI ReplitLM demo.
+2. Use the separate Gradio demo in services/replitlm/space; the existing FastAPI Docker service is not compatible with ZeroGPU directly. Keep the private OPECLAX.AI gateway disconnected until a reviewed Gradio client adapter exists.
 3. Validate model loading and one real completion on available free ZeroGPU quota. The model must be loaded and moved to CUDA at module scope, with inference wrapped in @spaces.GPU.
 4. Submit a Community GPU Grant request from the Space settings workflow only after real inference and public evidence exist. Explain the public demo, strict USD 0 budget and why shared ZeroGPU queue limits prevent sustained testing; do not imply approval or dedicated hardware is guaranteed.
 5. Keep the Space on free/static hardware until written grant approval and a zero-cost hardware allocation are visible in the account.
-6. Only after grant approval, deploy the granted hardware and connect it to OKK Preview with server-side secrets.
+6. Only after grant approval, deploy the granted hardware and connect it to OPECLAX.AI Preview with server-side secrets.
 
 Grant guidance:
 - https://github.com/huggingface/skills/blob/main/skills/huggingface-spaces/references/grants.md
@@ -50,14 +50,14 @@ These are provider list-price estimates before taxes, storage, network or any ot
 
 Pricing source: https://huggingface.co/pricing
 
-## Current OKK service integration
+## Current OPECLAX.AI service integration
 
-The existing OKK gateway expects a private FastAPI-compatible endpoint:
+The existing OPECLAX.AI gateway expects a private FastAPI-compatible endpoint:
 - `GET /health`
 - `POST /v1/completions`
 - Bearer token authentication
 
-OKK Preview secrets:
+OPECLAX.AI Preview secrets:
 - `REPLITLM_INFERENCE_URL`
 - `REPLITLM_INFERENCE_TOKEN`
 
@@ -74,7 +74,7 @@ The model loader uses `trust_remote_code=True`. Pin `REPLITLM_MODEL_REVISION` to
 
 ## Status
 
-- UI and authenticated OKK gateway: present in the parent integration branch.
+- UI and authenticated OPECLAX.AI gateway: present in the parent integration branch.
 - Dedicated GPU: **not provisioned**.
 - Free ZeroGPU: possible only as a shared, quota-limited Gradio route; not yet implemented in this repository.
 - Community GPU Grant: not submitted; requires a public Space and account-side action.

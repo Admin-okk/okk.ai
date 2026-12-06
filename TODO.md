@@ -1,8 +1,8 @@
-# OKK delivery outcomes
+# OPECLAX.AI delivery outcomes
 
 ## Landing page product-first
 
-- [x] Trang chủ mới giới thiệu đúng OKK là open-source developer portal và API platform.
+- [x] Trang chủ mới giới thiệu đúng OPECLAX.AI là open-source developer portal và API platform.
 - [x] Hero có CTA tới tài liệu, dashboard và GitHub; không quảng bá tính năng chưa có.
 - [x] Nội dung thể hiện rõ docs catalogue, developer identity, API key lifecycle, usage/rate limiting/audit và safe terminal simulator.
 - [x] Các route hiện có tiếp tục được truy cập từ navigation hoặc module links.
@@ -18,7 +18,7 @@
 
 - [x] Có route `/brand` với logo anatomy, clear space, palette, typography, UI tokens, voice, do/don’t và use cases.
 - [x] Có tài liệu Markdown offline trong `docs/brand-guidelines.md`.
-- [x] Guideline không mô tả OKK như production-ready nếu repo chỉ đang ở Preview-first.
+- [x] Guideline không mô tả OPECLAX.AI như production-ready nếu repo chỉ đang ở Preview-first.
 
 ## Brand presentation
 

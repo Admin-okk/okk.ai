@@ -22,9 +22,9 @@ export default async function DocDetail({ params }: { params: Promise<{ slug: st
       <h1>{page.title}</h1>
       <p className="lead">{page.summary}</p>
       <div className="markdown"><ReactMarkdown>{page.content}</ReactMarkdown></div>
-      <nav className="docs-article-footer" aria-label="Documentation navigation"><Link href="/docs">← BACK TO RESOURCE LIBRARY</Link><span>OKK DOCS / {page.version}</span></nav>
+      <nav className="docs-article-footer" aria-label="Documentation navigation"><Link href="/docs">← BACK TO RESOURCE LIBRARY</Link><span>OPECLAX.AI DOCS / {page.version}</span></nav>
     </article>
     <AskOkk />
-    <footer><span>OKK · DOCUMENTATION</span><span>REVIEWED RESOURCES / V1</span></footer>
+    <footer><span>OPECLAX.AI · DOCUMENTATION</span><span>REVIEWED RESOURCES / V1</span></footer>
   </main>;
 }

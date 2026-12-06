@@ -41,6 +41,6 @@ export default function SupportCenterPage() {
         </Link>)}</div>
       </section>) : <div className="empty" role="status"><strong>No matching resources</strong><p>Try a product name, topic or a different search term.</p><button className="button" type="button" onClick={() => setQuery("")}>Clear search</button></div>}
     </section>
-    <footer><span>OKK · SUPPORT CENTER</span><span>Catalogue · {supportItems.length} resources</span></footer>
+    <footer><span>OPECLAX.AI · SUPPORT CENTER</span><span>Catalogue · {supportItems.length} resources</span></footer>
   </main>;
 }

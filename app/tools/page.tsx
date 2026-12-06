@@ -2,8 +2,8 @@ import Link from "next/link";
 import Toolbox from "./toolbox";
 
 export const metadata = {
-  title: "Developer Tools · OKK",
-  description: "Browser-based utilities for JSON, JWT inspection, HTTP status codes and the OKK API sandbox."
+  title: "Developer Tools · OPECLAX.AI",
+  description: "Browser-based utilities for JSON, JWT inspection, HTTP status codes and the OPECLAX.AI API sandbox."
 };
 
 export default function ToolsPage() {
@@ -18,9 +18,9 @@ export default function ToolsPage() {
     <section className="section docs-tools-note">
       <div className="eyebrow">SECURITY NOTE</div>
       <h2>Keep credentials under your control.</h2>
-      <p>JWT inspection decodes claims but does not verify signatures. The API sandbox sends the key you enter directly to the current OKK origin and does not save it in browser storage. Never paste Production credentials into an untrusted device or shared session.</p>
+      <p>JWT inspection decodes claims but does not verify signatures. The API sandbox sends the key you enter directly to the current OPECLAX.AI origin and does not save it in browser storage. Never paste Production credentials into an untrusted device or shared session.</p>
       <div className="actions"><Link className="button" href="/docs/api-key-security">API key security guide ↗</Link><Link className="button" href="/docs">Browse Docs ↗</Link></div>
     </section>
-    <footer><span>OKK · DEVELOPER TOOLS</span><span>LOCAL UTILITIES / V1</span></footer>
+    <footer><span>OPECLAX.AI · DEVELOPER TOOLS</span><span>LOCAL UTILITIES / V1</span></footer>
   </main>;
 }

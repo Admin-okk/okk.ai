@@ -2,7 +2,7 @@
 - **Loại thay đổi:** [ ] Tính năng mới (`feat`) | [ ] Sửa lỗi (`fix`) | [ ] Tài liệu/OpenAPI (`docs`) | [ ] AI/ReplitLM (`ai`)
 - **Tóm tắt:** 
 
-## Checklist bắt buộc (OKK Preview-First Policy)
+## Checklist bắt buộc (OPECLAX.AI Preview-First Policy)
 - [ ] **Local Build:** Đã chạy `npm run db:validate`, `npm run lint` và `npm run cf:build` không báo lỗi.
 - [ ] **Database (Cloudflare D1):** 
   - [ ] Không thay đổi schema, HOẶC

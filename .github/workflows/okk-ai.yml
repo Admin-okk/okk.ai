@@ -1,4 +1,4 @@
-name: OKK CI & Preview Verification
+name: OPECLAX.AI CI & Preview Verification
 
 on:
   push:
@@ -10,6 +10,12 @@ jobs:
   validate-and-build:
     name: Lint, Test & OpenNext Build
     runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: "file:./ci.sqlite"
+      AUTH_SECRET: "ci-dummy-auth-secret-minimum-32-bytes-long"
+      API_KEY_PEPPER: "ci-dummy-api-key-pepper-minimum-32-bytes"
+      APP_ORIGIN: "http://localhost:3000"
+      NEXT_TELEMETRY_DISABLED: "1"
 
     steps:
       - name: Checkout repository
@@ -30,16 +36,12 @@ jobs:
       - name: Run ESLint & TypeScript Check
         run: |
           npm run lint
-          npx tsc --noEmit
+          npm run typecheck
 
       - name: Run Security & Utility Tests
         run: npm test
 
       - name: Build Next.js & Cloudflare Worker (OpenNext)
-        env:
-          AUTH_SECRET: "ci-dummy-auth-secret-minimum-32-bytes-long"
-          API_KEY_PEPPER: "ci-dummy-api-key-pepper-minimum-32-bytes"
-          APP_ORIGIN: "http://localhost:3000"
         run: |
           npm run build
           npm run cf:build

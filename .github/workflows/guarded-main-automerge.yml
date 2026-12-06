@@ -1,33 +1,18 @@
-name: Guarded Main Auto Merge
+name: Guarded Main Auto Merge (PAUSED)
+
+# Emergency pause: prior smoke-test PRs merged without successful CI or human approval.
+# Keep automatic triggers and write permissions disabled until branch protection is verified.
 
 on:
-  workflow_run:
-    workflows: ["CI"]
-    types: [completed]
-  pull_request_review:
-    types: [submitted]
+  workflow_dispatch:
 
 permissions:
-  checks: read
-  contents: write
-  pull-requests: write
-  statuses: read
-
-concurrency:
-  group: guarded-main-automerge-${{ github.event.workflow_run.head_sha || github.event.pull_request.head.sha || github.run_id }}
-  cancel-in-progress: false
+  contents: read
 
 jobs:
-  guarded-merge:
-    name: guarded-merge
-    if: >-
-      (github.event_name == 'workflow_run' &&
-       github.event.workflow_run.event == 'pull_request' &&
-       github.event.workflow_run.conclusion == 'success') ||
-      (github.event_name == 'pull_request_review' &&
-       github.event.action == 'submitted')
+  paused:
+    name: auto-merge-paused
     runs-on: ubuntu-latest
-    timeout-minutes: 10
     steps:
       - name: Verify CI, approval and merge safety
         uses: actions/github-script@v7
@@ -97,11 +82,6 @@ jobs:
                 core.notice("PR #" + number + " has no readable commits.");
                 continue;
               }
-              const latestCommit = commits[commits.length - 1];
-              const latestCommitDate = new Date(
-                latestCommit.commit.committer?.date || latestCommit.commit.author?.date || 0
-              );
-
               const reviews = await github.paginate(github.rest.pulls.listReviews, {
                 owner, repo, pull_number: number, per_page: 100
               });
@@ -114,7 +94,7 @@ jobs:
                 }
               }
               const currentReviews = [...latestByReviewer.values()].filter(
-                review => new Date(review.submitted_at) >= latestCommitDate
+                review => review.commit_id === pr.head.sha
               );
               const approved = currentReviews.some(
                 review => review.state === "APPROVED" && review.user.login !== pr.user.login &&
