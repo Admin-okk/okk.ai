@@ -25,31 +25,36 @@ jobs:
           cache: npm
 
       - id: install
-        run: npm ci
+        run: npm ci 2>&1 | tee ci-install.log
         continue-on-error: true
 
       - id: env
-        run: cp .env.example .env
+        run: cp .env.example .env 2>&1 | tee ci-env.log
         continue-on-error: true
 
       - id: prisma
-        run: npm run db:validate
+        run: npm run db:validate 2>&1 | tee ci-prisma.log
         continue-on-error: true
 
       - id: lint
-        run: npm run lint --if-present
+        run: npm run lint --if-present 2>&1 | tee ci-lint.log
         continue-on-error: true
 
       - id: types
-        run: npx tsc --noEmit
+        run: npx tsc --noEmit 2>&1 | tee ci-types.log
         continue-on-error: true
 
       - id: test
-        run: npm test --if-present
+        run: npm test --if-present 2>&1 | tee ci-test.log
         continue-on-error: true
 
       - id: build
-        run: npm run build && npm run cf:build
+        run: (npm run build && npm run cf:build) 2>&1 | tee ci-build.log
+        continue-on-error: true
+
+      - id: preview-config
+        name: Validate isolated VELCLAW Preview Worker config
+        run: npm run cf:dry-run:velclaw-preview 2>&1 | tee ci-preview-config.log
         continue-on-error: true
 
       - name: Checklist
@@ -68,6 +73,7 @@ jobs:
               ["TypeScript", "types"],
               ["Test", "test"],
               ["Build + Workers build", "build"],
+              ["VELCLAW Preview Worker dry-run", "preview-config"],
             ];
             const mark = k => r[k].outcome === "success" ? "[x]" : "[ ]";
             const body = "## Kết quả CI\n" +
@@ -84,3 +90,12 @@ jobs:
             if (items.some(([, k]) => r[k].outcome === "failure")) {
               core.setFailed("Có bước thất bại, xem checklist.");
             }
+
+      - name: Upload CI diagnostic logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: opeclax-preview-ci-diagnostics-${{ github.sha }}
+          path: ci-*.log
+          if-no-files-found: warn
+          retention-days: 7
